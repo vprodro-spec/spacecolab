@@ -54289,10 +54289,16 @@ async function productsFile(input){
  PR.rows=p.rows;PR.busy='';PR.diff={total:p.rows.length,nw,ch,same,gone,nob,bad:p.bad,brands:bset.size,unk:[...unk].sort(),unkN:p.rows.filter(r=>r[2]&&unk.has(r[2])).length,series:ser.size,size:f.size,had:Number(st.total||0)};drawBody();
 }
 async function productsLoad(){
- if(!PR.rows||PR.busy)return;const rows=PR.rows,N=2000,run='r'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);PR.busy='load';PR.prog=0;PR.err='';drawBody();
- let last=null;
- try{for(let i=0;i<rows.length;i+=N){last=await rpc('scl385_hq_products_load',{p_hq_key:hqKey(),p_run:run,p_rows:rows.slice(i,i+N),p_done:i+N>=rows.length});PR.prog=Math.min(1,(i+N)/rows.length);const b=$('scl385Bar');if(b)b.style.width=Math.round(PR.prog*100)+'%';const t=$('scl385Prog');if(t)t.textContent=nf(Math.min(rows.length,i+N))+' από '+nf(rows.length);}}
- catch(e){PR.busy='';PR.err='Η φόρτωση σταμάτησε στο '+Math.round(PR.prog*100)+'%. Όσα γράφτηκαν μένουν και τίποτα δεν απενεργοποιήθηκε. Πάτα ξανά «Φόρτωση» για να συνεχίσει.';drawBody();return;}
+ if(!PR.rows||PR.busy)return;const rows=PR.rows,run='r'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);PR.busy='load';PR.prog=0;PR.err='';drawBody();
+ // Η βάση κόβει κάθε κλήση στα 3 δευτερόλεπτα: μικρές δόσεις, και αν μία αργήσει μικραίνει κι άλλο και ξαναδοκιμάζει.
+ let last=null,N=400,i=0,fails=0,cap=601;
+ while(i<rows.length){
+  const t0=Date.now();
+  try{last=await rpc('scl385_hq_products_load',{p_hq_key:hqKey(),p_run:run,p_rows:rows.slice(i,i+N),p_done:i+N>=rows.length});}
+  catch(e){fails++;if(N>50&&fails<=6){cap=N;N=Math.max(50,Math.floor(N/2));continue;}
+   PR.busy='';PR.err='Η φόρτωση σταμάτησε στο '+Math.round(PR.prog*100)+'%. Όσα γράφτηκαν μένουν και τίποτα δεν απενεργοποιήθηκε. Πάτα ξανά «Φόρτωση» για να ξεκινήσει πάλι από την αρχή (δεν γράφονται διπλά).';drawBody();return;}
+  i+=N;fails=0;const ms=Date.now()-t0;if(ms<900&&N+100<cap)N+=100;else if(ms>2000&&N>100)N=Math.max(100,N-100);
+  PR.prog=Math.min(1,i/rows.length);const b=$('scl385Bar');if(b)b.style.width=Math.round(PR.prog*100)+'%';const t=$('scl385Prog');if(t)t.textContent=nf(Math.min(rows.length,i))+' από '+nf(rows.length);}
  PR.busy='';PR.diff=null;PR.rows=null;
  PR.done='Φορτώθηκαν <b>'+nf(last&&last.total)+' προϊόντα</b>.'+(last&&last.deactivated>0?' '+nf(last.deactivated)+' που έλειπαν από το αρχείο δεν βγαίνουν πια στην αναζήτηση.':'')+(last&&last.deactivated<0?' Το αρχείο είχε λιγότερα από τα μισά προϊόντα του καταλόγου, οπότε δεν απενεργοποιήθηκε κανένα.':'')+(last&&Number(last.no_brand)?' '+nf(last.no_brand)+' δεν έχουν Brand στο μητρώο.':'');
  await loadProducts();
