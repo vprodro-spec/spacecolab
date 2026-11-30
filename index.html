@@ -53810,6 +53810,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .scl370-chip.more{background:transparent;color:var(--muted);padding-left:2px}
 .scl370-chip button{border:0;background:none;padding:0 0 0 2px;margin:0;min-height:0;color:var(--muted);font-size:13px;line-height:1;cursor:pointer}
 .scl370-chip button:hover{color:#c62828}
+.scl385-card{border:1px solid var(--hair,rgba(0,0,0,.08));border-radius:18px;padding:20px 22px;margin:0 0 16px;background:var(--card,#fff)}.scl385-card h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}.scl385-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.scl385-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.scl385-nums>div{background:var(--fill,#f5f5f7);border-radius:14px;padding:14px 16px}.scl385-nums b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.scl385-nums span{font-size:12px;color:var(--muted,#6e6e73)}.scl385-bar{height:6px;border-radius:99px;background:var(--fill,#e5e5ea);overflow:hidden;margin:14px 0 6px}.scl385-bar i{display:block;height:100%;background:#2459e0;border-radius:99px;transition:width .3s ease}@media(max-width:720px){.scl385-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.scl385-top{flex-direction:column}}@media(prefers-reduced-motion:reduce){.scl385-bar i{transition:none}}
 .scl370-tagx{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.5;white-space:nowrap;border:1px solid transparent}
 .scl370-tagx.red{background:rgba(198,40,40,.13);color:#b3261e}
 .scl370-kvs{display:grid;gap:6px}
@@ -53897,7 +53898,7 @@ async function load(force){
  S.busy=true;
  try{S.ov=await rpc('scl370_hq_overview',{p_hq_key:hqKey()});S.failed=false;}
  catch(e){S.failed=true;}
- finally{S.busy=false;S.at=Date.now();mount();render(true);if(!S.failed){loadPeople();loadDeals();loadK3();}}
+ finally{S.busy=false;S.at=Date.now();mount();render(true);if(!S.failed){loadPeople();loadDeals();loadK3();loadProducts();}}
 }
 /* Κ3α: αιτήματα θέσεων. Αν η βάση δεν έχει ακόμα το Κ3α, η καρτέλα δεν εμφανίζεται. */
 async function loadDeals(){
@@ -53994,15 +53995,15 @@ function mount(){
  navBadge();
  return true;
 }
-function navBadge(){const bd=$('scl370Badge');if(!bd||!S.ov)return;const n=Number(S.ov.counts&&S.ov.counts.requests_new||0)+Number(S.rq&&S.rq.counts&&((S.rq.counts.urgent||0)+(S.rq.counts.unseen||0))||0)+rqBadgeN()+Number(S.k3&&S.k3.pend&&S.k3.pend.count||0);bd.textContent=String(n);bd.hidden=!n;bd.title=n?'Νέα στο Market':'';}
+function navBadge(){const bd=$('scl370Badge');if(!bd||!S.ov)return;const n=Number(S.ov.counts&&S.ov.counts.requests_new||0)+Number(S.rq&&S.rq.counts&&((S.rq.counts.urgent||0)+(S.rq.counts.unseen||0))||0)+rqBadgeN()+Number(S.k3&&S.k3.pend&&S.k3.pend.count||0)+Number(S.pr&&S.pr.sum&&(S.pr.sum.missing||[]).length||0);bd.textContent=String(n);bd.hidden=!n;bd.title=n?'Νέα στο Market':'';}
 function active(){const p=$('scl212Page-market');return !!(p&&p.classList.contains('active'));}
 
 function shellHTML(){
  const c=S.ov.counts||{},seg=(k,l,n)=>'<button type="button" data-scl370="tab" data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'"'+(S.tab===k?' class="primary"':'')+'>'+l+' ('+nf(n)+')</button>';
  return '<div class="pagehead"><div><div class="eyebrow">Κεντρικά · SpaceCoLLab Market</div><h2>Market</h2><p class="lede">Προμηθευτές που ζητούν πληροφορίες, αιτήματα θέσεων προς φαρμακεία, προμηθευτές και τα Brands τους.</p></div>'+
   '<div class="btnrow"><button type="button" class="btn primary" data-scl370="company-new">Νέος προμηθευτής</button><button type="button" class="btn line" data-scl370="reload">Ανανέωση</button></div></div>'+
-  '<section class="panel"><div class="toolbar"><div class="seg">'+seg('requests','Ζητούν πληροφορίες',c.requests_new)+(S.rq?seg('deals','Αιτήματα θέσεων',(S.rq.pending||[]).length).replace('</button>',((S.rq.cancel_asks||[]).length?' <span class="scl379-badge" title="Ο προμηθευτής ζητά ακύρωση">'+(S.rq.cancel_asks||[]).length+'</span>':'')+(rqNew().length&&S.tab!=='deals'?' <span class="scl379-badge new" title="Νέες εξελίξεις στα αιτήματα">'+rqNew().length+' νέα</span>':'')+'</button>'):'')+(S.k3.pend?seg('pharm','Από φαρμακεία',S.k3.pend.count).replace('</button>',(S.k3.pend.count&&S.tab!=='pharm'?' <span class="scl379-badge" title="Για έλεγχο">'+S.k3.pend.count+'</span>':'')+'</button>'):'')+seg('companies','Προμηθευτές',(S.ov.companies||[]).length)+seg('brands','Brands',c.brands)+(S.k3.files?seg('files','Ονόματα αρχείων',S.k3.files.length):'')+'</div>'+
-  (S.tab==='requests'||S.tab==='deals'||S.tab==='pharm'||S.tab==='files'?'':'<label class="search">'+SEARCH+'<input id="scl370Search" type="search" autocomplete="off" aria-label="Αναζήτηση" placeholder="'+(S.tab==='brands'?'Γράψε όνομα Brand':'Όνομα προμηθευτή, ΑΦΜ ή Brand')+'" value="'+E(S.tab==='brands'?S.b.q:S.q)+'"></label>')+
+  '<section class="panel"><div class="toolbar"><div class="seg">'+seg('requests','Ζητούν πληροφορίες',c.requests_new)+(S.rq?seg('deals','Αιτήματα θέσεων',(S.rq.pending||[]).length).replace('</button>',((S.rq.cancel_asks||[]).length?' <span class="scl379-badge" title="Ο προμηθευτής ζητά ακύρωση">'+(S.rq.cancel_asks||[]).length+'</span>':'')+(rqNew().length&&S.tab!=='deals'?' <span class="scl379-badge new" title="Νέες εξελίξεις στα αιτήματα">'+rqNew().length+' νέα</span>':'')+'</button>'):'')+(S.k3.pend?seg('pharm','Από φαρμακεία',S.k3.pend.count).replace('</button>',(S.k3.pend.count&&S.tab!=='pharm'?' <span class="scl379-badge" title="Για έλεγχο">'+S.k3.pend.count+'</span>':'')+'</button>'):'')+seg('companies','Προμηθευτές',(S.ov.companies||[]).length)+seg('brands','Brands',c.brands)+(S.k3.files?seg('files','Ονόματα αρχείων',S.k3.files.length):'')+(S.pr&&S.pr.sum?seg('products','Προϊόντα',S.pr.sum.total).replace('</button>',((S.pr.sum.missing||[]).length&&S.tab!=='products'?' <span class="scl379-badge" title="Προϊόντα που δεν βρέθηκαν">'+(S.pr.sum.missing||[]).length+'</span>':'')+'</button>'):'')+'</div>'+
+  (S.tab==='requests'||S.tab==='deals'||S.tab==='pharm'||S.tab==='files'||S.tab==='products'?'':'<label class="search">'+SEARCH+'<input id="scl370Search" type="search" autocomplete="off" aria-label="Αναζήτηση" placeholder="'+(S.tab==='brands'?'Γράψε όνομα Brand':'Όνομα προμηθευτή, ΑΦΜ ή Brand')+'" value="'+E(S.tab==='brands'?S.b.q:S.q)+'"></label>')+
   '</div><div class="scl370-body" id="scl370Body"></div></section>';
 }
 function requestsHTML(){
@@ -54082,7 +54083,7 @@ async function searchBrands(more){
  catch(e){if(seq!==B.seq)return;B.err=true;}
  finally{if(seq===B.seq){B.busy=false;drawBody();}}
 }
-function drawBody(){const b=$('scl370Body');if(!b)return;if(S.tab==='deals'&&S.rq&&active()&&!document.hidden)rqMarkSeen();b.innerHTML=S.tab==='requests'?requestsHTML():S.tab==='pharm'?pharmHTML():S.tab==='files'?filesHTML():S.tab==='deals'&&S.rq?dealsHTML():S.tab==='companies'?(x=>{const p=x.indexOf('\u0001');return p<0?x:x.slice(p+1)+x.slice(0,p);})(companiesHTML()):brandsHTML();}
+function drawBody(){const b=$('scl370Body');if(!b)return;if(S.tab==='deals'&&S.rq&&active()&&!document.hidden)rqMarkSeen();b.innerHTML=S.tab==='requests'?requestsHTML():S.tab==='pharm'?pharmHTML():S.tab==='files'?filesHTML():S.tab==='products'?productsHTML():S.tab==='deals'&&S.rq?dealsHTML():S.tab==='companies'?(x=>{const p=x.indexOf('\u0001');return p<0?x:x.slice(p+1)+x.slice(0,p);})(companiesHTML()):brandsHTML();}
 function render(shell){
  const p=$('scl212Page-market');if(!p||!S.ov)return;
  if(shell||!$('scl370Body')){const had=document.activeElement&&document.activeElement.id==='scl370Search';p.innerHTML=shellHTML();if(had){const i=$('scl370Search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}}}
@@ -54254,6 +54255,69 @@ async function registryFiles(input){
   msg('<span class="scl370-tagx ok">Έγινε</span> Το μητρώο έχει τώρα <b>'+nf(d.brands)+' Brands</b>, '+nf(d.categories)+' κατηγορίες και '+nf(d.subcategories)+' υποκατηγορίες. Τίποτα δεν σβήστηκε.'+(r.skipped?' '+r.skipped+' παραλείφθηκαν γιατί δεν είναι αρχεία πωλήσεων.':''));S.ov.counts.brands=Number(d.brands)||0;S.b.rows=[];load(true);}
  catch(e){msg('<span class="scl370-err">'+(/REGISTRY_FORMAT/.test(String(e.message))?'Το αρχείο δεν έχει τη σωστή μορφή.':E(friendly(e)))+'</span>');}
 }
+/* v342 · Κ6α · Κατάλογος προϊόντων (scl385): ανέβασμα αρχείου με έλεγχο πριν γραφτεί κάτι, και «Προϊόντα που δεν βρέθηκαν». */
+const PR=S.pr={sum:null,diff:null,rows:null,name:'',busy:'',prog:0,err:'',done:''};
+async function loadProducts(){if(!isHQ())return;try{PR.sum=await rpc('scl385_hq_products_summary',{p_hq_key:hqKey()});}catch(e){PR.sum=null;}if($('scl370Body'))render(true);navBadge();}
+function md5(str){const b=new TextEncoder().encode(str),n=b.length,w=new Uint32Array((((n+8)>>>6)+1)*16);for(let i=0;i<n;i++)w[i>>2]|=b[i]<<((i%4)*8);w[n>>2]|=0x80<<((n%4)*8);w[w.length-2]=(n*8)>>>0;w[w.length-1]=Math.floor(n/536870912);
+ const K=md5.K||(md5.K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0)),R=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+ for(let o=0;o<w.length;o+=16){let A=a0,B=b0,C=c0,D=d0;for(let i=0;i<64;i++){let f,g;if(i<16){f=(B&C)|(~B&D);g=i;}else if(i<32){f=(D&B)|(~D&C);g=(5*i+1)%16;}else if(i<48){f=B^C^D;g=(3*i+5)%16;}else{f=C^(B|~D);g=(7*i)%16;}
+   f=(f+A+K[i]+w[o+g])>>>0;A=D;D=C;C=B;const r=R[(i>>4)*4+(i%4)];B=(B+((f<<r)|(f>>>(32-r))))>>>0;}a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0;}
+ return [a0,b0,c0,d0].map(x=>[0,8,16,24].map(s=>((x>>>s)&255).toString(16).padStart(2,'0')).join('')).join('');}
+function csvAny(text){const first=text.slice(0,text.indexOf('\n')<0?text.length:text.indexOf('\n')),dl=(first.split(';').length>first.split(',').length)?';':(first.split('\t').length>first.split(',').length?'\t':',');
+ const out=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;continue;}
+  if(c==='"'){q=true;continue;}if(c===dl){row.push(cur);cur='';continue;}if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';out.push(row);row=[];continue;}cur+=c;}
+ if(cur||row.length){row.push(cur);out.push(row);}return out;}
+// Ίδιος καθαρισμός με τη βάση, ώστε το αποτύπωμα κάθε γραμμής να συγκρίνεται σωστά.
+function readProducts(text){const R0=csvAny(text.replace(/^﻿/,'')),ws=x=>String(x==null?'':x).replace(/\s+/g,' ').trim(),h=(R0[0]||[]).map(x=>ws(x).toUpperCase());
+ const ix=n=>h.indexOf(n),ic=ix('ΚΩΔΙΚΌΣ')>=0?ix('ΚΩΔΙΚΌΣ'):ix('ΚΩΔΙΚΟΣ'),id=ix('ΠΕΡΙΓΡΑΦΉ')>=0?ix('ΠΕΡΙΓΡΑΦΉ'):ix('ΠΕΡΙΓΡΑΦΗ'),ib=ix('BRAND'),ik=ix('ΚΑΤΗΓΟΡΊΑ')>=0?ix('ΚΑΤΗΓΟΡΊΑ'):ix('ΚΑΤΗΓΟΡΙΑ'),is=ix('ΥΠΟΚΑΤΗΓΟΡΊΑ')>=0?ix('ΥΠΟΚΑΤΗΓΟΡΊΑ'):ix('ΥΠΟΚΑΤΗΓΟΡΙΑ'),ie=ix('ΣΕΙΡΆ')>=0?ix('ΣΕΙΡΆ'):ix('ΣΕΙΡΑ'),i1=ix('BARCODE'),i2=ix('ΆΛΛΑ BARCODES')>=0?ix('ΆΛΛΑ BARCODES'):ix('ΑΛΛΑ BARCODES');
+ if(ic<0||id<0||ib<0)return null;
+ const seen=new Set(),rows=[];let bad=0;
+ for(let i=1;i<R0.length;i++){const r=R0[i],code=ws(r[ic]),descr=ws(r[id]).slice(0,120);if(!code&&!descr)continue;if(!/^[0-9A-Za-z\-.]{1,20}$/.test(code)||!descr||seen.has(code)){bad++;continue;}seen.add(code);
+  const bc=[...new Set((ws(r[i1])+' '+ws(i2>=0?r[i2]:'')).split(/[\s,]+/).filter(x=>/^[0-9]{6,18}$/.test(x)))].sort().slice(0,12);
+  rows.push([code,descr,ws(r[ib]).slice(0,80),ws(ik>=0?r[ik]:'').slice(0,80),ws(is>=0?r[is]:'').slice(0,80),ws(ie>=0?r[ie]:'').slice(0,40),bc]);}
+ return {rows,bad};}
+async function productsFile(input){
+ const f=(input.files||[])[0];input.value='';if(!f)return;
+ PR.err='';PR.done='';PR.diff=null;PR.busy='read';PR.name=f.name;drawBody();
+ let p=null;try{p=readProducts(await f.text());}catch(e){}
+ if(!p||!p.rows.length){PR.busy='';PR.err='Το αρχείο δεν διαβάστηκε. Θέλει στήλες Κωδικός, Περιγραφή και Brand (το αρχείο spacecollab_proionta.csv).';drawBody();return;}
+ let st;try{st=await rpc('scl385_hq_products_state',{p_hq_key:hqKey()});}catch(e){PR.busy='';PR.err=friendly(e);drawBody();return;}
+ const cur=new Map((st.rows||[]).map(r=>[r[0],r])),known=new Set(st.brands||[]),inFile=new Set();let nw=0,ch=0,same=0,nob=0;const unk=new Set(),ser=new Set(),bset=new Set();
+ for(const r of p.rows){inFile.add(r[0]);const c=cur.get(r[0]);if(!c)nw++;else if(!c[2]||c[1]!==md5([r[1],r[2],r[3],r[4],r[5],r[6].join(',')].join('|')))ch++;else same++;
+  if(!r[2])nob++;else{bset.add(r[2]);if(!known.has(r[2].toUpperCase()))unk.add(r[2]);}if(r[5])ser.add(r[2]+'\u0001'+r[5]);}
+ let gone=0;for(const r of (st.rows||[]))if(r[2]&&!inFile.has(r[0]))gone++;
+ PR.rows=p.rows;PR.busy='';PR.diff={total:p.rows.length,nw,ch,same,gone,nob,bad:p.bad,brands:bset.size,unk:[...unk].sort(),unkN:p.rows.filter(r=>r[2]&&unk.has(r[2])).length,series:ser.size,size:f.size,had:Number(st.total||0)};drawBody();
+}
+async function productsLoad(){
+ if(!PR.rows||PR.busy)return;const rows=PR.rows,N=2000,run='r'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);PR.busy='load';PR.prog=0;PR.err='';drawBody();
+ let last=null;
+ try{for(let i=0;i<rows.length;i+=N){last=await rpc('scl385_hq_products_load',{p_hq_key:hqKey(),p_run:run,p_rows:rows.slice(i,i+N),p_done:i+N>=rows.length});PR.prog=Math.min(1,(i+N)/rows.length);const b=$('scl385Bar');if(b)b.style.width=Math.round(PR.prog*100)+'%';const t=$('scl385Prog');if(t)t.textContent=nf(Math.min(rows.length,i+N))+' από '+nf(rows.length);}}
+ catch(e){PR.busy='';PR.err='Η φόρτωση σταμάτησε στο '+Math.round(PR.prog*100)+'%. Όσα γράφτηκαν μένουν και τίποτα δεν απενεργοποιήθηκε. Πάτα ξανά «Φόρτωση» για να συνεχίσει.';drawBody();return;}
+ PR.busy='';PR.diff=null;PR.rows=null;
+ PR.done='Φορτώθηκαν <b>'+nf(last&&last.total)+' προϊόντα</b>.'+(last&&last.deactivated>0?' '+nf(last.deactivated)+' που έλειπαν από το αρχείο δεν βγαίνουν πια στην αναζήτηση.':'')+(last&&last.deactivated<0?' Το αρχείο είχε λιγότερα από τα μισά προϊόντα του καταλόγου, οπότε δεν απενεργοποιήθηκε κανένα.':'')+(last&&Number(last.no_brand)?' '+nf(last.no_brand)+' δεν έχουν Brand στο μητρώο.':'');
+ await loadProducts();
+}
+function productsHTML(){
+ const s=PR.sum||{},d=PR.diff,chip=(c,t)=>'<span class="scl370-tagx '+c+'">'+t+'</span>',pick='<input type="file" id="scl385File" accept=".csv,text/csv" hidden>';
+ if(PR.busy==='read')return '<div class="scl385-card"><h3>Διαβάζω το αρχείο…</h3><p class="scl370-sub" style="margin:0">'+E(PR.name)+' · δεν γράφεται τίποτα ακόμα</p></div>';
+ if(d){const loading=PR.busy==='load';
+  return '<div class="scl385-card"><h3>'+(loading?'Φόρτωση προϊόντων':'Έλεγχος πριν τη φόρτωση')+'</h3><p class="scl370-sub" style="margin:0">'+E(PR.name)+' · '+(d.size/1048576).toLocaleString('el-GR',{maximumFractionDigits:1})+' MB · '+(loading?'γράφεται τώρα, μην κλείσεις τη σελίδα':'δεν έχει γραφτεί τίποτα ακόμα')+'</p>'+
+   '<div class="scl385-nums"><div><b>'+nf(d.total)+'</b><span>προϊόντα στο αρχείο</span></div><div><b>'+nf(d.nw)+'</b><span>νέα</span></div><div><b>'+nf(d.ch)+'</b><span>αλλάζουν</span></div><div><b>'+nf(d.gone)+'</b><span>λείπουν από το αρχείο</span></div></div>'+
+   '<div class="scl370-chips">'+chip('ok',nf(d.brands-d.unk.length)+' Brands βρέθηκαν στο μητρώο')+(d.unk.length?chip('warn',nf(d.unk.length)+' Brands δεν είναι στο μητρώο · '+nf(d.unkN)+' προϊόντα'):'')+(d.nob?chip('warn',nf(d.nob)+' προϊόντα χωρίς Brand'):'')+chip('mute',nf(d.series)+' σειρές')+(d.bad?chip('red',nf(d.bad)+' γραμμές παραλείπονται (διπλός ή λάθος κωδικός, κενή περιγραφή)'):'')+'</div>'+
+   (d.unk.length?'<p class="scl370-sub">Εκτός μητρώου: '+E(d.unk.slice(0,12).join(', '))+(d.unk.length>12?' και '+nf(d.unk.length-12)+' ακόμα':'')+'. Τα προϊόντα τους φορτώνονται, αλλά βρίσκονται μόνο με αναζήτηση σε όλο τον κατάλογο.</p>':'')+
+   (d.had&&d.gone*2>d.had?'<p class="scl370-sub" style="color:#b3261e"><b>Προσοχή:</b> λείπουν πάνω από τα μισά προϊόντα του καταλόγου. Μήπως είναι λάθος αρχείο;</p>':'')+
+   '<p class="scl370-sub">Όσα λείπουν από ένα νεότερο αρχείο δεν σβήνονται· παύουν να βγαίνουν στην αναζήτηση. Οι συμφωνίες που έχουν ήδη γίνει δεν αλλάζουν.</p>'+
+   (PR.err?'<p class="scl370-sub" style="color:#b3261e" role="alert">'+E(PR.err)+'</p>':'')+
+   (loading?'<div class="scl385-bar"><i id="scl385Bar" style="width:'+Math.round(PR.prog*100)+'%"></i></div><p class="scl370-sub" id="scl385Prog" style="margin:0" aria-live="polite">Ξεκινά…</p>':
+    '<div class="scl370-acts" style="justify-content:flex-start"><button type="button" class="btn primary" data-scl370="pr-load">Φόρτωση '+nf(d.total)+' προϊόντων</button><button type="button" class="btn line" data-scl370="pr-cancel">Άκυρο</button></div>')+'</div>';}
+ const M=s.missing||[],has=Number(s.total||0)>0;
+ return pick+'<div class="scl385-card"><div class="scl385-top"><div><h3>Κατάλογος προϊόντων</h3><p class="scl370-sub" style="margin:0">'+(has?'Τελευταία φόρτωση '+fmtDate(s.updated_at)+' · '+nf(s.total)+' προϊόντα · '+nf(s.brands)+' Brands'+(Number(s.no_brand)?' · '+nf(s.no_brand)+' χωρίς Brand στο μητρώο':'')+(Number(s.inactive)?' · '+nf(s.inactive)+' ανενεργά':''):'Δεν έχει φορτωθεί ακόμα αρχείο.')+'</p></div><button type="button" class="btn '+(has?'line':'primary')+'" data-scl370="pr-pick">'+(has?'Ανέβασμα νέου αρχείου':'Ανέβασμα αρχείου')+'</button></div>'+
+  '<p class="scl370-sub" style="margin-bottom:0">Τα φαρμακεία διαλέγουν από εδώ «Σειρές ή προϊόντα» στην τοπική συμφωνία. Ο κατάλογος δεν έχει πωλήσεις ή τιμές και δεν φαίνεται στους προμηθευτές.</p>'+
+  (PR.done?'<p class="scl370-sub" style="margin-bottom:0"><span class="scl370-tagx ok">Έγινε</span> '+PR.done+'</p>':'')+(PR.err?'<p class="scl370-sub" style="color:#b3261e;margin-bottom:0" role="alert">'+E(PR.err)+'</p>':'')+'</div>'+
+  (M.length?'<div class="scl370-old" style="margin-top:0">Προϊόντα που δεν βρέθηκαν · '+M.length+'</div>'+M.map(m=>'<div class="scl370-row"><div><strong>'+E(m.txt)+'</strong><small>'+E(m.brand||'Χωρίς Brand')+' · γράφτηκε με το χέρι</small><small>'+E(m.pharmacy||'')+' · '+fmtDate(m.at)+'</small></div><div><div class="scl370-chips"><span class="scl370-tagx warn">Δεν υπάρχει στον κατάλογο</span></div><small>Αν είναι νέο προϊόν, θα μπει με το επόμενο αρχείο.</small><div class="scl370-acts"><button type="button" class="btn line" data-scl370="pr-seen" data-id="'+E(m.id)+'"'+(PR.busy===m.id?' disabled':'')+'>Το είδα</button></div></div></div>').join('')
+   :(has?'<div class="scl370-empty"><b>Κανένα προϊόν εκτός καταλόγου</b>Όταν ένα φαρμακείο γράψει προϊόν με το χέρι σε συμφωνία, εμφανίζεται εδώ.</div>':''));
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='scl385File'&&isHQ())productsFile(e.target);});
 async function copyLink(btn){const i=$('scl370Url');if(!i)return;let ok=false;
  try{await navigator.clipboard.writeText(i.value);ok=true;}catch(e){try{i.focus();i.select();ok=document.execCommand('copy');}catch(x){}}
  btn.textContent=ok?'✓ Αντιγράφηκε':'Επίλεξε και αντίγραψε';setTimeout(()=>{if(btn.isConnected)btn.textContent='Αντιγραφή';},2200);}
@@ -54263,6 +54327,10 @@ document.addEventListener('click',e=>{
  const a=t.dataset.scl370;
  if(a==='close'){closeModal();return;}
  if(a==='tab'){S.tab=t.dataset.tab;render(true);return;}
+ if(a==='pr-pick'){const i=$('scl385File');if(i)i.click();return;}
+ if(a==='pr-cancel'){S.pr.diff=null;S.pr.rows=null;S.pr.err='';drawBody();return;}
+ if(a==='pr-load'){productsLoad();return;}
+ if(a==='pr-seen'){const id=t.dataset.id;S.pr.busy=id;drawBody();rpc('scl385_hq_product_missing_done',{p_hq_key:hqKey(),p_id:id}).then(()=>{S.pr.busy='';if(S.pr.sum)S.pr.sum.missing=(S.pr.sum.missing||[]).filter(m=>m.id!==id);render(true);navBadge();}).catch(err=>{S.pr.busy='';S.pr.err=friendly(err);drawBody();});return;}
  if(a==='reload'){S.b.rows=[];S.rqLogs={};load(true);return;}
  if(a==='k3-res'){const id=t.dataset.id,inp=document.querySelector('[data-k3code="'+id+'"]');S.k3.busy=id;S.k3.err='';drawBody();
   rpc('scl380_hq_pending_resolve',{p_hq_key:hqKey(),p_id:id,p_action:t.dataset.act,p_target:t.dataset.target||null,p_code:inp?inp.value.trim().toUpperCase():null}).then(r=>{S.k3.pend=r;S.k3.busy='';if(t.dataset.act==='add')load(true);else render(true);navBadge();})
@@ -55298,6 +55366,10 @@ body.scl295-pharmacy #negotiationModal .k3c-chip.on,body.scl295-pharmacy #negoti
 .k3c-fail{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#fdecea;color:#8c1d18;font-size:13.5px;font-weight:600;line-height:1.4}
 .k3c-plan{display:flex;align-items:center;gap:14px;margin-top:4px;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(0,0,0,.14);color:#6e6e73;font-size:13px}
 .k3c-plan b{color:#1d1d1f;font-size:14px}
+.k3p-n{opacity:.72;font-weight:400}.k3p-q{margin-top:8px;min-height:40px;font-size:14px}.k3p-box{margin-top:10px;border:1px solid rgba(0,0,0,.1);border-radius:16px;overflow:hidden;background:#fff}.k3p-h{padding:14px 16px 8px;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#6e6e73}.k3p-ser{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+.k3p-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 16px;border:0;border-top:1px solid rgba(0,0,0,.07);background:none;font:inherit;font-size:14px;text-align:left;color:#1d1d1f;cursor:pointer}.k3p-row:hover,.k3p-row:focus-visible{background:#f3f6ff;outline:0}.k3p-d{flex:1;min-width:0}.k3p-d small{display:block;color:#6e6e73;font-size:12px}.k3p-c{color:#6e6e73;font:12px ui-monospace,Menlo,monospace}.k3p-all{justify-content:center;color:#2459e0;font-weight:600}.k3p-list{max-height:310px;overflow:auto;overscroll-behavior:contain}
+.k3p-ck{flex:none;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #c7c7cc;display:inline-grid;place-items:center;font-size:13px;line-height:1;color:#fff}.k3p-ck.on{background:#2459e0;box-shadow:none}.k3p-empty{padding:12px 16px;border-top:1px solid rgba(0,0,0,.07);font-size:13px;color:#6e6e73}.k3p-empty b{color:#1d1d1f}
+.k3p-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid rgba(0,0,0,.07);font-size:12.5px;color:#6e6e73}.k3p-free{border:0;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:#2459e0;cursor:pointer}.k3p-free:hover{text-decoration:underline}
 .k3c-file{margin-top:14px;padding:14px 16px;border-radius:14px;background:#f5f7fb;box-shadow:inset 0 0 0 1px rgba(36,89,224,.12)}
 .k3c-file .k{font-size:12px;color:#6e6e73}
 .k3c-file code{display:block;margin-top:4px;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d1d1f;word-break:break-all}
@@ -55404,13 +55476,14 @@ function ensureK3(d){
  if(!d||d.data.market)return false;
  if(d.data.k3)return true;
  if(d.edit)return false; // παλιά συμφωνία ή προσυμφωνία: μένει όπως είναι
- d.data.k3={v:3,brands:[],supplier:null,categories:[],subcategories:[],series:[]};
+ d.data.k3={v:3,brands:[],supplier:null,categories:[],subcategories:[],series:[],products:[]};
  d.baseline=JSON.stringify(d.data);return true;
 }
 function sync(d){
  const n=d.data,k=n.k3;
  n.supplier=k.supplier?String(k.supplier.name||'').trim():'';
  n.brand=(k.brands||[]).map(b=>b.name).join(' + ');
+ if(Array.isArray(k.products))n.products=prodText(k);
  const q=s=>document.querySelector('#negotiationModal [data-scl297-field="'+s+'"]');
  if(q('supplier'))q('supplier').value=n.supplier;if(q('brand'))q('brand').value=n.brand;
 }
@@ -55451,7 +55524,7 @@ function contentHTML(d,c,year){
   h+='<span class="k3c-lbl" style="margin-top:0">Κατηγορίες <small>· μία ή περισσότερες</small></span><div class="k3c-chips">'+cats.map(x=>'<button type="button" class="k3c-chip'+(selCats.includes(x)?' on':'')+'" data-k3c="cat" data-v="'+E(x)+'" aria-pressed="'+selCats.includes(x)+'">'+E(x)+'</button>').join('')+'</div>';
   h+='<span class="k3c-lbl">Υποκατηγορίες <small>· μία ή περισσότερες, από τα δεδομένα του Brand</small></span><div class="k3c-chips">'+shown.map(x=>'<button type="button" class="k3c-chip'+(subsSel.includes(x)?' on':'')+'" data-k3c="sub" data-v="'+E(x)+'" aria-pressed="'+subsSel.includes(x)+'">'+E(x)+'</button>').join('')+(subsAll.length>shown.length?'<button type="button" class="k3c-chip soft" data-k3c="more">+'+(subsAll.length-shown.length)+'</button>':'')+'</div>';
  }else if((k.brands||[]).length)h+='<div class="k3c-note" style="margin-top:0">Για Brand που γράφτηκε με το χέρι δεν υπάρχουν κατηγορίες στο μητρώο. Γράψε το Θέμα παρακάτω.</div>';
- h+='<span class="k3c-lbl">Σειρές <small>· προαιρετικό</small></span><div class="k3c-chips">'+(k.series||[]).map((x,i)=>'<button type="button" class="k3c-chip on" data-k3c="series-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(x)+'">'+E(x)+' <span class="x" aria-hidden="true">✕</span></button>').join('')+'<input class="k3c-search" id="k3cSeries" type="text" placeholder="+ Σειρά και Enter" style="width:220px;min-height:32px;border-radius:999px;padding:0 12px;font-size:13px" aria-label="Νέα σειρά"></div><div class="k3c-note">Γράφεις τη σειρά όπως τη λέει ο προμηθευτής.</div>';
+ h+=productsHTML(d);
  h+='</div>';
  return h;
 }
@@ -55461,10 +55534,11 @@ function fileHTML(d,c,year){
  return '<div class="k3c-file" id="k3cFile"><div class="k">Όνομα αρχείου για το υλικό'+(rows.length>1?' · '+rows.length+' υλικά':'')+'</div>'+rows.map(r=>'<code>'+E(r.file).replace('··','<span style="color:#8e8e93">··</span>')+'</code>').join('')+
   '<div class="row">'+(pend?'<span>Το νούμερο δίνεται με την <b>οριστική συμφωνία</b></span>':'<span>Δόθηκε με την οριστική συμφωνία</span>')+'<span>Υλικό έως <b>'+E(dmy(rows[0].deadline))+'</b></span></div></div>';
 }
-function planHTML(){return '<span class="k3c-lbl">Πλανόγραμμα ραφιών <small>· προαιρετικό</small></span><div class="k3c-plan"><span><b>Σύντομα</b> · Το πλανόγραμμα του Market θα μπορεί να μπει και εδώ. Μέχρι τότε γράψε τα προϊόντα στο πεδίο «Προϊόντα».</span></div>';}
+function planHTML(){return '<span class="k3c-lbl">Πλανόγραμμα ραφιών <small>· προαιρετικό</small></span><div class="k3c-plan"><span><b>Σύντομα</b> · Το πλανόγραμμα του Market θα μπορεί να μπει και εδώ. Μέχρι τότε διάλεξε τα προϊόντα στο «Σειρές ή προϊόντα».</span></div>';}
 function relabel(){
  const set=(sel,txt)=>{document.querySelectorAll('#negotiationModal [data-scl297-field'+sel+']').forEach(i=>{const s=i.closest('label')?.querySelector('span');if(s)s.textContent=txt;});};
  set('="subline"','Θέμα *');set('^="monthlySublines."','Θέμα του μήνα *');set('="products"','Προϊόντα — προαιρετικό');set('^="monthlyProducts."','Προϊόντα — προαιρετικό');set('^="schedule."','Σημείωση για το υλικό — προαιρετικό');
+ document.querySelectorAll('#negotiationModal [data-scl297-field="products"]').forEach(i=>{const l=i.closest('label');if(!l)return;l.hidden=true;l.style.display='none';const g=l.parentElement;if(g&&g.classList.contains('field-grid'))g.style.gridTemplateColumns='1fr';});
  const sub=document.querySelector('#negotiationModal [data-scl297-field="subline"]');if(sub)sub.placeholder='π.χ. Αντηλιακή προστασία για όλη την οικογένεια';
  const box=document.querySelector('#negotiationModal [data-scl297-field="monthlyContentChanges"]');if(box){const o=box.querySelectorAll('option');if(o[0])o[0].textContent='Ίδιο θέμα σε όλους τους μήνες · ένα υλικό';if(o[1])o[1].textContent='Αλλάζει κάθε μήνα · νέο υλικό κάθε μήνα';const s=box.closest('label')?.querySelector('span');if(s)s.textContent='Θέμα στους μήνες';}
 }
@@ -55513,7 +55587,7 @@ function decorateReview(d){
  const c=cardOf(d.card),year=Number(d.year)||yearNow(),k=d.data.k3;
  const body=modal.querySelector('.scl297-form');if(!body)return;
  const rows=C0.files(c,d.data,year);
- const html='<div id="k3cReview" class="k3c-file" style="margin:8px 0 14px"><div class="k">'+E(k.supplier?.name||'')+' · '+E((k.brands||[]).map(b=>b.name).join(' + '))+'</div>'+rows.map(r=>'<code>'+E(r.file).replace('··','<span style="color:#8e8e93">··</span>')+'</code>').join('')+'<div class="row"><span>Με την οριστική καταχώριση δίνεται το νούμερο και ανοίγει η αποστολή του ονόματος στον προμηθευτή.</span><span>Υλικό έως <b>'+E(dmy(rows[0]?.deadline))+'</b></span></div></div>';
+ const html='<div id="k3cReview" class="k3c-file" style="margin:8px 0 14px"><div class="k">'+E(k.supplier?.name||'')+' · '+E((k.brands||[]).map(b=>b.name).join(' + '))+'</div>'+rows.map(r=>'<code>'+E(r.file).replace('··','<span style="color:#8e8e93">··</span>')+'</code>').join('')+'<div class="row"><span>Με την οριστική καταχώριση δίνεται το νούμερο και ανοίγει η αποστολή του ονόματος στον προμηθευτή.</span><span>Υλικό έως <b>'+E(dmy(rows[0]?.deadline))+'</b></span></div>'+(((k.products||[]).length||(k.series||[]).length)?'<div class="row"><span>Σειρές ή προϊόντα: <b>'+E(prodSummary(k))+'</b></span></div>':'')+'</div>';
  const h=body.querySelector('h3');if(h)h.insertAdjacentHTML('afterend',html);
 }
 // Κάθε render της φόρμας περνά από το openModal.
@@ -55556,7 +55630,6 @@ window.addEventListener('click',e=>{
  if(a==='cat'){const v=b.dataset.v,l=k.categories||(k.categories=[]),i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);refreshParts();return;}
  if(a==='sub'){const v=b.dataset.v,l=k.subcategories||(k.subcategories=[]),i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);refreshParts();return;}
  if(a==='more'){UI.more=true;refreshParts();return;}
- if(a==='series-del'){k.series.splice(Number(b.dataset.i),1);refreshParts();return;}
 },true);
 document.addEventListener('input',e=>{
  if(!PH())return;const d=draft();if(!isV3(d))return;const id=e.target.id;
@@ -55565,11 +55638,132 @@ document.addEventListener('input',e=>{
 },true);
 document.addEventListener('keydown',e=>{
  if(!PH())return;const d=draft();if(!isV3(d))return;
- if(e.target.id==='k3cSeries'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim().replace(/\s+/g,' ').slice(0,60);if(v&&!d.data.k3.series.includes(v))d.data.k3.series.push(v);UI.focus='k3cSeries';refreshParts();}
  if(e.target.id==='k3cBrandQ'&&e.key==='Escape'){UI.open=false;refreshParts();}
 },true);
 // Ενημέρωση του ονόματος αρχείου όταν αλλάζουν μήνες ή θέμα (μετά από κάθε πεδίο της φόρμας).
 document.addEventListener('input',e=>{if(!PH()||!e.target.hasAttribute?.('data-scl297-field'))return;const d=draft();if(!isV3(d))return;setTimeout(()=>{const c=cardOf(d.card),f=document.getElementById('k3cFile');if(c&&f)f.outerHTML=fileHTML(d,c,Number(d.year)||yearNow());},0);});
+
+/* ---------- v342 · Κ6α · «Σειρές ή προϊόντα» ----------
+   Τα προϊόντα των Brands της συμφωνίας έρχονται μία φορά από τον κατάλογο των Κεντρικών (scl385_ph_products)
+   και η αναζήτηση γίνεται εδώ, στη σελίδα. Στη συμφωνία μένει αντίγραφο: d.k3.products=[{code,name,b,s}] ή {name,free:true}.
+   Το πεδίο κειμένου n.products γεμίζει από την επιλογή, ώστε ό,τι το διαβάζει αλλού να συνεχίσει να δουλεύει. */
+const P=K3.products={key:'',rows:[],state:'idle',q:'',ser:'',all:false,more:false,other:null,otherBusy:false,timer:0,seq:0,hint:''};
+const GRL='ΑΒΓΔΕΖΗΙΚΛΜΝΞΟΠΡΣΤΥΦΧΩ',GRT='AVGDEZIIKLMNXOPRSTYFXO',LKG='ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ',LKT='ABEZHIKMNOPTYX';
+// Ίδια κανονικοποίηση με το scl_private.k6_norm της βάσης.
+function k6norm(p){
+ const s=String(p==null?'':p).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9Α-Ω+]+/g,' ').trim();
+ return s?s.split(' ').map(t=>{
+  if(/[A-Z]/.test(t)&&/[Α-Ω]/.test(t))t=t.replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g,c=>LKT[LKG.indexOf(c)]);
+  if(/[Α-Ω]/.test(t))t=t.replace(/ΟΥ/g,'OU').replace(/Θ/g,'TH').replace(/Ψ/g,'PS').replace(/[Α-Ω]/g,c=>{const i=GRL.indexOf(c);return i<0?'':GRT[i];});
+  return t.replace(/([A-Z])\1+/g,'$1');}).join(' '):'';
+}
+function lev(a,b,max){const n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;let prev=Array.from({length:m+1},(_,j)=>j);
+ for(let i=1;i<=n;i++){const cur=[i];let best=i;for(let j=1;j<=m;j++){const v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur.push(v);if(v<best)best=v;}if(best>max)return max+1;prev=cur;}return prev[m];}
+function near(t,words){const mx=t.length>=8?2:1;for(const w of words){if(w.length<t.length-mx)continue;for(const L of [t.length,t.length+1,t.length-1])if(L>0&&lev(t,w.slice(0,L),mx)<=mx)return true;}return false;}
+function tokScore(t,r){
+ if(/^\d{5,}$/.test(t)){const z=t.replace(/^0+/,'');if(r.c===t||r.bc.some(x=>x===t||x.replace(/^0+/,'')===z))return 100;if(r.c.startsWith(t)||r.bc.some(x=>x.startsWith(t)))return 60;}
+ const i=r.k.indexOf(t);if(i>=0)return (i===0||r.k[i-1]===' ')?10:7;
+ if(r.ks.indexOf(t)>=0)return 5;
+ if(t.length>=6&&!/\d/.test(t)){const st=t.slice(0,-2);if(r.k.indexOf(st)>=0)return 5;if(r.ks.indexOf(st)>=0)return 4;}
+ if(t.length>=4&&!/\d/.test(t)){if(near(t,r.w))return 3;if(near(t,r.sw))return 2;}
+ return 0;
+}
+function prodSearch(q,k){
+ const ts=k6norm(q).split(' ').filter(t=>t.length>=2);if(!ts.length)return [];
+ const subs=new Set(k.subcategories||[]),out=[];
+ for(const r of P.rows){let sc=0,ok=true;for(const t of ts){const v=tokScore(t,r);if(!v){ok=false;break;}sc+=v;}if(!ok)continue;if(subs.has(r.sub))sc+=2;out.push([sc,r]);}
+ out.sort((a,b)=>b[0]-a[0]||a[1].d.localeCompare(b[1].d));return out.map(x=>x[1]);
+}
+function seriesList(k){const ids=new Set((k.brands||[]).map(b=>b.id).filter(Boolean)),m=new Map();for(const r of P.rows){if(!r.s||!ids.has(r.b))continue;m.set(r.s,(m.get(r.s)||0)+1);}return [...m].map(([name,n])=>({name,n,k:k6norm(name)})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));}
+function prodKey(k){return (k.brands||[]).map(b=>b.id).filter(x=>Number.isInteger(x)).sort((a,b)=>a-b).slice(0,6).join(',');}
+function prodEnsure(d){
+ const k=d.data.k3;
+ if(!Array.isArray(k.products)){k.products=[];const old=String(d.data.products||'').trim();if(old)k.products.push({name:old.slice(0,120),free:true,old:true});}
+ if(!Array.isArray(k.series))k.series=[];
+ const key=prodKey(k);
+ // Ό,τι ανήκει σε Brand που βγήκε από τη συμφωνία φεύγει μαζί του.
+ const ids=new Set((k.brands||[]).map(b=>b.id).filter(Boolean)),before=new Set(k.products.map(p=>p.s).filter(Boolean));
+ k.products=k.products.filter(p=>p.free||p.o||ids.has(p.b));
+ for(const s of before)if(!k.products.some(p=>p.s===s)){const i=k.series.indexOf(s);if(i>=0)k.series.splice(i,1);}
+ if(key===P.key)return;
+ P.key=key;P.rows=[];P.ser='';P.q='';P.other=null;P.all=false;P.more=false;P.hint='';const seq=++P.seq;
+ if(!key){P.state='off';return;}
+ P.state='loading';
+ rpc('scl385_ph_products',{p_token:token(),p_brand_ids:key.split(',').map(Number)}).then(rows=>{
+  if(seq!==P.seq)return;
+  P.rows=(Array.isArray(rows)?rows:[]).map(r=>{const kk=k6norm(r[1]),ks=k6norm(r[3]);return {c:String(r[0]),d:String(r[1]),b:r[2],sub:r[3]||'',s:r[4]||'',bc:Array.isArray(r[5])?r[5].map(String):[],k:kk,ks,w:kk.split(' '),sw:ks.split(' ')};});
+  P.state=P.rows.length?'ok':'off';drawProd();
+ }).catch(()=>{if(seq!==P.seq)return;P.state='off';drawProd();});
+}
+function prodText(k){const ser=(k.series||[]),loose=(k.products||[]).filter(p=>!p.s||!ser.includes(p.s)).map(p=>p.name);const t=[...ser,...loose].join(', ');return t.length>300?t.slice(0,297)+'…':t;}
+function prodSummary(k){const ser=(k.series||[]).map(s=>{const n=(k.products||[]).filter(p=>p.s===s).length;return s+(n?' ('+n+' '+(n===1?'προϊόν':'προϊόντα')+')':'');}),loose=(k.products||[]).filter(p=>!p.s||!(k.series||[]).includes(p.s)).map(p=>p.name);return [...ser,...loose.slice(0,6),...(loose.length>6?['+'+(loose.length-6)+' ακόμα']:[])].join(' · ');}
+function prodSelHTML(k){
+ const ser=k.series||[],pr=k.products||[];
+ return ser.map((x,i)=>{const n=pr.filter(p=>p.s===x).length;return '<button type="button" class="k3c-chip on" data-k3p="ser-del" data-i="'+i+'" aria-label="Αφαίρεση σειράς '+E(x)+'">'+E(x)+(n?' <span class="k3p-n">· '+n+' '+(n===1?'προϊόν':'προϊόντα')+'</span>':'')+' <span class="x" aria-hidden="true">✕</span></button>';}).join('')+
+  pr.map((p,i)=>(p.s&&ser.includes(p.s))?'':'<button type="button" class="k3c-chip on" data-k3p="prod-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(p.name)+'">'+E(p.name)+(p.free?' <span class="k3p-n">· με το χέρι</span>':p.o&&p.bn?' <span class="k3p-n">· '+E(p.bn)+'</span>':'')+' <span class="x" aria-hidden="true">✕</span></button>').join('');
+}
+function prodRow(r,k,other){const on=(k.products||[]).some(p=>p.code===r.c);return '<button type="button" class="k3p-row" role="checkbox" aria-checked="'+on+'" data-k3p="'+(other?'other':'prod')+'" data-c="'+E(r.c)+'"><span class="k3p-ck'+(on?' on':'')+'" aria-hidden="true">'+(on?'✓':'')+'</span><span class="k3p-d">'+E(r.d)+(other&&r.bn?'<small>'+E(r.bn)+'</small>':'')+'</span><span class="k3p-c">'+E(r.c)+'</span></button>';}
+function prodBoxHTML(d){
+ const k=d.data.k3,q=P.q.trim();
+ if(P.state==='loading')return '<div class="k3c-note">Φορτώνω τα προϊόντα του Brand…</div>';
+ if(P.state!=='ok')return '<div class="k3c-note">'+(P.hint?'<b style="color:#b3261e">'+E(P.hint)+'</b> ':'')+((k.brands||[]).length?'Για αυτό το Brand δεν υπάρχουν προϊόντα στον κατάλογο. Γράψε τη σειρά ή το προϊόν και πάτα Enter.':'Διάλεξε πρώτα Brand.')+'</div>';
+ const all=seriesList(k),ts=k6norm(q).split(' ').filter(t=>t.length>=2);
+ const ser=q?all.filter(s=>ts.some(t=>s.k.indexOf(t)>=0||(t.length>=4&&near(t,s.k.split(' '))))):all,serShown=P.more||q?ser:ser.slice(0,10);
+ const list=q?prodSearch(q,k):P.ser?P.rows.filter(r=>r.s===P.ser):[],shown=P.all?list:list.slice(0,40);
+ const nSel=(k.products||[]).length,bn=(k.brands||[]).map(b=>b.name).join(' + ');
+ let h='<div class="k3p-box">';
+ if(serShown.length)h+='<div class="k3p-h">Σειρές '+(q?'που ταιριάζουν':'του '+E(bn))+'</div><div class="k3p-ser">'+serShown.map(s=>{const on=(k.series||[]).includes(s.name);return '<button type="button" class="k3c-chip'+(on?' on':'')+'" data-k3p="ser" data-v="'+E(s.name)+'" aria-pressed="'+on+'">'+E(s.name)+' <span class="k3p-n">· '+s.n+'</span></button>';}).join('')+(ser.length>serShown.length?'<button type="button" class="k3c-chip soft" data-k3p="ser-more">+'+(ser.length-serShown.length)+'</button>':'')+'</div>';
+ if(q||P.ser){
+  h+='<div class="k3p-h">Προϊόντα · '+(q?'«'+E(q)+'»':E(P.ser))+' · '+list.length+'</div>';
+  h+='<div class="k3p-list">'+shown.map(r=>prodRow(r,k,false)).join('')+(list.length>shown.length?'<button type="button" class="k3p-row k3p-all" data-k3p="all">Δείξε και τα υπόλοιπα '+(list.length-shown.length)+'</button>':'')+'</div>';
+  if(q&&!list.length){
+   if(P.otherBusy)h+='<div class="k3p-empty">Δεν βρέθηκε στο '+E(bn)+'. Ψάχνω σε όλο τον κατάλογο…</div>';
+   else if(P.other&&P.other.length)h+='<div class="k3p-empty">Δεν βρέθηκε στο '+E(bn)+'. <b>Βρέθηκε σε άλλο Brand:</b></div>'+P.other.map(r=>prodRow(r,k,true)).join('');
+   else h+='<div class="k3p-empty">Δεν βρέθηκε'+(P.other?' ούτε σε άλλο Brand':'')+'. Πάτα «Δεν το βρίσκω» για να μπει όπως το έγραψες.</div>';
+  }
+ }
+ h+='<div class="k3p-foot"><span>'+(P.hint?'<b style="color:#b3261e">'+E(P.hint)+'</b>':(nSel?nSel+' '+(nSel===1?'επιλεγμένο':'επιλεγμένα')+' · ':'')+(q||P.ser?'οι σειρές είναι ομαδοποίηση από τα ονόματα των προϊόντων':'Πάτα μια σειρά ή γράψε για να βρεις προϊόν'))+'</span><button type="button" class="k3p-free" data-k3p="free">Δεν το βρίσκω · γράψε το</button></div></div>';
+ return h;
+}
+function productsHTML(d){
+ prodEnsure(d);const k=d.data.k3;
+ return '<span class="k3c-lbl">Σειρές ή προϊόντα <small>· προαιρετικό</small></span><div class="k3c-chips" id="k3pSel">'+prodSelHTML(k)+'</div>'+
+  '<input class="k3c-search k3p-q" id="k3pQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(P.state==='ok'?'Γράψε προϊόν, σειρά, barcode ή κωδικό':'Γράψε σειρά ή προϊόν και Enter')+'" value="'+E(P.q)+'" aria-label="Αναζήτηση σειράς ή προϊόντος"'+((k.brands||[]).length?'':' disabled')+'><div id="k3pBox" aria-live="polite">'+prodBoxHTML(d)+'</div>';
+}
+function drawProd(){const d=draft();if(!isV3(d))return;const a=document.getElementById('k3pSel'),b=document.getElementById('k3pBox'),q=document.getElementById('k3pQ');if(a)a.innerHTML=prodSelHTML(d.data.k3);if(b)b.innerHTML=prodBoxHTML(d);if(q){q.placeholder=P.state==='ok'?'Γράψε προϊόν, σειρά, barcode ή κωδικό':'Γράψε σειρά ή προϊόν και Enter';if(q.value!==P.q)q.value=P.q;}sync(d);}
+function prodToggle(k,r,other){
+ const i=k.products.findIndex(p=>p.code===r.c);
+ if(i>=0){const s=k.products[i].s;k.products.splice(i,1);if(s&&!k.products.some(p=>p.s===s)){const j=k.series.indexOf(s);if(j>=0)k.series.splice(j,1);}return;}
+ if(k.products.length>=80){P.hint='Έως 80 προϊόντα σε μία συμφωνία.';return;}
+ const p={code:r.c,name:r.d,b:r.b};if(other){p.o=1;p.bn=r.bn||'';}else if(r.s&&k.series.includes(r.s))p.s=r.s;k.products.push(p);
+}
+function prodFree(k){const v=P.q.trim().replace(/\s+/g,' ').slice(0,120);if(v.length<2){P.hint='Γράψε πρώτα το προϊόν στο πεδίο και ξαναπάτα.';return false;}
+ if(k.products.length>=80){P.hint='Έως 80 προϊόντα σε μία συμφωνία.';return false;}
+ if(!k.products.some(p=>p.name.toUpperCase()===v.toUpperCase()))k.products.push({name:v,free:true});P.q='';P.other=null;return true;}
+function prodOther(q){clearTimeout(P.timer);P.other=null;P.otherBusy=false;if(q.trim().length<3)return;P.otherBusy=true;const seq=P.seq;
+ P.timer=setTimeout(()=>{rpc('scl385_ph_product_search',{p_token:token(),p_q:q.trim()}).then(rows=>{if(seq!==P.seq||P.q!==q)return;P.otherBusy=false;P.other=(Array.isArray(rows)?rows:[]).map(r=>({c:String(r[0]),d:String(r[1]),b:r[2],bn:r[3]||'',s:''}));drawProd();}).catch(()=>{if(P.q!==q)return;P.otherBusy=false;P.other=[];drawProd();});},350);}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('#negotiationModal [data-k3p]');if(!b||!PH())return;const d=draft();if(!isV3(d))return;const k=d.data.k3,a=b.dataset.k3p;P.hint='';
+ if(a==='ser'){const v=b.dataset.v;if(!k.series.includes(v)){k.series.push(v);for(const r of P.rows){if(r.s!==v)continue;const p=k.products.find(x=>x.code===r.c);if(p)p.s=v;else if(k.products.length<80)k.products.push({code:r.c,name:r.d,b:r.b,s:v});}P.ser=v;P.q='';}else P.ser=P.ser===v&&!P.q?'':v,P.q='';P.all=false;}
+ else if(a==='ser-del'){const s=k.series[Number(b.dataset.i)];k.series.splice(Number(b.dataset.i),1);k.products=k.products.filter(p=>p.s!==s);if(P.ser===s)P.ser='';}
+ else if(a==='prod-del'){k.products.splice(Number(b.dataset.i),1);}
+ else if(a==='prod'){const r=P.rows.find(x=>x.c===b.dataset.c);if(r)prodToggle(k,r,false);}
+ else if(a==='other'){const r=(P.other||[]).find(x=>x.c===b.dataset.c);if(r)prodToggle(k,r,true);}
+ else if(a==='all'){P.all=true;}
+ else if(a==='ser-more'){P.more=true;}
+ else if(a==='free'){if(!prodFree(k)){drawProd();document.getElementById('k3pQ')?.focus();return;}}
+ drawProd();
+},true);
+document.addEventListener('input',e=>{if(!PH()||e.target.id!=='k3pQ')return;const d=draft();if(!isV3(d))return;P.q=e.target.value;P.all=false;P.hint='';P.other=null;P.otherBusy=false;clearTimeout(P.timer);
+ if(P.state==='ok'&&P.q.trim().length>=3&&!prodSearch(P.q,d.data.k3).length)prodOther(P.q);drawProd();},true);
+document.addEventListener('keydown',e=>{if(!PH()||e.target.id!=='k3pQ')return;const d=draft();if(!isV3(d))return;const k=d.data.k3;
+ if(e.key==='Escape'&&P.q){e.preventDefault();e.stopPropagation();P.q='';P.other=null;drawProd();return;}
+ if(e.key!=='Enter')return;e.preventDefault();P.hint='';
+ if(P.state!=='ok'){prodFree(k);drawProd();return;}
+ const list=prodSearch(P.q,k);if(list.length===1){if(!k.products.some(p=>p.code===list[0].c))prodToggle(k,list[0],false);if(/^\d{5,}$/.test(P.q.trim()))P.q='';}drawProd();},true);
+function prodDoc(k,deal){const pr=(k&&k.products)||[];if(!pr.length)return E(deal.products||'');return pr.map(p=>E(p.name)+(p.free?' <span style="font-weight:400;color:#636366">(όπως γράφτηκε)</span>':'')).join('<br>');}
+function prodLog(k){try{const bid=((k.brands||[]).find(b=>Number.isInteger(b.id))||{}).id||null;(k.products||[]).filter(p=>p.free&&!p.old).slice(0,20).forEach(p=>{rpc('scl385_ph_product_missing',{p_token:token(),p_brand_id:bid,p_txt:p.name}).catch(()=>{});});}catch(e){}}
+K3.k6norm=k6norm;K3.prodSearch=prodSearch;K3.prodDoc=prodDoc;
 
 /* Μήνας με χορηγία ραφιών δεν είναι διαθέσιμος για συμφωνία (η συμφωνία παίρνει οθόνη και όλα τα ράφια). */
 if(F()&&typeof F().availableDealMonths==='function'&&!F().availableDealMonths.k3c){const base=F().availableDealMonths;const w=function(id){const list=base.apply(this,arguments)||[];const c=cardOf(id);const sp=new Set((c&&c.sponsoredShelves||[]).filter(s=>s.status!=='cancelled').map(s=>Number(s.month)));return list.filter(m=>!sp.has(m));};w.k3c=true;F().availableDealMonths=w;}
@@ -55606,7 +55800,7 @@ window.addEventListener('click',async e=>{
  b.dataset.k3cGo='1';b.click();
  // Μετά την επιτυχή αποθήκευση: υποχρεωτική αποστολή του ονόματος.
  const t0=Date.now();const wait=setInterval(()=>{const f=F();if(Date.now()-t0>60000){clearInterval(wait);return;}if(f.busy)return;if(f.draft&&f.draft.kind==='deal'&&String(f.draft.data?.id)===dealId)return;clearInterval(wait);
-  const saved=(cardOf(cardId)?.confirmedDeals||[]).find(x=>String(x.id)===dealId);if(saved&&saved.k3&&saved.k3.files&&saved.k3.files.length&&(got.fresh||!K3.sentFor(dealId)))K3.loadMaterials().then(()=>K3.openSend(cardId,dealId)).catch(()=>K3.openSend(cardId,dealId));},250);
+  const saved=(cardOf(cardId)?.confirmedDeals||[]).find(x=>String(x.id)===dealId);if(saved&&saved.k3)prodLog(saved.k3);if(saved&&saved.k3&&saved.k3.files&&saved.k3.files.length&&(got.fresh||!K3.sentFor(dealId)))K3.loadMaterials().then(()=>K3.openSend(cardId,dealId)).catch(()=>K3.openSend(cardId,dealId));},250);
 },true);
 
 /* ---------- «Στείλε το όνομα αρχείου» ---------- */
@@ -55679,7 +55873,7 @@ function docHTML(cardId,deal,kind){
  const files=final?rows.map(r=>E(r.file)).join('<br>')+'<br><span style="font-weight:400;color:#636366">ή .jpg / .jpeg για στατική εικόνα (ίδιο όνομα)</span>':'<span class="wait">Θα σας σταλεί με την οριστική συμφωνία.</span><br><span style="font-weight:400;color:#636366">Μην ονομάσετε ακόμα το αρχείο.</span>';
  const t=TERMS.supplier.slice();if(!final)t[1]='Όταν γίνει οριστική, είναι συμφωνία ανάμεσα σε εσάς και στο φαρμακείο.';
  return '<div class="k3c-doc"><div class="top"><div><h1>'+title+'</h1><div>'+E(c.title)+' · '+E(MN[ms[0]]+(ms.length>1?'–'+MN[ms.at(-1)]:'')+' '+year)+' · SpaceCoLLab</div></div><span class="st '+kind+'">'+pill+'</span></div><div class="band '+kind+'">'+band+'</div>'+
- '<h2>'+(final?'Η συμφωνία':kind==='pre'?'Τι κρατήθηκε':'Τι προτείνεται')+'</h2><table>'+row('Προμηθευτής',E(k.supplier?.name||deal.supplier))+row('Φαρμακείο',E(pharmacyName()))+row('Θέση',E(c.title)+' · οθόνη και ράφια · '+(c.screenFormat==='vertical'?'κάθετη':'οριζόντια'))+row('Κωδικός συσκευής',E(device))+row('Μήνες προβολής',E(ms.map(m=>MN[m]).join(', ')+' '+year))+row('Brand',E((k.brands||[]).map(b=>b.name).join(' + ')||deal.brand))+row('Κατηγορίες',E((k.categories||[]).join(', ')))+row('Υποκατηγορίες',E((k.subcategories||[]).join(', ')))+row('Σειρές',E((k.series||[]).join(', ')))+row('Θέμα',theme)+row('Προϊόντα',E(deal.products||''))+row('Τιμή ανά μήνα',E(eur(deal.soldMonthlyPrice)))+row('Σύνολο',E(eur(Number(deal.soldMonthlyPrice||0)*ms.length)))+'</table>'+
+ '<h2>'+(final?'Η συμφωνία':kind==='pre'?'Τι κρατήθηκε':'Τι προτείνεται')+'</h2><table>'+row('Προμηθευτής',E(k.supplier?.name||deal.supplier))+row('Φαρμακείο',E(pharmacyName()))+row('Θέση',E(c.title)+' · οθόνη και ράφια · '+(c.screenFormat==='vertical'?'κάθετη':'οριζόντια'))+row('Κωδικός συσκευής',E(device))+row('Μήνες προβολής',E(ms.map(m=>MN[m]).join(', ')+' '+year))+row('Brand',E((k.brands||[]).map(b=>b.name).join(' + ')||deal.brand))+row('Κατηγορίες',E((k.categories||[]).join(', ')))+row('Υποκατηγορίες',E((k.subcategories||[]).join(', ')))+row('Σειρές',E((k.series||[]).join(', ')))+row('Θέμα',theme)+row('Προϊόντα',prodDoc(k,deal))+row('Τιμή ανά μήνα',E(eur(deal.soldMonthlyPrice)))+row('Σύνολο',E(eur(Number(deal.soldMonthlyPrice||0)*ms.length)))+'</table>'+
  '<h2>Υλικό οθόνης</h2><table>'+row('Όνομα αρχείου',files)+row('Προδιαγραφές',(c.screenFormat==='vertical'?'Κάθετη 1080 × 1920 (9:16)':'Οριζόντια 1920 × 1080 (16:9)')+' · MP4 ή JPEG · χωρίς ήχο')+row('Παράδοση έως',E(dmy(rows[0]?.deadline))+(final?'':', αν γίνει οριστική'))+row('Αποστολή',final?'emitropoulou@pharmaplus.gr · θέμα: '+E(pharmacyName())+' | '+E(device)+' | '+E(MN[ms[0]]+' '+year):'Μετά την οριστική συμφωνία')+'</table>'+
  '<h2>Πλανόγραμμα ραφιών</h2><p style="margin:0;color:#636366">Η συμφωνία δεν έχει πλανόγραμμα. Τα ράφια τα στήνει το φαρμακείο.</p>'+
  '<h2>'+(final?'Όροι για τον προμηθευτή':'Όροι που θα ισχύσουν αν γίνει οριστική')+'</h2><ol>'+t.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol><h2>Τι αναλαμβάνει το φαρμακείο</h2><ol>'+TERMS.pharmacy.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol>'+
