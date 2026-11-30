@@ -20321,7 +20321,9 @@ setInterval(sclBindV198,3000);
 
 
 /* v199 — allow new agreements, block only demo agreements */
-const SCL_DEMO_TERMS_V199 = ['naos','bioderma','cerave','l’oréal',"l'oréal",'loreal','la roche-posay','la roche posay','bayer'];
+// v342.2: η λίστα άδειασε. Έσβηνε σε ΚΑΘΕ αποθήκευση όποιο κείμενο περιείχε αυτά τα ονόματα (π.χ. Brand «LA ROCHE POSAY», κωδικό «LOREAL», BIODERMA, CERAVE, BAYER),
+// δηλαδή πραγματικές συμφωνίες. Τα δοκιμαστικά δεδομένα του 2025 δεν υπάρχουν πια.
+const SCL_DEMO_TERMS_V199 = [];
 
 function sclV199LooksDemoText(value){
   const s=String(value||'').toLowerCase();
