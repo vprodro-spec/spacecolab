@@ -56612,7 +56612,7 @@ body.scl295-pharmacy .scl391-chip.pre{background:repeating-linear-gradient(135de
 body.scl295-pharmacy .scl391-chip.campaign{background:linear-gradient(var(--pp-hi,#13a5a6),var(--pp,#00888a))}
 body.scl295-pharmacy .scl391-chip.thematic{background:#eef8f7;color:#0d5c3a;box-shadow:inset 0 0 0 2px rgb(22,132,84)}
 body.scl295-pharmacy .scl391-chip.custom{background:#fff;color:#2b4a8f;box-shadow:inset 0 0 0 2px rgb(84,118,190)}
-body.scl295-pharmacy .scl391-hero #cards .scr-tags .tag.scl374-tag{background:rgba(155,130,255,.24)!important;color:#e3d9ff!important;border:1.5px dashed #9b82ff!important;font-weight:650}
+body.scl295-pharmacy .scl391-hero #cards .scr-tags .tag.scl374-tag{background:rgba(249,112,102,.24)!important;color:#ffe1dd!important;border:1.5px dashed #f97066!important;font-weight:650}
 body.scl295-pharmacy .scl391-sh{width:84px;display:flex;flex-direction:column;gap:3px;flex:none}
 body.scl295-pharmacy .scl391-sh i{font-style:normal;height:11px;border-radius:4px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;letter-spacing:.02em;overflow:hidden;white-space:nowrap}
 body.scl295-pharmacy .scl391-sh.many i{height:6px;border-radius:3px}
@@ -56633,7 +56633,7 @@ body.scl295-pharmacy .scl391-dot{width:20px;height:20px;border-radius:50%;box-si
 body.scl295-pharmacy .scl391-dot.pp{background:var(--pp,#00888a)}
 body.scl295-pharmacy .scl391-dot.deal{background:var(--sale,#2459e0)}
 body.scl295-pharmacy .scl391-dot.shelf{background:#fff;color:#1b3fa8;border:3px double #2459e0;box-shadow:none}
-body.scl295-pharmacy .scl391-dot.req{outline:2px dashed #9b82ff;outline-offset:2px}
+body.scl295-pharmacy .scl391-dot.req{outline:2px dashed #f97066;outline-offset:2px}
 /* πρόγραμμα χρονιάς: στην αριστερή στήλη μένει το όνομα· η επιλεγμένη θέση φωτίζεται */
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label>code,body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label>small,body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl3318-state.ok{display:none!important}
 body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel{position:relative;z-index:2;background:var(--accent-soft);border-radius:14px;transition:background .25s}
@@ -56715,6 +56715,20 @@ body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label strong{fo
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl3318-srow{grid-column:2;display:flex;margin:0;min-width:0}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl360-tags{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl360-tag{font-size:10.5px!important;line-height:1.3;padding:1px 7px!important;margin:0!important}
+/* v354 · Εκκρεμότητες χωρίς επικάλυψη· το Market πιο καθαρό στο πρόγραμμα (μοβ = Market) */
+body.scl295-pharmacy .scl391-hero .scl311-attention>*{flex-shrink:0!important}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl379-mkcell{box-shadow:none!important}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl379-mkcell .scl379-mk{background:#d92d20!important;color:#fff!important;font-size:11px!important;padding:2px 9px!important;margin-top:5px!important}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl296-timeline-cell:has(.scl374-bar){background:linear-gradient(to top,rgba(217,45,32,.2),rgba(217,45,32,.05) 70%),var(--fill,#f1f2f6)!important;box-shadow:inset 0 0 0 1.5px rgba(217,45,32,.45)!important}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl374-bar{font-size:11.5px!important;font-weight:750!important;min-height:22px!important;background:#fff!important;color:#b42318!important;border:1.5px dashed #d92d20!important}
+body.scl295-pharmacy #plannerPage .scl312-legend .scl391-lg-mk i,body.scl295-pharmacy #plannerPage .scl312-legend .scl391-lg-gr i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d92d20;vertical-align:-1px;margin-right:6px}
+body.scl295-pharmacy #plannerPage .scl312-legend .scl391-lg-gr i{background:#e8590c}
+/* v354 · Κόκκινο = Market, πορτοκαλί = Ομαδικές (ετικέτες και αιτήματα). Το μπλε της συμφωνίας δεν αλλάζει. */
+html body.scl295-pharmacy{--scl374-mk:#d92d20;--scl374-mk-ink:#b42318;--scl374-mk-soft:rgba(217,45,32,.13);--scl374-mk-softer:rgba(217,45,32,.07);--scl374-mk-chip:rgba(255,244,242,.97);--scl374-mk-chip-h:#ffe1dd}
+html body.scl295-pharmacy[data-scl324-theme="dark"]{--scl374-mk:#f97066;--scl374-mk-ink:#ffb4ab;--scl374-mk-soft:rgba(249,112,102,.2);--scl374-mk-softer:rgba(249,112,102,.1);--scl374-mk-chip:rgba(78,32,28,.96);--scl374-mk-chip-h:#6e2c26}
+html body.scl295-pharmacy .scl360-tag.grp{border-color:#e8590c!important;color:#c2410c!important;background:rgba(232,89,12,.08)!important}
+html body.scl295-pharmacy[data-scl324-theme="dark"] .scl360-tag.grp{border-color:#ff922b!important;color:#ffc078!important;background:rgba(255,146,43,.14)!important}
+html body.scl295-pharmacy .scl379-mk.on-light{background:rgba(217,45,32,.1)!important;color:#b42318!important}
 </style>
 <script id="scl391-home">(function(){
 'use strict';
@@ -56771,7 +56785,7 @@ function codeMap(){const map=codeSeen;try{(window.state&&state.cards||[]).forEac
 function paintPlan(host,maxH,big,fix){
  host=host||document.querySelector('#scl391Plan .scl391-planhost');maxH=maxH||132;if(!host||!plan)return;
  let sr=host.shadowRoot;if(!sr){sr=host.attachShadow({mode:'open'});}
- if(sr.__html!==plan.html){sr.innerHTML='<style>'+plan.css+'\n:host{display:block;width:100%}.scl391-fit{position:relative;margin:0 auto;overflow:hidden}.zone{transform-origin:0 0;margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important}.pf{opacity:0!important;pointer-events:none!important}.d{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:800 10.5px/1 Inter,system-ui,sans-serif;background:#27325f;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(8,14,40,.35);cursor:pointer;z-index:6;transition:transform .2s,box-shadow .2s}.d.pp{background:#00888a}.d.deal{background:#2459e0}.d.shelf{background:#fff;color:#1b3fa8;border:3px double #2459e0}.d.req{outline:2px dashed #6f4bea;outline-offset:3px}.big .d{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:15px}.d.scl391-sel{transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 5px #2459e0,0 0 0 11px rgba(36,89,224,.25);z-index:7}@media(prefers-reduced-motion:reduce){.d{transition:none}}</style><div class="scl391-fit'+(big?' big':'')+'">'+plan.html+'</div>';sr.__html=plan.html;
+ if(sr.__html!==plan.html){sr.innerHTML='<style>'+plan.css+'\n:host{display:block;width:100%}.scl391-fit{position:relative;margin:0 auto;overflow:hidden}.zone{transform-origin:0 0;margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important}.pf{opacity:0!important;pointer-events:none!important}.d{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:800 10.5px/1 Inter,system-ui,sans-serif;background:#27325f;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(8,14,40,.35);cursor:pointer;z-index:6;transition:transform .2s,box-shadow .2s}.d.pp{background:#00888a}.d.deal{background:#2459e0}.d.shelf{background:#fff;color:#1b3fa8;border:3px double #2459e0}.d.req{outline:2px dashed #d92d20;outline-offset:3px}.big .d{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:15px}.d.scl391-sel{transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 5px #2459e0,0 0 0 11px rgba(36,89,224,.25);z-index:7}@media(prefers-reduced-motion:reduce){.d{transition:none}}</style><div class="scl391-fit'+(big?' big':'')+'">'+plan.html+'</div>';sr.__html=plan.html;
   sr.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.d');if(fix!=null){openPop();return;}if(d&&d.dataset.id&&(big||!HOVER)){select(d.dataset.id,!big);return;}if(!big)openPop();});
   sr.addEventListener('mouseover',e=>{if(!HOVER||fix!=null)return;const d=e.target.closest&&e.target.closest('.d');setHov(d&&d.dataset.id?d.dataset.id:null);});sr.addEventListener('mouseleave',()=>{if(HOVER&&fix==null)setHov(null);});}
  const fit=sr.querySelector('.scl391-fit'),z=sr.querySelector('.zone');if(!fit||!z)return;
@@ -56831,7 +56845,7 @@ function run(){
   let now=document.getElementById('scl391Now');if(!now){now=document.createElement('h2');now.id='scl391Now';}
   const txt='Παίζει τώρα <span>· '+E(lab||'')+' '+E(String((typeof state!=='undefined'&&state&&state.programYear)||''))+'</span><i>ζωντανά</i>';if(now.dataset.t!==txt){now.innerHTML=txt;now.dataset.t=txt;}
   if(now.nextElementSibling!==cardsEl)cardsEl.before(now);
-  curM=m;cards(m);rows();if(planState==='ok')paintPlan();if(popEl)paintPop();
+  curM=m;cards(m);rows();try{const lg=document.querySelector('#timelineGrid .scl312-legend'),has=!!document.querySelector('#timelineGrid .scl379-mkcell,#timelineGrid .scl374-bar,#timelineGrid .scl360-tag.mk'),old=lg&&lg.querySelector('.scl391-lg-mk');if(lg&&has&&!old){const sp=document.createElement('span');sp.className='scl391-lg-mk';sp.innerHTML='<i aria-hidden="true"></i>Market';lg.append(sp);}else if(old&&!has)old.remove();}catch(e){}if(planState==='ok')paintPlan();if(popEl)paintPop();
  }catch(e){console.warn('scl391 home',e);}
 }
 document.addEventListener('click',e=>{
@@ -56894,7 +56908,7 @@ body.scl295-pharmacy #scl313Sheet #scl392 .c .lk{position:absolute;right:9px;top
 body.scl295-pharmacy #scl313Sheet #scl392 .c.deal{background:linear-gradient(180deg,var(--sale-hi,#3d73f5),var(--sale,#2459e0))}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.custom{background:#fff;color:#0f1630;box-shadow:inset 0 0 0 2.5px rgb(84,118,190)}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.shelf{background:rgba(255,255,255,.94);color:#0f1630;border-bottom:5px double #3d73f5}body.scl295-pharmacy #scl313Sheet #scl392 .c.shelf small{color:#1b3fa8;font-weight:650;opacity:1}
-body.scl295-pharmacy #scl313Sheet #scl392 .c.req{background:rgba(155,130,255,.24);border:1.5px dashed #9b82ff}body.scl295-pharmacy #scl313Sheet #scl392 .c.req small{color:#e3d9ff}
+body.scl295-pharmacy #scl313Sheet #scl392 .c.req{background:rgba(249,112,102,.24);border:1.5px dashed #f97066}body.scl295-pharmacy #scl313Sheet #scl392 .c.req small{color:#ffe1dd}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.pre{background:repeating-linear-gradient(135deg,rgba(255,255,255,.94) 0 8px,rgba(206,219,255,.94) 8px 11px);color:#0f1630}body.scl295-pharmacy #scl313Sheet #scl392 .c.pre small{color:#1b3fa8;font-weight:650;opacity:1}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.past{filter:saturate(.75);opacity:.82}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.on{box-shadow:0 0 0 3px #0b1233,0 0 0 6px #fff}
@@ -56920,7 +56934,7 @@ body.scl295-pharmacy #scl313Sheet #scl392 .kc{display:inline-flex;align-items:ce
 body.scl295-pharmacy #scl313Sheet #scl392 .kc.deal{background:linear-gradient(180deg,var(--sale-hi,#3d73f5),var(--sale,#2459e0));color:#fff}
 body.scl295-pharmacy #scl313Sheet #scl392 .kc.shelf{background:#fff;color:#1b3fa8;border-radius:8px 8px 5px 5px;border-bottom:4px double #2459e0;box-shadow:0 0 0 1px #c9d6fb}
 body.scl295-pharmacy #scl313Sheet #scl392 .kc.pre{background:repeating-linear-gradient(135deg,#fff 0 8px,#dbe5ff 8px 11px);color:#1b3fa8;box-shadow:0 0 0 1px #c9d6fb}
-body.scl295-pharmacy #scl313Sheet #scl392 .kc.req{background:#f1ecff;color:#5433c4;border:1.5px dashed #6f4bea}
+body.scl295-pharmacy #scl313Sheet #scl392 .kc.req{background:#fde8e6;color:#b42318;border:1.5px dashed #d92d20}
 body.scl295-pharmacy #scl313Sheet #scl392 .kc.custom{background:#fff;color:#2b4a8f;box-shadow:inset 0 0 0 2px rgb(84,118,190)}
 body.scl295-pharmacy #scl313Sheet #scl392 .facts{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair,#eceef4)}
 body.scl295-pharmacy #scl313Sheet #scl392 .facts small{display:block;font-size:12.5px;color:var(--muted,#59607a);margin-bottom:3px}body.scl295-pharmacy #scl313Sheet #scl392 .facts b{font-size:17px;font-weight:700}
@@ -56936,15 +56950,15 @@ body.scl295-pharmacy #scl313Sheet #scl392 .a.deal .ic,body.scl295-pharmacy #scl3
 body.scl295-pharmacy #scl313Sheet #scl392 .a.shelf .ic i{background:#fff;border-bottom:4px double #2459e0;box-shadow:0 0 0 1px #c9d6fb}
 body.scl295-pharmacy #scl313Sheet #scl392 .a.theme .ic i{background:#fff;box-shadow:inset 0 0 0 2px #5476be}
 body.scl295-pharmacy #scl313Sheet #scl392 .a.pg .ic i{height:22px;border-radius:0;background:repeating-linear-gradient(180deg,#59607a 0 2px,transparent 2px 7px)}
-body.scl295-pharmacy #scl313Sheet #scl392 .a.req .ic{background:#f1ecff}body.scl295-pharmacy #scl313Sheet #scl392 .a.req .ic i{background:#f6f2ff;border:1.5px dashed #6f4bea}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.req .ic{background:#fde8e6}body.scl295-pharmacy #scl313Sheet #scl392 .a.req .ic i{background:#fff4f2;border:1.5px dashed #d92d20}
 body.scl295-pharmacy #scl313Sheet #scl392 .a b{font-size:17px;font-weight:700;align-self:end;color:var(--ink,#0f1630)}body.scl295-pharmacy #scl313Sheet #scl392 .a p{grid-column:2;margin:0;font-size:13.5px;line-height:1.4;color:var(--muted,#59607a);align-self:start}
 body.scl295-pharmacy #scl313Sheet #scl392 .a .go{grid-column:3;grid-row:1/3}
 body.scl295-pharmacy #scl313Sheet #scl392 .a.wide{grid-column:1/-1;box-shadow:inset 0 0 0 2px var(--accent,#2459e0),0 14px 30px -22px rgba(36,89,224,.6)}
-body.scl295-pharmacy #scl313Sheet #scl392 .a.wide.req{box-shadow:inset 0 0 0 2px #6f4bea,0 14px 30px -22px rgba(111,75,234,.5)}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.wide.req{box-shadow:inset 0 0 0 2px #d92d20,0 14px 30px -22px rgba(217,45,32,.5)}
 body.scl295-pharmacy #scl313Sheet #scl392 .btn{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:650;background:var(--fill,#eef0f5);color:var(--ink,#0f1630);white-space:nowrap;transition:transform .15s,box-shadow .15s}
 body.scl295-pharmacy #scl313Sheet #scl392 .btn:hover{transform:translateY(-1px)}body.scl295-pharmacy #scl313Sheet #scl392 .btn:focus-visible{box-shadow:0 0 0 3px rgba(36,89,224,.4)}
 body.scl295-pharmacy #scl313Sheet #scl392 .btn.p{background:var(--accent,#2459e0);color:#fff;box-shadow:0 10px 20px -12px rgba(36,89,224,.8)}
-body.scl295-pharmacy #scl313Sheet #scl392 .btn.v{background:#6f4bea;color:#fff}
+body.scl295-pharmacy #scl313Sheet #scl392 .btn.v{background:#d92d20;color:#fff}
 body.scl295-pharmacy #scl313Sheet #scl392 .locked{display:flex;flex-direction:column;margin-top:-6px}
 body.scl295-pharmacy #scl313Sheet #scl392 .locked div{display:flex;align-items:center;gap:10px;padding:10px 6px;font-size:13.5px;color:var(--muted,#59607a);border-top:1px solid var(--hair,#e3e6ee)}
 body.scl295-pharmacy #scl313Sheet #scl392 .locked div:first-child{border-top:0}body.scl295-pharmacy #scl313Sheet #scl392 .locked b{color:var(--ink,#3c435c);font-weight:650;min-width:150px}
@@ -56964,8 +56978,20 @@ body.scl295-pharmacy #scl313Sheet #scl392 .c{background:rgba(255,255,255,.16)!im
 body.scl295-pharmacy #scl313Sheet #scl392 .c.deal{background:linear-gradient(180deg,var(--sale-hi,#3d73f5),var(--sale,#2459e0))!important}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.custom{background:#fff!important;color:#0f1630!important}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.shelf{background:rgba(255,255,255,.94)!important;color:#0f1630!important}
-body.scl295-pharmacy #scl313Sheet #scl392 .c.req{background:rgba(155,130,255,.24)!important}
+body.scl295-pharmacy #scl313Sheet #scl392 .c.req{background:rgba(249,112,102,.24)!important}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.pre{background:repeating-linear-gradient(135deg,rgba(255,255,255,.94) 0 8px,rgba(206,219,255,.94) 8px 11px)!important;color:#0f1630!important}
+
+/* v354β · Στην οθόνη φαίνεται το πρότυπο του θέματος (όπως στις κάρτες της Αρχικής), όχι σκέτο κείμενο */
+body.scl295-pharmacy #scl313Sheet #scl392 .pos{grid-template-columns:210px minmax(0,1fr) 320px}body.scl295-pharmacy #scl313Sheet #scl392 .pos.noplan{grid-template-columns:210px minmax(0,1fr)}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev{width:104px;height:176px;border-radius:14px;padding:6px}body.scl295-pharmacy #scl313Sheet #scl392 .dev.L{width:184px;height:110px}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev div{border-radius:9px}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.tpl div{background:#fff var(--tpl-P) center/100% 100% no-repeat!important;color:var(--tpl-title,#0d3b4f)!important;justify-content:flex-start;align-items:center;text-align:center;padding:24% 6px 0}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.tpl.L div{background-image:var(--tpl-L)!important;align-items:flex-end;justify-content:center;padding:0 8% 6% 42%}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.tpl small{display:none}body.scl295-pharmacy #scl313Sheet #scl392 .dev.tpl b{font-size:11px;font-weight:800;line-height:1.1;letter-spacing:-.015em;width:100%;text-wrap:balance}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal b{font-size:13px}body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal small{font-size:7.5px}
+body.scl295-pharmacy #scl313Sheet #scl392 .sh{width:160px;gap:5px}body.scl295-pharmacy #scl313Sheet #scl392 .sh i{height:17px!important;line-height:17px!important;font-size:9.5px!important}body.scl295-pharmacy #scl313Sheet #scl392 .sh i.s{line-height:13px!important}
+@media(max-width:1100px){body.scl295-pharmacy #scl313Sheet #scl392 .pos{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:800px){body.scl295-pharmacy #scl313Sheet #scl392 .pos{grid-template-columns:120px minmax(0,1fr)}body.scl295-pharmacy #scl313Sheet #scl392 .dev{width:84px;height:142px}body.scl295-pharmacy #scl313Sheet #scl392 .dev.L{width:112px;height:68px}body.scl295-pharmacy #scl313Sheet #scl392 .sh{width:104px}}
 </style>
 <script id="scl392-sheet">
 (function(){
@@ -57006,7 +57032,7 @@ function build(root){
  const kcs=[];if(k==='deal')kcs.push('<span class="kc deal">Συμφωνία</span>');else{if(srcEl)kcs.push('<span class="kc'+(sel.kind==='custom'?' custom':'')+'">'+E(T(srcEl))+'</span>');if(sel.shelf)kcs.push('<span class="kc shelf">'+E(sel.shelf.replace(/^Ράφια\s*·\s*/,'Χορηγία ραφιών · '))+'</span>');if(sel.pre)kcs.push('<span class="kc pre">Προσυμφωνία</span>');if(sel.req)kcs.push('<span class="kc req">'+E(sel.req)+'</span>');}
  const facts=[];if(amount)facts.push('<div><small>Ποσό</small><b>'+amount.outerHTML+'</b></div>');if(sel.deadline)facts.push('<div><small>Αλλαγές</small><b>'+E(sel.deadline)+(sel.lock?' · κλειστό':'')+'</b></div>');if(next)facts.push('<div><small>Μετά</small><b>'+E(next)+'</b></div>');
  const hasPlan=!!(S&&S.ready&&S.ready());
- const pos='<div class="k392 pos'+(hasPlan?'':' noplan')+'"><div class="st"><div class="dev'+(L?' L':'')+(k==='deal'?' deal':'')+'"><div><small>'+(k==='deal'?'ΣΥΜΦΩΝΙΑ':'ΘΕΜΑ')+'</small><b>'+E(k==='deal'?theme.split(' · ')[0]:theme)+'</b></div></div>'+sh+'</div><div class="mid"><span class="eye">'+E(monthTitle||sel.name)+'</span><h3>'+E(theme)+'</h3>'+(kcs.length?'<div class="kcs">'+kcs.join('')+'</div>':'')+(facts.length?'<div class="facts">'+facts.join('')+'</div>':'')+'</div>'+(hasPlan?'<div class="pl"><div class="plh"><span class="eye">Πού είναι η θέση</span><button type="button" data-scl392="pop">Μεγάλη και 3D ›</button></div><div class="host" data-card="'+E(cardId)+'"></div></div>':'')+'</div>';
+ const pos='<div class="k392 pos'+(hasPlan?'':' noplan')+'"><div class="st"><div class="dev'+(L?' L':'')+(k==='deal'?' deal':' tpl')+'"><div><small>'+(k==='deal'?'ΣΥΜΦΩΝΙΑ':'ΘΕΜΑ')+'</small><b>'+E(k==='deal'?theme.split(' · ')[0]:theme)+'</b></div></div>'+sh+'</div><div class="mid"><span class="eye">'+E(monthTitle||sel.name)+'</span><h3>'+E(theme)+'</h3>'+(kcs.length?'<div class="kcs">'+kcs.join('')+'</div>':'')+(facts.length?'<div class="facts">'+facts.join('')+'</div>':'')+'</div>'+(hasPlan?'<div class="pl"><div class="plh"><span class="eye">Πού είναι η θέση</span><button type="button" data-scl392="pop">Μεγάλη και 3D ›</button></div><div class="host" data-card="'+E(cardId)+'"></div></div>':'')+'</div>';
  // ενέργειες: κάθε κάρτα πατάει το υπάρχον κουμπί της παλιάς καρτέλας
  const acts=[],locked=[];const A=(cls,title,desc,btnTxt,el,wide,bcls)=>acts.push('<div class="k392 a '+cls+(wide?' wide':'')+'"><span class="ic"><i></i></span><b>'+E(title)+'</b><p>'+E(desc)+'</p><div class="go"><button type="button" class="btn '+(bcls||'')+'" data-scl392-t="'+tg(el)+'">'+E(btnTxt)+'</button></div></div>');
  const reqBtn=sel.row.querySelector('.scl374-mchip');if(reqBtn)A('req',T(reqBtn),'Ένας προμηθευτής ζήτησε τη θέση από το Market.','Δες το αίτημα',reqBtn,true,'v');
@@ -57045,4 +57071,88 @@ document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest
  const q=e.target.closest('[data-scl392]');if(q){e.preventDefault();e.stopPropagation();if(q.dataset.scl392==='close'){const x=document.getElementById('scl313Close');if(x)x.click();}else if(q.dataset.scl392==='pop'&&window.SCL391)window.SCL391.openPop();}
 },true);
 window.SCL3234Presentation.register('scl392-sheet',run);
+})();</script>
+
+<style id="scl393-forms-css">
+/* v354 · Οι φόρμες της θέσης (αλλαγή θέματος, συμφωνία, χορηγία, πλανόγραμμα) ανοίγουν στο ίδιο παράθυρο με την καρτέλα θέσης:
+   ίδιο μέγεθος, ίδια μπλε κεφαλίδα, «‹ πίσω» στη θέση. Μόνο εμφάνιση· τα πεδία, οι κανόνες και τα κουμπιά είναι τα ίδια. */
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393{background:rgba(8,12,32,.55)!important;backdrop-filter:blur(14px) saturate(1.5)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important;padding:22px!important;align-items:center!important;justify-content:center!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card{width:min(1500px,100%)!important;max-width:100%!important;height:calc(100dvh - 44px)!important;max-height:calc(100dvh - 44px)!important;border-radius:28px!important;overflow:hidden!important;background:var(--bg,#f5f6fa)!important;box-shadow:0 50px 120px -30px rgba(2,6,24,.75)!important;display:flex!important;flex-direction:column!important;border:0!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393.scl393-pg>.modal-card{height:auto!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head{flex:none;padding:22px 34px 20px!important;margin:0!important;border:0!important;color:#fff!important;background:radial-gradient(700px 300px at 8% -30%,rgba(74,110,230,.55),transparent 62%),radial-gradient(520px 300px at 100% 120%,rgba(0,136,138,.3),transparent 60%),linear-gradient(180deg,#152358,#0b1233)!important;border-radius:0!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head h2,body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head h3,body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head strong{color:#fff!important;font-size:26px!important;font-weight:750!important;letter-spacing:-.02em}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head p,body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head small,body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head span:not(.scl393-back){color:rgba(255,255,255,.72)!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head button:not(.scl393-back){background:rgba(255,255,255,.14)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head button:not(.scl393-back) svg{stroke:#fff!important;color:#fff!important}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393 .scl393-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 14px 6px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:13.5px;font-weight:650}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393 .scl393-back:hover{background:rgba(255,255,255,.24)}body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393 .scl393-back:focus-visible{outline:2px solid #9db8ff;outline-offset:2px}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div{flex:1 1 auto;min-height:0;overflow:auto!important;width:100%;max-width:1080px;margin:0 auto!important;background:var(--surface,#fff);border-radius:22px 22px 0 0;margin-top:22px!important;box-shadow:0 1px 2px rgba(15,22,48,.05),0 14px 30px -22px rgba(15,22,48,.3)}
+body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393.scl393-pg>.modal-card>.modal-head+div{border-radius:22px;margin-bottom:26px!important;flex:0 1 auto}
+@media(max-width:800px){body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393{padding:0!important}body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card{border-radius:0!important;height:100dvh!important;max-height:100dvh!important}body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head{padding:16px 14px!important}body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div{margin-top:0!important;border-radius:0}}
+
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head .modal-title{color:#fff!important;font-size:26px!important;font-weight:750!important;letter-spacing:-.02em}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head .small{color:rgba(255,255,255,.72)!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head button[data-close],html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head>button{background:rgba(255,255,255,.14)!important;color:#fff!important;border:0!important;box-shadow:none!important;width:40px!important;height:40px!important;border-radius:50%!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head button[data-close] svg,html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head>button svg{stroke:#fff!important;color:#fff!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head .scl393-back{display:inline-flex!important;width:auto!important;height:auto!important;cursor:pointer;align-items:center;margin:0 0 10px!important;padding:6px 14px 6px 11px!important;border-radius:99px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;font-size:13.5px!important;font-weight:650!important;border:0!important;box-shadow:none!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head .scl393-back:hover{background:rgba(255,255,255,.24)!important}
+
+/* v354β · Οι φόρμες πιάνουν όλο το πλάτος του παραθύρου, με το στήσιμο της καρτέλας θέσης (λευκές κάρτες σε γκρι φόντο, μπάρα κάτω) */
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div{max-width:none!important;margin:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div>.scl297-form{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column!important;width:100%;max-width:none!important;padding:0!important;margin:0!important;background:transparent!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl298-position-strip{display:none!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll,.scl315-scroll){flex:1 1 auto;min-height:0;overflow:auto!important;padding:22px 34px!important;margin:0!important;max-height:none!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll){display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-content:start;align-items:start}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll)>*{grid-column:1/-1}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll)>section.deal-section{background:var(--surface,#fff)!important;border:0!important;border-radius:22px!important;padding:6px 22px!important;margin:0!important;box-shadow:0 1px 2px rgba(15,22,48,.05),0 14px 30px -22px rgba(15,22,48,.3)}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl316-scroll>section.deal-section{grid-column:2}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl316-scroll>section.deal-section:first-of-type{grid-column:1;grid-row:span 4}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl317-scroll>section.deal-section{grid-column:1}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl317-scroll>section.deal-section:nth-of-type(2){grid-column:2;grid-row:1 / span 4}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-footer,.scl317-footer,.scl315-footer){flex:none;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 34px!important;margin:0!important;background:var(--surface,#fff)!important;border-top:1px solid var(--hair,#e3e6ee)!important;position:static!important;box-shadow:none!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-footer,.scl317-footer,.scl315-footer)>.scl298-feedback{flex:1 0 100%;margin:0!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-footer,.scl317-footer,.scl315-footer)>p{flex:1 1 auto;margin:0!important;font-size:15.5px!important}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-footer,.scl317-footer,.scl315-footer)>:is(.actionRow,.scl315-buttons){margin:0!important;flex:none}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl315-layout{grid-template-columns:290px minmax(0,1fr)!important;gap:18px!important;align-items:start}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl315-layout>:is(aside,section){background:var(--surface,#fff)!important;border:0!important;border-radius:22px!important;padding:16px 18px!important;box-shadow:0 1px 2px rgba(15,22,48,.05),0 14px 30px -22px rgba(15,22,48,.3)}
+html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393.scl393-pg>.modal-card>.modal-head+div{background:var(--surface,#fff)!important;border-radius:22px!important;margin:22px 34px 26px!important;padding:6px 6px!important;display:block!important;overflow:auto!important;box-shadow:0 1px 2px rgba(15,22,48,.05),0 14px 30px -22px rgba(15,22,48,.3)!important}
+@media(max-width:1000px){html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll){grid-template-columns:1fr}html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll)>section.deal-section{grid-column:1!important;grid-row:auto!important}html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div .scl315-layout{grid-template-columns:1fr!important}html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-scroll,.scl317-scroll,.scl315-scroll){padding:14px!important}html body.scl295-pharmacy :is(#customModal,#negotiationModal,#sponsoredModal,#planogramModal).scl393>.modal-card>.modal-head+div :is(.scl316-footer,.scl317-footer,.scl315-footer){padding:12px 14px!important}}
+</style>
+<script id="scl393-forms">
+(function(){
+'use strict';
+if(!window.SCL3234Presentation)return;
+const IDS=['customModal','negotiationModal','sponsoredModal','planogramModal'];
+let ret=null,wasOpen=false,timer=0;
+const shown=el=>{if(!el)return false;const c=getComputedStyle(el);return c.display!=='none'&&c.visibility!=='hidden'&&el.getBoundingClientRect().width>0;};
+const anyModal=()=>[...document.querySelectorAll('.modal,[id$="Modal"]')].some(m=>m.querySelector(':scope>.modal-card')&&shown(m));
+function reopen(r){
+ if(document.body.classList.contains('scl313-sheet-open'))return;
+ const zone=document.querySelector('#timelineGrid [data-scl295="position"][data-card="'+CSS.escape(r.card)+'"][data-month="'+r.month+'"]:not([disabled])');
+ const focus=()=>{const b=[...document.querySelectorAll('#scl313Sheet .scl313-month-row [data-scl313="month"]')].find(x=>Number(x.dataset.month)===Number(r.month));if(b&&b.getAttribute('aria-pressed')!=='true')b.click();};
+ if(zone){zone.click();setTimeout(focus,250);return;}
+ const card=document.querySelector('#cards .scr[data-card="'+CSS.escape(r.card)+'"]');if(card){card.click();setTimeout(focus,300);}}
+function run(){
+ if(!document.body.classList.contains('scl295-pharmacy'))return;
+ let open=false;
+ for(const id of IDS){const m=document.getElementById(id);if(!m)continue;const on=shown(m)&&!!ret;
+  if(shown(m))open=true;
+  if(!on){if(m.classList.contains('scl393')&&!shown(m)){m.classList.remove('scl393','scl393-pg');const b=m.querySelector('.scl393-back');if(b)b.remove();const xb=m.querySelector(':scope>.modal-card>.modal-head button[data-close]')||m.querySelector(':scope>.modal-card>.modal-head>button');if(xb&&xb.__scl393){xb.__scl393=false;['background','color','border'].forEach(k=>xb.style.removeProperty(k));xb.querySelectorAll('svg,svg *').forEach(n=>n.style.removeProperty('stroke'));}}continue;}
+  m.classList.add('scl393');m.classList.toggle('scl393-pg',id==='planogramModal');
+  const xb=m.querySelector(':scope>.modal-card>.modal-head button[data-close]')||m.querySelector(':scope>.modal-card>.modal-head>button');if(xb&&!xb.__scl393){xb.__scl393=true;xb.style.setProperty('background','rgba(255,255,255,.16)','important');xb.style.setProperty('color','#fff','important');xb.style.setProperty('border','0','important');xb.querySelectorAll('svg,svg *').forEach(n=>n.style.setProperty('stroke','#fff','important'));}
+  const head=m.querySelector(':scope>.modal-card>.modal-head');if(head&&!head.querySelector('.scl393-back')){const b=document.createElement('span');b.setAttribute('role','button');b.tabIndex=0;b.className='scl393-back';b.textContent='‹ '+(ret.name||'Πίσω στη θέση');b.setAttribute('aria-label','Πίσω στην καρτέλα: '+(ret.name||'θέση'));const first=head.firstElementChild;(first&&first.tagName==='DIV'?first:head).prepend(b);}
+ }
+ if(open){wasOpen=true;clearTimeout(timer);return;}
+ if(wasOpen&&ret){clearTimeout(timer);timer=setTimeout(()=>{if(anyModal())return;const r=ret;wasOpen=false;ret=null;try{reopen(r);}catch(e){}},260);}
+ else if(!open&&!wasOpen&&ret&&Date.now()-ret.t>4000)ret=null;
+}
+// θυμόμαστε από ποια θέση και μήνα ανοίχτηκε η φόρμα (μόνο για την επιστροφή)
+document.addEventListener('click',e=>{
+ const t=e.target.closest&&e.target.closest('#scl392 [data-scl392-t]');
+ if(t){const f=document.querySelector('#scl313Sheet .scl313-month-row.focused [data-scl313="month"]')||document.querySelector('#scl313Sheet [data-scl313="month"]');if(f)ret={card:f.dataset.card,month:Number(f.dataset.month),name:((document.querySelector('#scl392 .hd h2')||{}).textContent||'').trim(),t:Date.now()};wasOpen=false;return;}
+ const b=e.target.closest&&e.target.closest('.scl393-back');
+ if(b){e.preventDefault();e.stopPropagation();const head=b.closest('.modal-head'),x=head&&(head.querySelector('button[data-close]')||head.querySelector('button'));if(x)x.click();}
+},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('scl393-back')){e.preventDefault();e.target.click();}},true);
+window.SCL3234Presentation.register('scl393-forms',run);
 })();</script>
