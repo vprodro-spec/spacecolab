@@ -33609,7 +33609,7 @@ function tabStrip330(tabs,tab){
 function shown330(){
  const tabs=tabs330(),tab=tab330(),hq=state.cards.filter(c=>c.type==='hq');
  if(!tabs)return {cards:state.cards,rows:state.cards,tabs:null,tab};
- const locs=locals330(),inTab=tab==='all'?[]:locs.filter(c=>cat330(c)===tab);
+ const locs=locals330(),inTab=tab==='all'?CATS330.flatMap(k=>locs.filter(c=>cat330(c)===k)):locs.filter(c=>cat330(c)===tab);
  return {cards:[...hq,...inTab],rows:tab==='all'?[...hq,...CATS330.flatMap(k=>locs.filter(c=>cat330(c)===k))]:[...(tab==='ADV'?hq:[]),...inTab],tabs,tab};
 }
 function homeSummary311(ready){
@@ -33698,15 +33698,15 @@ function renderTimeline295(){
  if(!V.mounted)return;
  const available=c=>root.SCL297?.availableDealMonths?.(c.id)||[];
  const all=state.cards.flatMap(c=>available(c)),first=all.length?Math.min(...all):null;
- const sh=shown330(),tabs=sh.tabs,tab=sh.tab,compact=!!tabs&&tab==='all',showHq=sh.rows.some(c=>c.type==='hq'),showExp=state.cards.some(c=>c.category==='EXP'&&(!tabs||sh.rows.includes(c)));
+ const sh=shown330(),tabs=sh.tabs,tab=sh.tab,grouped=!!tabs&&tab==='all',compact=false,showHq=sh.rows.some(c=>c.type==='hq'),showExp=state.cards.some(c=>c.category==='EXP'&&(!tabs||sh.rows.includes(c)));
  const weights=MONTHS.map((_,m)=>T312.zoom===m&&!compact?3:1);
  const columns=(compact?'150px ':'104px ')+weights.map(w=>'minmax(0,'+w+'fr)').join(' ');
  let out=(compact?'':'<div class="scl312-toolbar"><button type="button" class="action" data-scl312="sale" aria-pressed="'+T312.sale+'">Προς πώληση</button><p>'+(T312.sale?'Επιλέγεις διαθέσιμο μήνα για νέα συμφωνία. Η προσυμφωνία δεν δεσμεύει τον μήνα.':'Πάτησε όνομα μήνα για μεγέθυνση και μήνα μέσα σε κουτί για προβολή.')+'</p></div>')+'<div class="scl312-legend" aria-label="Υπόμνημα"><span><i class="scl312-swatch basic" aria-hidden="true"></i>Βασικό</span><span><i class="scl312-swatch custom" aria-hidden="true"></i>Αλλαγή</span><span><i class="scl312-swatch deal" aria-hidden="true"></i>Συμφωνία</span><span><i class="scl312-swatch pre" aria-hidden="true"></i>Προσυμφωνία</span><span><i class="scl312-swatch shelf" aria-hidden="true"></i>Χορηγία ραφιών</span>'+(!tabs||showHq?'<span><i class="scl312-swatch campaign" aria-hidden="true"></i>Καμπάνια Pharmaplus</span>':'')+(showExp?'<span><i class="scl312-swatch exp" aria-hidden="true"></i>Πρόγραμμα Experience</span><span><i class="scl312-swatch none" aria-hidden="true"></i>Χωρίς πρόγραμμα</span>':'')+(!tabs||showHq?'<span><i class="scl312-swatch thematic" aria-hidden="true"></i>Θεματική Pharmaplus</span>':'')+'</div><div class="scl296-timeline-table '+(compact?'scl3231 scl330-compact ':'')+(T312.sale&&!compact?'scl312-sale':'')+'" role="table" aria-label="Ετήσιο πρόγραμμα '+y()+'" style="--scl312-cols:'+columns+'"><div class="scl296-timeline-row scl296-month-head" role="row"><div role="columnheader">Θέση</div>'+MONTHS.map((m,i)=>'<div role="columnheader" class="'+(y()===now().year&&i===now().month?'current':'')+'">'+(compact?'<span>'+E(m)+'</span>':'<button type="button" data-scl312="zoom" data-month="'+i+'" aria-pressed="'+(T312.zoom===i)+'">'+E(m)+' '+y()+'</button>')+(!compact&&i===first?'<small class="scl312-cutoff">έως '+E(cutoffLabel(i))+'</small>':'')+'</div>').join('')+'</div>';
  const ordered=tabs?sh.rows:[...state.cards.filter(c=>c.type==='hq'),...state.cards.filter(c=>c.type!=='hq')];let localHeading=false,lastCat='';
  for(const c of ordered){
   if(c.type!=='hq'){
-   if(compact){const k=cat330(c);if(k!==lastCat){lastCat=k;const n=ordered.filter(x=>x.type!=='hq'&&cat330(x)===k).length;out+='<div class="scl312-group scl330-group" role="row"><div role="cell" aria-colspan="13"><span class="scl330-chip '+CLS330[k]+'">'+k+'</span><span class="scl330-group-title">'+E(word330(n))+'</span><button type="button" class="scl330-open" data-scl330-jump="'+k+'" aria-label="Άνοιγμα της καρτέλας '+k+'">Άνοιγμα καρτέλας ›</button></div></div>';}}
-   else if(!localHeading&&(!tabs||tab==='ADV'))out+='<div class="scl312-group" role="row"><div role="cell" aria-colspan="13">Οι οθόνες σου</div></div>';
+   if(grouped){const k=cat330(c);if(k!==lastCat){lastCat=k;const n=ordered.filter(x=>x.type!=='hq'&&cat330(x)===k).length;out+='<div class="scl312-group scl330-group" role="row"><div role="cell" aria-colspan="13"><span class="scl330-chip '+CLS330[k]+'">'+k+'</span><span class="scl330-group-title">'+E(word330(n))+'</span><button type="button" class="scl330-open" data-scl330-jump="'+k+'" aria-label="Άνοιγμα της καρτέλας '+k+'">Άνοιγμα καρτέλας ›</button></div></div>';}}
+   else if(!grouped&&!localHeading&&(!tabs||tab==='ADV'))out+='<div class="scl312-group" role="row"><div role="cell" aria-colspan="13">Οι οθόνες σου</div></div>';
    localHeading=true;
   }
   const free=available(c);
@@ -56695,18 +56695,20 @@ body.scl295-pharmacy .scl391-chip{font-size:13px;padding:6px 13px}
 @media(max-width:700px){body.scl295-pharmacy .scl391-hero #scl295Pending{grid-template-columns:1fr!important}body.scl295-pharmacy .scl391-hero #cards .scr,body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed{grid-template-columns:120px minmax(0,1fr)!important;min-height:0!important}}
 @media(prefers-reduced-motion:reduce){#scl391Pop,#scl391Pop .scl391-dlg{animation:none}}
 /* v350 · Πρόγραμμα χρονιάς: μεγαλύτερα γράμματα, πιο καθαρή χορηγία, χωρίς τελείες μηνών και εικονίδιο ετικέτας. Χρώματα και σχήματα ίδια. */
-body.scl295-pharmacy #plannerPage #timelineGrid .scl296-timeline-row:not(.scl296-month-head){min-height:78px}
-body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-block{min-height:78px}
-body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption b{font-size:13.5px!important;line-height:1.2}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl296-timeline-row:not(.scl296-month-head){min-height:90px}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-block{min-height:90px}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption b{font-size:13px!important;line-height:1.2;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word;hyphens:auto}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption small{font-size:12px!important;line-height:1.25}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-kind-icon{display:none!important}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl321b-dots{display:none!important}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-zone.has-shelf{background:linear-gradient(to top,color-mix(in srgb,var(--accent) 16%,transparent),transparent 62%)!important;border-radius:0 0 10px 10px}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-zone.has-shelf .shelves{gap:3px!important;height:auto!important;bottom:5px!important}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-zone.has-shelf .shelves i{height:3px!important;border-radius:2px}
-body.scl295-pharmacy #plannerPage #timelineGrid .scl380-shelfname{font-size:12px!important;font-weight:750!important;color:var(--accent-ink,#1b3fa8)!important;bottom:17px!important;left:10px!important;right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl380-shelfname{font-size:11.5px!important;font-weight:750!important;color:var(--accent-ink,#1b3fa8)!important;bottom:16px!important;left:10px!important;right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 body.scl295-pharmacy #plannerPage #timelineGrid .blk:has(.has-shelf) .scl3231-caption{position:absolute!important;inset:9px 8px auto 10px!important;transform:none!important;display:block!important;height:auto!important}
-body.scl295-pharmacy #plannerPage #timelineGrid .blk:has(.has-shelf) .scl3231-caption b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.scl295-pharmacy #plannerPage #timelineGrid .blk:has(.has-shelf) .scl3231-caption b{-webkit-line-clamp:2}
+body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption b{-webkit-line-clamp:4}
+@media(max-width:1600px){body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption b{font-size:11.5px!important;line-height:1.18}body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-caption small{font-size:10.5px!important}body.scl295-pharmacy #plannerPage #timelineGrid .scl380-shelfname{font-size:10.5px!important}body.scl295-pharmacy #plannerPage #timelineGrid .scl3231-block{padding-left:7px!important;padding-right:5px!important}}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label{align-content:center;row-gap:5px!important}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label strong{font-size:15px}
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl3318-srow{grid-column:2;display:flex;margin:0;min-width:0}
@@ -56763,7 +56765,8 @@ function cards(m){
   if((ce?ce.dataset.sig:'')!==csig){if(ce)ce.remove();if(chip){ce=document.createElement('span');ce.className='scl391-chip '+chip.k;ce.dataset.sig=csig;ce.innerHTML='<i aria-hidden="true"></i>'+E(chip.t);tags.prepend(ce);}}
  });
 }
-function codeMap(){const map={};document.querySelectorAll('#cards .scr').forEach(el=>{const code=el.querySelector('.scr-top .code');if(code&&el.dataset.card)map[code.textContent.trim()]=el.dataset.card;});return map;}
+const codeSeen={};
+function codeMap(){const map=codeSeen;try{(window.state&&state.cards||[]).forEach(c=>{[c.playerCode,c.code].forEach(k=>{if(k)map[String(k).trim()]=c.id;});});}catch(e){}document.querySelectorAll('#cards .scr').forEach(el=>{const code=el.querySelector('.scr-top .code');if(code&&el.dataset.card)map[code.textContent.trim()]=el.dataset.card;});return map;}
 function paintPlan(host,maxH,big){
  host=host||document.querySelector('#scl391Plan .scl391-planhost');maxH=maxH||132;if(!host||!plan)return;
  let sr=host.shadowRoot;if(!sr){sr=host.attachShadow({mode:'open'});}
