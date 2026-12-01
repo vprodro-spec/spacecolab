@@ -53085,6 +53085,7 @@ function phTick(){
  if(phMount())phSync();
 }
 S.ph3dClose=function(){S.close3d();S.close();};
+S.phOpen3d=function(){try{phOpen3d();}catch(e){console.warn('ph3d',e);}};
 S._ph={state:phState,html:phHTML,load:phLoad,data:()=>PH.data};
 
 
@@ -56641,6 +56642,58 @@ body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel .scl296-posit
 @media(max-width:1100px){body.scl295-pharmacy .scl391-hero #cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:700px){body.scl295-pharmacy .scl391-hero{border-radius:22px!important;padding:20px 16px!important}body.scl295-pharmacy .scl391-hero #scl295Pending{grid-template-columns:1fr}body.scl295-pharmacy #scl391Plan{grid-column:1}body.scl295-pharmacy .scl391-hero #cards{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){body.scl295-pharmacy .scl391-hero.scl391-in #cards .scr,body.scl295-pharmacy #scl391Now i::before{animation:none!important}body.scl295-pharmacy .scl391-hero #cards .scr{transition:none}}
+
+/* v349 · Pharmaplus δίπλα στις ADV, μεγαλύτερες κάρτες οθονών, χαμηλότερο πάνω μέρος, μεγάλη κάτοψη σε παράθυρο */
+body.scl295-pharmacy .scl391-hero #scl295Pending{grid-template-columns:minmax(0,1fr) 250px!important;align-items:stretch}
+body.scl295-pharmacy .scl391-hero .scl311-attention{max-height:212px;overflow:auto;padding-top:14px!important;padding-bottom:10px!important}
+body.scl295-pharmacy .scl391-hero .scl311-attention .scl311-task{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}
+body.scl295-pharmacy #scl391Plan{padding:12px 14px;min-height:0;max-height:212px;box-sizing:border-box}
+body.scl295-pharmacy #scl391Plan .scl391-list{display:none}
+body.scl295-pharmacy #scl391Plan .scl391-planhost{cursor:zoom-in;min-height:0}
+body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scl330-tabs{order:-1;margin:0 0 2px!important}
+body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed{grid-column:auto!important}
+body.scl295-pharmacy .scl391-hero #cards:has(.scl330-tab[data-scl330-tab="PROMO"][aria-selected="true"]) .scr.managed,body.scl295-pharmacy .scl391-hero #cards:has(.scl330-tab[data-scl330-tab="EXP"][aria-selected="true"]) .scr.managed{display:none!important}
+body.scl295-pharmacy .scl391-hero #cards .scr,body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed{grid-template-columns:150px minmax(0,1fr)!important;grid-template-areas:"v n" "v w" "v x" "v t"!important;column-gap:20px!important;row-gap:4px!important;padding:16px 18px!important;min-height:250px!important;align-items:start;align-content:center}
+body.scl295-pharmacy .scl391-hero #cards .scr-stage,body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed .scr-stage{align-self:stretch;height:auto!important;gap:8px;padding:14px 0!important;opacity:1!important}
+body.scl295-pharmacy .scl391-hero #cards .scr-stage .device{transform:none;margin:0}
+body.scl295-pharmacy .scl391-hero #cards .scr-stage .device.L{transform:scale(.86);margin:-4px -12px}
+body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed .device.P{width:66px!important;height:112px!important}
+body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed .device.L{width:118px!important;height:70px!important}
+body.scl295-pharmacy .scl391-hero #cards .scl391-sh{width:118px;gap:4px}
+body.scl295-pharmacy .scl391-hero #cards .scl391-sh i{height:13px;font-size:9px}
+body.scl295-pharmacy .scl391-hero #cards .scl391-sh i.b,body.scl295-pharmacy .scl391-hero #cards .scl391-sh i.s{height:17px}
+body.scl295-pharmacy .scl391-hero #cards .scl391-sh.many i{height:7px}body.scl295-pharmacy .scl391-hero #cards .scl391-sh.many i.b,body.scl295-pharmacy .scl391-hero #cards .scl391-sh.many i.s{height:10px}
+body.scl295-pharmacy .scl391-hero #cards .scr-name{font-size:14px!important}
+body.scl295-pharmacy .scl391-hero #cards .scr-now b{font-size:21px!important}
+body.scl295-pharmacy .scl391-hero #cards .scr-next{font-size:14px!important;margin-top:6px!important}
+body.scl295-pharmacy .scl391-hero #cards .scr-tags{margin-top:12px!important;justify-content:flex-start!important;position:static!important}
+body.scl295-pharmacy .scl391-chip{font-size:13px;padding:6px 13px}
+#scl391Pop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px;background:rgba(6,10,28,.62);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);animation:scl391fade .2s ease both}
+@keyframes scl391fade{from{opacity:0}to{opacity:1}}
+@keyframes scl391pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#scl391Pop .scl391-dlg{width:min(1180px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;border-radius:26px;background:var(--surface,#fff);color:var(--ink,#111);box-shadow:0 40px 100px -30px rgba(2,6,20,.8);overflow:hidden;animation:scl391pop .32s cubic-bezier(.25,1.08,.4,1) both}
+#scl391Pop header{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--hair,rgba(0,0,0,.1))}
+#scl391Pop header h2{margin:0;font-size:20px;font-weight:700;flex:1}
+#scl391Pop header button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:650;background:var(--fill,#f0f1f5);color:var(--ink,#111)}
+#scl391Pop header button.p{background:var(--accent,#2459e0);color:#fff}
+#scl391Pop header button.x{width:38px;height:38px;padding:0;text-align:center;font-size:18px}
+#scl391Pop header button:focus-visible{box-shadow:0 0 0 3px rgba(36,89,224,.4)}
+#scl391Pop .scl391-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0;flex:1}
+#scl391Pop .scl391-big{display:flex;align-items:center;justify-content:center;padding:18px;background:var(--fill,#f4f5f8);min-height:300px;overflow:hidden}
+#scl391Pop .scl391-big .scl391-planhost{width:100%;background:#fff;border-radius:16px;display:flex;justify-content:center;overflow:hidden}
+#scl391Pop .scl391-side{padding:16px 16px 18px;overflow:auto;border-left:1px solid var(--hair,rgba(0,0,0,.1))}
+#scl391Pop .scl391-side h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#667)}
+#scl391Pop .scl391-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+#scl391Pop .scl391-list button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px;align-items:center;padding:9px 10px;border-radius:13px;cursor:pointer;font-size:13.5px;color:var(--muted,#556)}
+#scl391Pop .scl391-list button:hover{background:var(--fill,#f0f1f5)}
+#scl391Pop .scl391-list button.scl391-sel{background:var(--accent-soft,#e8eeff);box-shadow:inset 0 0 0 1.5px var(--accent,#2459e0)}
+#scl391Pop .scl391-list span{display:flex;flex-direction:column;gap:1px;min-width:0}
+#scl391Pop .scl391-list span b{color:var(--ink,#111);font-weight:650}
+#scl391Pop .scl391-list span em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scl391Pop .scl391-dot{width:26px;height:26px;font-size:12px;box-shadow:none}
+@media(max-width:800px){#scl391Pop{padding:0}#scl391Pop .scl391-dlg{border-radius:0;max-height:100vh;height:100vh}#scl391Pop .scl391-body{grid-template-columns:1fr;overflow:auto}#scl391Pop .scl391-side{border-left:0;border-top:1px solid var(--hair,rgba(0,0,0,.1))}}
+@media(max-width:700px){body.scl295-pharmacy .scl391-hero #scl295Pending{grid-template-columns:1fr!important}body.scl295-pharmacy .scl391-hero #cards .scr,body.scl295-pharmacy .scl391-hero #cards.scl330-tabbed .scr.managed{grid-template-columns:120px minmax(0,1fr)!important;min-height:0!important}}
+@media(prefers-reduced-motion:reduce){#scl391Pop,#scl391Pop .scl391-dlg{animation:none}}
 </style>
 <script id="scl391-home">(function(){
 'use strict';
@@ -56681,7 +56734,7 @@ function cards(m){
   let sh=stage.querySelector('.scl391-sh');
   if(!sh||sh.dataset.sig!==sig){if(sh)sh.remove();sh=document.createElement('div');sh.className='scl391-sh'+(info.rows.length>6?' many':'');sh.dataset.sig=sig;sh.setAttribute('aria-hidden','true');sh.innerHTML=info.rows.map(r=>'<i class="'+r.k+'">'+E(r.t)+'</i>').join('');stage.append(sh);}
   let tags=el.querySelector('.scr-tags');if(!tags){tags=document.createElement('div');tags.className='scr-tags';el.append(tags);}
-  tags.querySelectorAll('.tag').forEach(t=>{const x=t.textContent.trim();if(/^(Βασικό πρόγραμμα|Από τα κεντρικά)$/.test(x)||(/^Ράφια\s*·/.test(x)&&info.chip&&info.chip.k==='shelf'))t.classList.add('scl391-hide');});
+  tags.querySelectorAll('.tag').forEach(t=>{const x=t.textContent.trim();if(/^(Βασικό πρόγραμμα|Από τα κεντρικά|Καμπάνια|Θεματική|Συμφωνία προμηθευτή)$/.test(x)||(/^Ράφια\s*·/.test(x)&&info.chip&&info.chip.k==='shelf'))t.classList.add('scl391-hide');});
   const dev=el.querySelector('.device');let chip=info.chip;
   if(!chip&&dev){if(dev.classList.contains('campaign'))chip={k:'campaign',t:'Καμπάνια Pharmaplus'};else if(dev.classList.contains('thematic'))chip={k:'thematic',t:'Θεματική Pharmaplus'};else if(dev.classList.contains('custom'))chip={k:'custom',t:'Δική σου αλλαγή'};}
   const csig=chip?chip.k+'|'+chip.t:'';let ce=tags.querySelector('.scl391-chip');
@@ -56689,34 +56742,41 @@ function cards(m){
  });
 }
 function codeMap(){const map={};document.querySelectorAll('#cards .scr').forEach(el=>{const code=el.querySelector('.scr-top .code');if(code&&el.dataset.card)map[code.textContent.trim()]=el.dataset.card;});return map;}
-function paintPlan(){
- const host=document.querySelector('#scl391Plan .scl391-planhost');if(!host||!plan)return;
+function paintPlan(host,maxH,big){
+ host=host||document.querySelector('#scl391Plan .scl391-planhost');maxH=maxH||132;if(!host||!plan)return;
  let sr=host.shadowRoot;if(!sr){sr=host.attachShadow({mode:'open'});}
- if(sr.__html!==plan.html){sr.innerHTML='<style>'+plan.css+'\n:host{display:block;width:100%}.scl391-fit{position:relative;margin:0 auto;overflow:hidden}.zone{transform-origin:0 0;margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important}.pf{opacity:0!important;pointer-events:none!important}.d{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:800 10.5px/1 Inter,system-ui,sans-serif;background:#27325f;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(8,14,40,.35);cursor:pointer;z-index:6;transition:transform .2s,box-shadow .2s}.d.pp{background:#00888a}.d.deal{background:#2459e0}.d.shelf{background:#fff;color:#1b3fa8;border:3px double #2459e0}.d.req{outline:2px dashed #6f4bea;outline-offset:3px}.d.scl391-sel{transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 5px #2459e0,0 0 0 11px rgba(36,89,224,.25);z-index:7}@media(prefers-reduced-motion:reduce){.d{transition:none}}</style><div class="scl391-fit">'+plan.html+'</div>';sr.__html=plan.html;
-  sr.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.d');if(d&&d.dataset.id)select(d.dataset.id,true);});}
+ if(sr.__html!==plan.html){sr.innerHTML='<style>'+plan.css+'\n:host{display:block;width:100%}.scl391-fit{position:relative;margin:0 auto;overflow:hidden}.zone{transform-origin:0 0;margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important}.pf{opacity:0!important;pointer-events:none!important}.d{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:800 10.5px/1 Inter,system-ui,sans-serif;background:#27325f;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(8,14,40,.35);cursor:pointer;z-index:6;transition:transform .2s,box-shadow .2s}.d.pp{background:#00888a}.d.deal{background:#2459e0}.d.shelf{background:#fff;color:#1b3fa8;border:3px double #2459e0}.d.req{outline:2px dashed #6f4bea;outline-offset:3px}.big .d{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:15px}.d.scl391-sel{transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 5px #2459e0,0 0 0 11px rgba(36,89,224,.25);z-index:7}@media(prefers-reduced-motion:reduce){.d{transition:none}}</style><div class="scl391-fit'+(big?' big':'')+'">'+plan.html+'</div>';sr.__html=plan.html;
+  sr.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.d');if(d&&d.dataset.id){select(d.dataset.id,!big);return;}if(!big)openPop();});}
  const fit=sr.querySelector('.scl391-fit'),z=sr.querySelector('.zone');if(!fit||!z)return;
  // δείχνουμε μόνο το κομμάτι της ζώνης που έχει την κάτοψη, όσο μεγαλύτερο χωράει
  z.style.transform='none';fit.style.width='700px';fit.style.height='580px';
  const pl=z.querySelector('.plan'),zr=z.getBoundingClientRect(),pr=pl?pl.getBoundingClientRect():null;
  let bx=0,by=0,bw=700,bh=580;if(pr&&pr.width>20&&pr.height>20){const pad=16;bx=Math.max(0,pr.left-zr.left-pad);by=Math.max(0,pr.top-zr.top-pad);bw=Math.min(700-bx,pr.width+pad*2);bh=Math.min(580-by,pr.height+pad*2+22);}
- const w=host.clientWidth||268,k=Math.min(1,w/bw,190/bh);
+ const w=host.clientWidth||222,k=Math.min(big?3:1,w/bw,maxH/bh);
  z.style.transform='translate('+(-bx*k)+'px,'+(-by*k)+'px) scale('+k+')';fit.style.width=Math.round(bw*k)+'px';fit.style.height=Math.round(bh*k)+'px';
  const map=codeMap(),fr=fit.getBoundingClientRect();let h='';const pts=[];
  sr.querySelectorAll('.pf').forEach((pf,i)=>{const al=String(pf.getAttribute('aria-label')||''),code=al.split('·').pop().trim(),id=map[code]||'',r=pf.getBoundingClientRect();if(!id||!r.width)return;
   const mm=al.match(/Θέση\s*(\d+)/),num=cardData(id)&&cardData(id).type==='hq'?'P':(mm?mm[1]:String(i+1));pts.push({id,num,name:(cardData(id)||{}).name||al.split('·')[0].trim()});
   h+='<b class="d '+kindOf(id)+(sel&&String(sel)===String(id)?' scl391-sel':'')+'" data-id="'+E(id)+'" style="left:'+(r.left-fr.left+r.width/2).toFixed(1)+'px;top:'+(r.top-fr.top+r.height/2).toFixed(1)+'px">'+E(num)+'</b>';});
- let lay=sr.querySelector('.dots');if(!lay){lay=document.createElement('div');lay.className='dots';fit.append(lay);}if(lay.__h!==h){lay.innerHTML=h;lay.__h=h;}planPts=pts;
+ let lay=sr.querySelector('.dots');if(!lay){lay=document.createElement('div');lay.className='dots';fit.append(lay);}if(lay.__h!==h){lay.innerHTML=h;lay.__h=h;}if(!big)planPts=pts;
 }
-let planPts=[];
-function planList(){const p=document.getElementById('scl391Plan');if(!p)return;let ul=p.querySelector('.scl391-list');
- // χωρίς κάτοψη, η λίστα βγαίνει από τις κάρτες
- let pts=planState==='ok'&&planPts.length?planPts:[...document.querySelectorAll('#cards .scr[data-card]')].map((el,i)=>{const c=cardData(el.dataset.card)||{};return {id:el.dataset.card,num:c.type==='hq'?'P':String((el.querySelector('.scr-name')||{textContent:''}).textContent.replace(/\D/g,'')||i),name:c.name||''};});
- const h=pts.map(x=>{const el=[...document.querySelectorAll('#cards .scr')].find(e=>String(e.dataset.card)===String(x.id)),now=el&&el.querySelector('.scr-now b'),nm=(el&&el.querySelector('.scr-name')?el.querySelector('.scr-name').textContent.trim():x.name);
-  return '<li><button type="button" data-scl391-pos="'+E(x.id)+'" class="'+(sel&&String(sel)===String(x.id)?'scl391-sel':'')+'"><i class="scl391-dot '+kindOf(x.id)+'" aria-hidden="true">'+E(x.num)+'</i><span><b>'+E(nm)+'</b> · '+E(now?now.textContent.trim():'')+'</span></button></li>';}).join('');
- if(!ul){ul=document.createElement('ul');ul.className='scl391-list';p.append(ul);}if(ul.__h!==h){ul.innerHTML=h;ul.__h=h;}}
+let planPts=[],popEl=null,popBack=null;
+function planList(){if(!popEl)return;const ul=popEl.querySelector('.scl391-list');if(!ul)return;
+ const pts=planPts.length?planPts:[...document.querySelectorAll('#cards .scr[data-card]')].map((el,i)=>({id:el.dataset.card,num:String(i+1),name:''}));
+ const h=pts.map(x=>{const c=cardData(x.id)||{},el=[...document.querySelectorAll('#cards .scr')].find(e=>String(e.dataset.card)===String(x.id));let now=el&&el.querySelector('.scr-now b')?el.querySelector('.scr-now b').textContent.trim():'';
+  if(!now){try{now=String((row(c,curM)||{}).label||'');}catch(e){}}
+  const nm=(el&&el.querySelector('.scr-name')?el.querySelector('.scr-name').textContent.trim():(c.name||x.name));
+  return '<li><button type="button" data-scl391-pos="'+E(x.id)+'" class="'+(sel&&String(sel)===String(x.id)?'scl391-sel':'')+'"><i class="scl391-dot '+kindOf(x.id)+'" aria-hidden="true">'+E(x.num)+'</i><span><b>'+E(nm)+'</b><em>'+E(now)+'</em></span></button></li>';}).join('');
+ if(ul.__h!==h){ul.innerHTML=h;ul.__h=h;}}
+function paintPop(){if(!popEl||!plan)return;const big=popEl.querySelector('.scl391-big'),host=big.querySelector('.scl391-planhost');paintPlan(host,Math.max(260,Math.min(window.innerHeight-190,640)),true);planList();}
+function closePop(){if(!popEl)return;popEl.remove();popEl=null;if(popBack&&popBack.focus)try{popBack.focus();}catch(e){}popBack=null;}
+function openPop(){if(popEl||planState!=='ok')return;popBack=document.activeElement;
+ popEl=document.createElement('div');popEl.id='scl391Pop';popEl.setAttribute('role','dialog');popEl.setAttribute('aria-modal','true');popEl.setAttribute('aria-label','Κάτοψη θέσεων');
+ popEl.innerHTML='<div class="scl391-dlg"><header><h2>Κάτοψη θέσεων</h2><button type="button" class="p" data-scl391="3d">Μοντέλο 3D</button><button type="button" data-scl391="plan">Πλήρης σελίδα</button><button type="button" class="x" data-scl391="close" aria-label="Κλείσιμο">✕</button></header><div class="scl391-body"><div class="scl391-big"><div class="scl391-planhost"></div></div><div class="scl391-side"><h3>Θέσεις · τι παίζει τώρα</h3><ul class="scl391-list"></ul></div></div></div>';
+ document.body.append(popEl);paintPop();const x=popEl.querySelector('[data-scl391="close"]');if(x)x.focus();}
 function planPanel(pending){
  let p=document.getElementById('scl391Plan');
- if(!p){p=document.createElement('div');p.id='scl391Plan';p.innerHTML='<h3>Κάτοψη θέσεων <button type="button" data-scl391="plan">Κάτοψη και 3D ›</button></h3><div class="scl391-planhost"></div>';}
+ if(!p){p=document.createElement('div');p.id='scl391Plan';p.innerHTML='<h3>Κάτοψη θέσεων <button type="button" data-scl391="pop">Μεγάλη και 3D ›</button></h3><div class="scl391-planhost"></div>';}
  if(p.parentElement!==pending)pending.append(p);
  const host=p.querySelector('.scl391-planhost');
  if(planState==='idle'&&window.SCL350&&typeof window.SCL350.phMini==='function'){planState='busy';
@@ -56744,17 +56804,23 @@ function run(){
   let now=document.getElementById('scl391Now');if(!now){now=document.createElement('h2');now.id='scl391Now';}
   const txt='Παίζει τώρα <span>· '+E(lab||'')+' '+E(String((typeof state!=='undefined'&&state&&state.programYear)||''))+'</span><i>ζωντανά</i>';if(now.dataset.t!==txt){now.innerHTML=txt;now.dataset.t=txt;}
   if(now.nextElementSibling!==cardsEl)cardsEl.before(now);
-  curM=m;cards(m);rows();if(planState==='ok')paintPlan();planList();
+  curM=m;cards(m);rows();if(planState==='ok')paintPlan();if(popEl)paintPop();
  }catch(e){console.warn('scl391 home',e);}
 }
 document.addEventListener('click',e=>{
  if(!PH())return;
- const pb=e.target.closest&&e.target.closest('[data-scl391="plan"]');
- if(pb){e.preventDefault();e.stopPropagation();const b=document.querySelector('#scl310Sidebar [data-page-value="floorplan"]')||document.querySelector('[data-page-value="floorplan"]');if(b)b.click();return;}
- const lp=e.target.closest&&e.target.closest('[data-scl391-pos]');if(lp){e.preventDefault();select(lp.dataset.scl391Pos,true);return;}
+ const q=e.target.closest&&e.target.closest('[data-scl391]');
+ if(q&&q.dataset.scl391==='pop'){e.preventDefault();e.stopPropagation();openPop();return;}
+ if(q&&q.dataset.scl391==='close'){e.preventDefault();closePop();return;}
+ if(q&&q.dataset.scl391==='3d'){e.preventDefault();closePop();if(window.SCL350&&window.SCL350.phOpen3d)window.SCL350.phOpen3d();return;}
+ if(popEl&&e.target===popEl){closePop();return;}
+ const pb=q&&q.dataset.scl391==='plan'?q:null;
+ if(pb){e.preventDefault();e.stopPropagation();closePop();const b=document.querySelector('#scl310Sidebar [data-page-value="floorplan"]')||document.querySelector('[data-page-value="floorplan"]');if(b)b.click();return;}
+ const lp=e.target.closest&&e.target.closest('[data-scl391-pos]');if(lp){e.preventDefault();select(lp.dataset.scl391Pos,false);return;}
  const card=e.target.closest&&e.target.closest('#cards .scr[data-card]');if(card){sel=card.dataset.card;run();return;}
  const ent=e.target.closest&&e.target.closest('#timelineGrid .scl296-timeline-row');if(ent){const x=ent.querySelector('[data-card]');if(x){sel=x.dataset.card;run();}}
 },true);
-window.addEventListener('resize',()=>{if(planState==='ok')paintPlan();});
+window.addEventListener('resize',()=>{if(planState==='ok')paintPlan();if(popEl)paintPop();});
+document.addEventListener('keydown',e=>{if(popEl&&e.key==='Escape'){e.preventDefault();e.stopPropagation();closePop();}},true);
 window.SCL3234Presentation.register('scl391-home',run);
 })();</script>
