@@ -56636,7 +56636,8 @@ body.scl295-pharmacy .scl391-dot.shelf{background:#fff;color:#1b3fa8;border:3px 
 body.scl295-pharmacy .scl391-dot.req{outline:2px dashed #9b82ff;outline-offset:2px}
 /* πρόγραμμα χρονιάς: στην αριστερή στήλη μένει το όνομα· η επιλεγμένη θέση φωτίζεται */
 body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label>code,body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label>small,body.scl295-pharmacy #plannerPage #timelineGrid .scl296-position-label .scl3318-state.ok{display:none!important}
-body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel{position:relative;z-index:2;background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft),0 0 0 8px var(--accent),0 14px 30px -18px rgba(36,89,224,.55);border-radius:14px;transition:background .25s,box-shadow .25s}
+body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel{position:relative;z-index:2;background:var(--accent-soft);border-radius:14px;transition:background .25s}
+body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel::after{content:"";position:absolute;inset:-3px 2px;border:2.5px solid var(--accent);border-radius:15px;pointer-events:none;z-index:6;box-shadow:0 12px 26px -16px rgba(36,89,224,.6)}
 body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel .scl296-position-label{color:var(--accent)!important;font-weight:750}
 body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel .scl296-position-label b,body.scl295-pharmacy #timelineGrid .scl296-timeline-row.scl391-sel .scl296-position-label strong{color:var(--accent)!important}
 @media(max-width:1100px){body.scl295-pharmacy .scl391-hero #cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
