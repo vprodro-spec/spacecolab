@@ -54416,14 +54416,16 @@ function logosHTML(){
    (loading?'<div class="scl385-bar"><i id="scl388Bar" style="width:'+Math.round(LG.prog*100)+'%"></i></div><p class="scl370-sub" id="scl388Prog" style="margin:0" aria-live="polite">Ξεκινά…</p>':
     (work?'<div class="scl370-acts" style="justify-content:flex-start"><button type="button" class="btn primary" data-scl370="lg-load">Ανέβασμα '+nf(p.up.length)+' αρχείων</button><button type="button" class="btn line" data-scl370="lg-cancel">Άκυρο</button></div>'
      :'<p class="scl370-sub"><span class="scl370-tagx ok">Ενημερωμένη</span> Η βιβλιοθήκη στη βάση είναι ίδια με τον φάκελο. Δεν χρειάζεται ανέβασμα.</p><div class="scl370-acts" style="justify-content:flex-start"><button type="button" class="btn line" data-scl370="lg-cancel">Εντάξει</button></div>'))+'</div>';}
- const has=Number(st.total)>0,un=(st.rows||[]).filter(r=>r[2]==null),names=LG.names||{};
+ const has=Number(st.total)>0,names=LG.names||{},unAll=(st.rows||[]).filter(r=>r[2]==null),regK=(st.brands||[]).map(b=>[lgKey(b[1]),b[1]]).filter(x=>x[0].length>=4);
+ // Μόνο όσα έχουν παρόμοιο όνομα στο μητρώο· τα υπόλοιπα δεν υπάρχουν στο μητρώο και δεν θέλουν ενέργεια.
+ const un=unAll.map(r=>{const k=lgKey(r[5]||names[r[0]]||r[0].replace(/^brand_/,''));if(k.length<4)return null;const c=regK.filter(x=>x[0].includes(k)||k.includes(x[0])).sort((a,b)=>Math.abs(a[0].length-k.length)-Math.abs(b[0].length-k.length))[0];return c?r.concat([c[1]]):null;}).filter(Boolean),rest=unAll.length-un.length;
  return inputs+'<div class="scl385-card scl388-drop" id="scl388Drop"><div class="scl385-top"><div><h3>Βιβλιοθήκη λογοτύπων</h3><p class="scl370-sub" style="margin:0">'+(has?nf(st.total)+' Brands · '+nf(st.with_logo)+' με λογότυπο · '+nf(st.linked)+' συνδεμένα με το μητρώο':'Δεν έχει ανέβει ακόμα')+'</p></div>'+
    '<div class="scl370-acts"><button type="button" class="btn primary" data-scl370="lg-dir">'+(has?'Ενημέρωση από φάκελο':'Διάλεξε τον φάκελο της βιβλιοθήκης')+'</button><button type="button" class="btn line" data-scl370="lg-zip">ή ένα zip</button></div></div>'+
    '<p class="scl370-sub" style="margin-bottom:0">Διάλεξε μία φορά τον κεντρικό φάκελο (αυτόν που έχει μέσα το Master JSON και τους φακέλους των Brands) ή σύρε τον εδώ. Πριν ανέβει οτιδήποτε βλέπεις τι βρέθηκε. Τα λογότυπα φαίνονται μόνο στις συμφωνίες, ποτέ στη Χορηγία ραφιών.</p>'+
    (LG.done?'<p class="scl370-sub" style="margin-bottom:0"><span class="scl370-tagx ok">Έγινε</span> '+LG.done+'</p>':'')+(LG.err?'<p class="scl370-sub" style="color:#b3261e;margin-bottom:0" role="alert">'+E(LG.err)+'</p>':'')+'</div>'+
-  (has&&un.length?'<div class="scl370-old" style="margin-top:0">Χωρίς αντιστοίχιση στο μητρώο · '+nf(un.length)+'</div><datalist id="scl388Reg">'+(st.brands||[]).map(b=>'<option value="'+E(b[1])+'">').join('')+'</datalist>'+
-    un.slice(0,40).map(r=>'<div class="scl370-row"><div><strong>'+E(r[5]||names[r[0]]||r[0].replace(/^brand_/,'').replace(/_/g,' '))+'</strong><small>'+E(r[0])+'</small></div><div class="scl370-acts"><input class="scl388-in" list="scl388Reg" data-lg="'+E(r[0])+'" placeholder="Brand του μητρώου" aria-label="Brand του μητρώου"><button type="button" class="btn line" data-scl370="lg-link" data-id="'+E(r[0])+'">Σύνδεση</button></div></div>').join('')+(un.length>40?'<p class="scl370-sub">και '+nf(un.length-40)+' ακόμα.</p>':'')
-   :(has?'<div class="scl370-empty"><b>Όλα τα Brands της βιβλιοθήκης είναι συνδεμένα</b>Κάθε λογότυπο ξέρει σε ποιο Brand του μητρώου ανήκει.</div>':''));
+  (has&&un.length?'<div class="scl370-old" style="margin-top:0">Ίσως ταιριάζουν με Brand του μητρώου · '+nf(un.length)+' · προαιρετικό</div><p class="scl370-sub" style="margin-top:0">Έλεγξε την πρόταση και πάτα «Σύνδεση», ή άφησέ το.'+(rest?' Άλλα '+nf(rest)+' Brands της βιβλιοθήκης δεν υπάρχουν στο μητρώο· δεν χρειάζεται να κάνεις κάτι.':'')+'</p><datalist id="scl388Reg">'+(st.brands||[]).map(b=>'<option value="'+E(b[1])+'">').join('')+'</datalist>'+
+    un.slice(0,40).map(r=>'<div class="scl370-row"><div><strong>'+E(r[5]||names[r[0]]||r[0].replace(/^brand_/,'').replace(/_/g,' '))+'</strong><small>'+E(r[0])+'</small></div><div class="scl370-acts"><input class="scl388-in" list="scl388Reg" data-lg="'+E(r[0])+'" value="'+E(r[6]||'')+'" placeholder="Brand του μητρώου" aria-label="Brand του μητρώου"><button type="button" class="btn line" data-scl370="lg-link" data-id="'+E(r[0])+'">Σύνδεση</button></div></div>').join('')+(un.length>40?'<p class="scl370-sub">και '+nf(un.length-40)+' ακόμα.</p>':'')
+   :(has?'<div class="scl370-empty"><b>Δεν χρειάζεται καμία ενέργεια</b>'+nf(st.linked)+' Brands της βιβλιοθήκης είναι συνδεμένα με το μητρώο.'+(unAll.length?' Τα υπόλοιπα '+nf(unAll.length)+' δεν υπάρχουν στο μητρώο.':'')+'</div>':''));
 }
 async function lgLink(id){const inp=document.querySelector('[data-lg="'+id+'"]'),v=inp?inp.value.trim():'',b=((LG.st&&LG.st.brands)||[]).find(x=>x[1]===v)||((LG.st&&LG.st.brands)||[]).find(x=>x[1].toUpperCase()===v.toUpperCase());
  if(!b){LG.err='Διάλεξε ένα Brand από τη λίστα του μητρώου.';drawBody();return;}
@@ -57377,3 +57379,54 @@ window.SCL3234Presentation.register('scl393-forms',run);
 :is(#negotiationModal,#sponsoredModal) .k7-sum{font-size:15.5px;font-weight:750;color:var(--ink,#0f1630);margin-right:6px}
 @media(max-width:600px){:is(#negotiationModal,#sponsoredModal) .k7-nm{grid-template-columns:minmax(0,1fr) auto}:is(#negotiationModal,#sponsoredModal) .k7-nm span{grid-column:1;grid-row:2;font-size:12px}:is(#negotiationModal,#sponsoredModal) .k7-nm em{grid-row:1 / span 2}}
 </style>
+
+<style id="scl396-logos-css">
+/* v359 · Λογότυπο του Brand ΜΟΝΟ στις συμφωνίες (ποτέ στη Χορηγία ραφιών). Δεν μεγεθύνεται πέρα από το φυσικό του μέγεθος. */
+img.scl396{display:block;object-fit:contain;object-position:left center;max-width:min(100%,var(--px,9999px));pointer-events:none;user-select:none}
+img.scl396.pill{background:#fff;border-radius:6px;padding:3px 6px;box-sizing:content-box}
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption img.scl396{display:inline-block;height:18px;width:auto;max-width:min(110px,var(--px,9999px));vertical-align:-4px;margin-right:7px}
+body.scl295-pharmacy #scl313Sheet #scl392 .c.deal img.scl396{position:absolute;left:12px;top:11px;height:22px;width:auto;max-width:min(calc(100% - 24px),var(--px,9999px))}
+body.scl295-pharmacy #scl313Sheet #scl392 .c.deal img.scl396.pill{height:16px}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal div.scl396-on{justify-content:center;align-items:center;gap:8px;text-align:center}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal div.scl396-on img.scl396{width:86%;max-height:46%;object-position:center}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal div.scl396-on b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.deal div.scl396-on{position:relative}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.deal.wide .ic.scl396-on{width:112px;height:56px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair,#e3e6ee);padding:8px 10px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.deal.wide .ic.scl396-on i{display:none}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.deal.wide .ic.scl396-on img.scl396{width:100%;height:100%;object-position:center}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.deal.wide:has(.ic.scl396-on){grid-template-columns:112px minmax(0,1fr) auto}
+body.scl295-pharmacy #cards .scr .device.deal .device-screen.scl396-on{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+body.scl295-pharmacy #cards .scr .device.deal .device-screen.scl396-on img.scl396{width:84%;max-height:40%;object-position:center}
+body.scl295-pharmacy #cards .scr .device.deal .device-screen.scl396-on b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){body.scl295-pharmacy #scl313Sheet #scl392 .a.deal.wide:has(.ic.scl396-on){grid-template-columns:112px minmax(0,1fr)}}
+</style>
+<script id="scl396-logos">
+(function(){
+'use strict';
+if(!window.SCL3234Presentation)return;
+const PH=()=>document.body.classList.contains('scl295-pharmacy');
+const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9Α-Ω]+/g,'');
+const token=()=>{try{return (typeof SCL_ROUTING!=='undefined'&&SCL_ROUTING&&SCL_ROUTING.pharmacyToken)||'';}catch(e){return '';}};
+let logos=new Map(),asked='',busy=false,fails=0;
+// Τα Brands των συμφωνιών της χρονιάς (μόνο όσες έγιναν με Brand από το μητρώο· οι χορηγίες ραφιών δεν μετράνε).
+function wanted(){const m=new Map();try{for(const c of (state.cards||[])){if(c.type==='hq')continue;for(let i=0;i<12;i++){const d=window.SCL297Core&&window.SCL297Core.at(c,i);const bs=d&&d.k3&&Array.isArray(d.k3.brands)?d.k3.brands:[];if(bs.length===1&&Number.isInteger(Number(bs[0].id)))m.set(Number(bs[0].id),String(bs[0].name||d.brand||''));}}}catch(e){}return m;}
+async function load(w){const ids=[...w.keys()].sort((a,b)=>a-b).slice(0,60),sig=ids.join(',');if(!sig||sig===asked||busy||fails>2||!token()||typeof sb==='undefined'||!sb)return;busy=true;
+ try{const r=await sb.rpc('scl388_ph_logos',{p_token:token(),p_brand_ids:ids});if(r.error)throw r.error;const next=new Map();for(const id of ids){const L=r.data&&r.data[String(id)];if(L&&(L.c||L.w))next.set(key(w.get(id)),L);}logos=next;asked=sig;fails=0;}
+ catch(e){fails++;}busy=false;if(asked===sig)run();}
+function put(host,before,name,dark){const L=logos.get(key(name)),src=L?(dark?(L.w||L.c):(L.c||null)):null,old=host.querySelector(':scope>img.scl396');
+ if(!src){if(old)old.remove();host.classList.remove('scl396-on');return;}
+ const pill=dark&&!L.w;if(old&&old.dataset.k===key(name)+(dark?'d':'l'))return;if(old)old.remove();
+ const im=document.createElement('img');im.className='scl396'+(pill?' pill':'');im.alt='';im.decoding='async';im.src=src;im.dataset.k=key(name)+(dark?'d':'l');if(Number(L.px)>0)im.style.setProperty('--px',Number(L.px)+'px');
+ if(before)host.insertBefore(im,before);else host.prepend(im);host.classList.add('scl396-on');}
+function run(){
+ if(!PH())return;const w=wanted();load(w);if(!logos.size&&!document.querySelector('img.scl396'))return;
+ const T=e=>e?String(e.textContent||'').trim():'';
+ document.querySelectorAll('.scl296-timeline-cell.deal .scl3231-caption').forEach(c=>{const b=c.querySelector('b');if(b)put(c,b,T(b).split(' · ')[0],true);});
+ document.querySelectorAll('#scl392 .c.deal').forEach(c=>{const b=c.querySelector('b');if(b)put(c,c.firstChild,T(b).split(' · ')[0],true);});
+ document.querySelectorAll('#scl392 .dev.deal>div').forEach(d=>{const b=d.querySelector('b');if(b)put(d,d.firstChild,T(b).split(' · ')[0],true);});
+ document.querySelectorAll('#scl392 .a.deal.wide').forEach(a=>{const b=a.querySelector('b'),ic=a.querySelector('.ic');if(b&&ic)put(ic,null,T(b).replace(/^Συμφωνία με\s+/,''),false);});
+ document.querySelectorAll('#cards .scr .device.deal .device-screen').forEach(s=>{const b=s.querySelector('b');if(b)put(s,b,T(b).split(' · ')[0],true);});
+}
+window.SCL3234Presentation.register('scl396-logos',run);
+})();
+</script>
