@@ -55721,7 +55721,7 @@ function prodText(k){const ser=(k.series||[]),loose=(k.products||[]).filter(p=>!
 function prodSummary(k){const ser=(k.series||[]).map(s=>{const n=(k.products||[]).filter(p=>p.s===s).length;return s+(n?' ('+n+' '+(n===1?'προϊόν':'προϊόντα')+')':'');}),loose=(k.products||[]).filter(p=>!p.s||!(k.series||[]).includes(p.s)).map(p=>p.name);return [...ser,...loose.slice(0,6),...(loose.length>6?['+'+(loose.length-6)+' ακόμα']:[])].join(' · ');}
 function prodSelHTML(k){
  const ser=k.series||[],pr=k.products||[];
- return ser.map((x,i)=>{const n=pr.filter(p=>p.s===x).length;return '<span class="k6-chip"><button type="button" class="k6-chip-b" data-k3p="ser-open" data-v="'+E(x)+'" title="Δες και άλλαξε τα προϊόντα" aria-label="'+E(x)+(n?', '+n+' προϊόντα. Δες και άλλαξε':'')+'">'+E(x)+(n?' <span class="k3p-n">· '+n+'</span>':'')+'</button><button type="button" class="k6-chip-x" data-k3p="ser-del" data-i="'+i+'" aria-label="Αφαίρεση σειράς '+E(x)+'">✕</button></span>';}).join('')+
+ return (pr.length||ser.length?'<b class="k7-sum">'+(pr.length===1?'1 προϊόν':pr.length+' προϊόντα')+(ser.length?' · '+(ser.length===1?'1 σειρά':ser.length+' σειρές'):'')+'</b>':'')+ser.map((x,i)=>{const n=pr.filter(p=>p.s===x).length;return '<span class="k6-chip"><button type="button" class="k6-chip-b" data-k3p="ser-open" data-v="'+E(x)+'" title="Δες και άλλαξε τα προϊόντα" aria-label="'+E(x)+(n?', '+n+' προϊόντα. Δες και άλλαξε':'')+'">'+E(x)+(n?' <span class="k3p-n">· '+n+'</span>':'')+'</button><button type="button" class="k6-chip-x" data-k3p="ser-del" data-i="'+i+'" aria-label="Αφαίρεση σειράς '+E(x)+'">✕</button></span>';}).join('')+
   pr.map((p,i)=>(p.s&&ser.includes(p.s))?'':'<span class="k6-chip"><span class="k6-chip-b">'+E(p.name)+(p.free?' <span class="k3p-n">· με το χέρι</span>':p.o&&p.bn?' <span class="k3p-n">· '+E(p.bn)+'</span>':'')+'</span><button type="button" class="k6-chip-x" data-k3p="prod-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(p.name)+'">✕</button></span>').join('');
 }
 function prodRow(r,k,other){const on=(k.products||[]).some(p=>p.code===r.c);return '<button type="button" class="k3p-row" role="checkbox" aria-checked="'+on+'" data-k3p="'+(other?'other':'prod')+'" data-c="'+E(r.c)+'"><span class="k3p-ck'+(on?' on':'')+'" aria-hidden="true">'+(on?'✓':'')+'</span><span class="k3p-d">'+E(r.d)+(other&&r.bn?'<small>'+E(r.bn)+'</small>':'')+'</span><span class="k3p-c">'+E(r.c)+'</span></button>';}
@@ -55729,11 +55729,16 @@ function prodBoxHTML(d){
  const k=d.data.k3,q=P.q.trim(),hint=P.hint?'<div class="k3c-note"><b style="color:#b3261e">'+E(P.hint)+'</b></div>':'';
  if(!(k.brands||[]).length)return '';
  if(P.state==='loading')return '<div class="k3c-note">Φορτώνω τα προϊόντα του Brand…</div>';
- if(P.state!=='ok')return hint+'<div class="k3c-note">Το Brand δεν έχει προϊόντα στον κατάλογο. Γράψε τη σειρά ή το προϊόν και πάτα Enter.</div>';
+ if(P.state!=='ok')return hint+'<div class="k3c-note">Το Brand δεν έχει προϊόντα στον κατάλογο. Γράψε τη σειρά ή το προϊόν στο πεδίο.</div><div class="k7-free"><span>Θα μπει όπως το γράψεις.</span><button type="button" class="k7-free-b" data-k3p="free">'+(q?'Προσθήκη «'+E(q.slice(0,30))+'»':'Προσθήκη')+'</button></div>';
  const all=seriesList(k),bn=(k.brands||[]).map(b=>b.name).join(' + ');
- if(!q&&!P.ser){
-  const rest=all.filter(s=>!(k.series||[]).includes(s.name)),shown=P.more?rest:rest.slice(0,5);
-  return hint+(shown.length?'<div class="k6-sugs" aria-label="Σειρές του '+E(bn)+'">'+shown.map(s=>'<button type="button" class="k6-sug" data-k3p="ser" data-v="'+E(s.name)+'">'+E(s.name)+' <b>'+s.n+'</b></button>').join('')+(rest.length>shown.length?'<button type="button" class="k6-sug more" data-k3p="ser-more">Όλες οι σειρές</button>':'')+'</div>':'');
+ const freeRow='<div class="k7-free"><span>Δεν το βρίσκεις; Γράψ\'το στο πεδίο και πρόσθεσέ το όπως είναι.</span><button type="button" class="k7-free-b" data-k3p="free">'+(q?'Προσθήκη «'+E(q.slice(0,30))+'»':'Προσθήκη')+'</button></div>';
+ if(!q){
+  const chosen=new Set((k.products||[]).map(p=>p.code).filter(Boolean)),shown=P.more?all:all.slice(0,6);
+  return hint+'<div class="k7-list" aria-label="Σειρές του '+E(bn)+'">'+shown.map(s=>{
+   const rows=P.rows.filter(r=>r.s===s.name),sel=rows.filter(r=>chosen.has(r.c)).length,on=(k.series||[]).includes(s.name),idx=(k.series||[]).indexOf(s.name),open=P.ser===s.name,list=open?(P.all?rows:rows.slice(0,40)):[];
+   return '<div class="k7-ser'+(sel?' on':'')+'"><div class="k7-sh"><button type="button" class="k7-ck'+(sel?(sel===rows.length?' on':' part'):'')+'" role="checkbox" aria-checked="'+(sel?(sel===rows.length?'true':'mixed'):'false')+'" aria-label="'+E(s.name)+': όλη η σειρά" '+(on?'data-k3p="ser-del" data-i="'+idx+'"':'data-k3p="ser" data-v="'+E(s.name)+'"')+'>'+(sel?(sel===rows.length?'✓':'–'):'')+'</button><button type="button" class="k7-nm" data-k3p="ser-open" data-v="'+E(s.name)+'" aria-expanded="'+open+'"><b>'+E(s.name)+'</b><span>'+(sel?sel+' από '+rows.length+' προϊόντα':rows.length+' '+(rows.length===1?'προϊόν':'προϊόντα'))+'</span><em>'+(open?'Κλείσιμο':'Δες τα προϊόντα')+'</em></button></div>'+
+    (open?'<div class="k3p-list k7-pr">'+list.map(r=>prodRow(r,k,false)).join('')+(rows.length>list.length?'<button type="button" class="k3p-row k3p-all" data-k3p="all">Δείξε και τα υπόλοιπα '+(rows.length-list.length)+'</button>':'')+'</div>':'')+'</div>';}).join('')+
+   (all.length>shown.length?'<button type="button" class="k6-sug more" data-k3p="ser-more">Όλες οι σειρές · '+all.length+'</button>':'')+'</div>'+freeRow;
  }
  const ts=k6norm(q).split(' ').filter(t=>t.length>=2),ser=q?all.filter(s=>ts.some(t=>s.k.indexOf(t)>=0||(t.length>=4&&near(t,s.k.split(' '))))).slice(0,6):[];
  const list=q?prodSearch(q,k):P.rows.filter(r=>r.s===P.ser),shown=P.all?list:list.slice(0,40);
@@ -55746,13 +55751,13 @@ function prodBoxHTML(d){
   else if(P.other&&P.other.length)h+='<div class="k3p-empty">Δεν βρέθηκε στο '+E(bn)+'. <b>Βρέθηκε σε άλλο Brand:</b></div><div class="k3p-list">'+P.other.map(r=>prodRow(r,k,true)).join('')+'</div>';
   else h+='<div class="k3p-empty">Δεν βρέθηκε'+(P.other?' ούτε σε άλλο Brand':'')+'. Πάτα «Δεν το βρίσκω» για να μπει όπως το έγραψες.</div>';
  }
- h+='<div class="k3p-foot"><span>'+(P.hint?'<b style="color:#b3261e">'+E(P.hint)+'</b>':list.length>6?list.length+' αποτελέσματα · κύλισε για τα υπόλοιπα':list.length?list.length+' '+(list.length===1?'αποτέλεσμα':'αποτελέσματα'):'')+'</span>'+(q?'<button type="button" class="k3p-free" data-k3p="free">Δεν το βρίσκω · γράψε το</button>':'')+'</div></div>';
+ h+='<div class="k3p-foot"><span>'+(P.hint?'<b style="color:#b3261e">'+E(P.hint)+'</b>':list.length>6?list.length+' αποτελέσματα · κύλισε για τα υπόλοιπα':list.length?list.length+' '+(list.length===1?'αποτέλεσμα':'αποτελέσματα'):'')+'</span></div></div>'+freeRow;
  return h;
 }
 function prodPlaceholder(k){return !(k.brands||[]).length?'Διάλεξε πρώτα Brand':P.state==='ok'?'Γράψε προϊόν, σειρά ή barcode':'Γράψε σειρά ή προϊόν και Enter';}
 function productsHTML(d){
  prodEnsure(d);const k=d.data.k3,has=(k.brands||[]).length;
- return '<div class="k6-search'+(has?'':' off')+'" id="k6Search"><span id="k3pSel" class="k6-sel">'+prodSelHTML(k)+'</span><input class="k6-q" id="k3pQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+E(prodPlaceholder(k))+'" value="'+E(P.q)+'" aria-label="Σειρές ή προϊόντα: αναζήτηση"'+(has?'':' disabled')+'></div><div id="k3pBox" aria-live="polite">'+prodBoxHTML(d)+'</div>';
+ return '<div class="k6-search'+(has?'':' off')+'" id="k6Search"><input class="k6-q" id="k3pQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+E(prodPlaceholder(k))+'" value="'+E(P.q)+'" aria-label="Σειρές ή προϊόντα: αναζήτηση"'+(has?'':' disabled')+'></div><div id="k3pBox" aria-live="polite">'+prodBoxHTML(d)+'</div><div class="k7-picked"><span class="k7-pl">Διάλεξες</span><span id="k3pSel" class="k6-sel">'+prodSelHTML(k)+'</span></div>';
 }
 function drawProd(){const d=cur();if(!d)return;const a=document.getElementById('k3pSel'),b=document.getElementById('k3pBox'),q=document.getElementById('k3pQ');if(a)a.innerHTML=prodSelHTML(d.data.k3);if(b)b.innerHTML=prodBoxHTML(d);if(q){q.placeholder=prodPlaceholder(d.data.k3);if(q.value!==P.q)q.value=P.q;}sync(d);autoTitle(d);}
 function prodToggle(k,r,other){
@@ -55865,7 +55870,7 @@ function skin(d,c,year){
  const rest=[...sec[1].children].filter(x=>!x.classList.contains('deal-section-head')&&x!==content&&x!==file&&x.id!=='k3cPlanWrap');
  rest.forEach(x=>{if(x.matches('label.field')&&x.querySelector('[data-scl297-field="monthlyContentChanges"]'))x.classList.add('k6-hide');if(x.classList.contains('scl316-help')||/^Περιεχόμενο για /.test(x.textContent.trim()))x.classList.add('k6-hide');});
  document.getElementById('k3cPlanWrap')?.remove();
- sec[1].append(row('Σειρές ή προϊόντα','προαιρετικό',[content]));
+ sec[1].append(row('Ενδεικτικά προϊόντα','για τα ράφια · προαιρετικό',[content]));
  const tr=row('Τίτλος υλικού','',[...rest,el('<div class="k6-hint" id="k6TitleHint">'+titleHintHTML(d)+'</div>'),file],'tight k6-title');sec[1].append(tr);
  // 3 · Ποσό
  const money=el('<div class="k6-money"></div>'),res=el('<div class="k6-res"></div>');
@@ -55992,7 +55997,7 @@ function decorateShelf(){
  if(shelves)shelves.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input[data-scl297-field="shelves"]'),sp=l.querySelector('span:last-of-type');const kk=i&&root.SCL290Core?root.SCL290Core.shelfCount(i.value):0;if(sp&&kk)sp.textContent=shelfLabel(kk,n);});
  if(shelves)shelves.classList.add('k6-hide');
  sec[1].append(row('Ράφια',n?'η θέση έχει '+n:'',[shelves,el('<div class="kp" id="k6Pos">'+posHTML(d,c)+'</div>')]));
- sec[1].append(row('Σειρές ή προϊόντα','προαιρετικό',[el(contentHTML(d,c,Number(d.year)||yearNow()))]));
+ sec[1].append(row('Ενδεικτικά προϊόντα','για τα ράφια · προαιρετικό',[el(contentHTML(d,c,Number(d.year)||yearNow()))]));
  // 3 · Ποσό
  const money=el('<div class="k6-money"></div>');
  [...sec[2].children].forEach(x=>{if(x.classList.contains('deal-section-head'))return;if(x.matches('label.field'))money.append(x);else x.classList.add('k6-hide');});
@@ -56728,6 +56733,7 @@ html body.scl295-pharmacy[data-scl324-theme="dark"]{--scl374-mk:#f97066;--scl374
 html body.scl295-pharmacy .scl360-tag.grp{border-color:#e8590c!important;color:#c2410c!important;background:rgba(232,89,12,.08)!important}
 html body.scl295-pharmacy[data-scl324-theme="dark"] .scl360-tag.grp{border-color:#ff922b!important;color:#ffc078!important;background:rgba(255,146,43,.14)!important}
 html body.scl295-pharmacy .scl379-mk.on-light{background:rgba(217,45,32,.1)!important;color:#b42318!important}
+body.scl295-pharmacy .scl391-hero .scl391-cta{display:none!important}
 </style>
 <script id="scl391-home">(function(){
 'use strict';
@@ -57186,10 +57192,44 @@ document.addEventListener('click',e=>{
  const t=e.target.closest&&e.target.closest('#scl392 [data-scl392-t]');
  if(t){const f=document.querySelector('#scl313Sheet .scl313-month-row.focused [data-scl313="month"]')||document.querySelector('#scl313Sheet [data-scl313="month"]');if(f)ret={card:f.dataset.card,month:Number(f.dataset.month),name:((document.querySelector('#scl392 .hd h2')||{}).textContent||'').trim(),t:Date.now()};wasOpen=false;return;}
  const sg=e.target.closest&&e.target.closest('#scl394Seg [data-scl394]');
- if(sg){e.preventDefault();e.stopPropagation();if(sg.getAttribute('aria-pressed')!=='true'){const l=document.querySelector('#negotiationModal #k6TitleHint .k6-link[data-k6="'+sg.dataset.scl394+'"]');if(l)l.click();}return;}
+ if(sg){e.preventDefault();e.stopPropagation();if(sg.getAttribute('aria-pressed')!=='true'){const l=document.querySelector('#negotiationModal #k6TitleHint .k6-link[data-k6="'+sg.dataset.scl394+'"]');
+   // ό,τι έχει ήδη γραφτεί ως τίτλος περνάει στον πρώτο μήνα, σαν να το πληκτρολόγησε ο χρήστης
+   const old=document.querySelector('#negotiationModal .k6-title input[data-scl297-field="subline"]'),keep=sg.dataset.scl394==='monthly'&&old?old.value.trim():'';
+   if(l)l.click();
+   if(keep)setTimeout(()=>{const first=document.querySelector('#negotiationModal .k6-title input[data-scl297-field^="monthlySublines."]');if(first&&!first.value){first.value=keep;first.dispatchEvent(new Event('input',{bubbles:true}));first.dispatchEvent(new Event('change',{bubbles:true}));}},120);}return;}
  const b=e.target.closest&&e.target.closest('.scl393-back');
  if(b){e.preventDefault();e.stopPropagation();const head=b.closest('.modal-head'),x=head&&(head.querySelector('button[data-close]')||head.querySelector('button'));if(x)x.click();}
 },true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('scl393-back')){e.preventDefault();e.target.click();}},true);
 window.SCL3234Presentation.register('scl393-forms',run);
 })();</script>
+
+<style id="scl395-picker-css">
+/* v356 · «Ενδεικτικά προϊόντα»: σειρές με κουτάκι και άνοιγμα, «γράψ'το» πάντα διαθέσιμο, σύνοψη επιλογών από κάτω.
+   Ίδια δεδομένα (d.k3.series, d.k3.products, n.products) και ίδιοι χειριστές data-k3p με το v342. */
+:is(#negotiationModal,#sponsoredModal) .k7-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+:is(#negotiationModal,#sponsoredModal) .k7-ser{border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--hair,#e3e6ee);background:var(--surface,#fff);overflow:hidden}
+:is(#negotiationModal,#sponsoredModal) .k7-ser.on{box-shadow:inset 0 0 0 2px var(--accent,#2459e0);background:var(--accent-soft,#f3f6ff)}
+:is(#negotiationModal,#sponsoredModal) .k7-sh{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 10px}
+:is(#negotiationModal,#sponsoredModal) .k7-ck{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;position:relative}
+:is(#negotiationModal,#sponsoredModal) .k7-ck::before{content:"";position:absolute;inset:11px;border-radius:7px;box-shadow:inset 0 0 0 2px #c5cad8;z-index:0}
+:is(#negotiationModal,#sponsoredModal) .k7-ck.on::before,:is(#negotiationModal,#sponsoredModal) .k7-ck.part::before{background:var(--accent,#2459e0);box-shadow:none}
+:is(#negotiationModal,#sponsoredModal) .k7-ck{isolation:isolate}:is(#negotiationModal,#sponsoredModal) .k7-ck::before{z-index:-1}
+:is(#negotiationModal,#sponsoredModal) .k7-ck:focus-visible::before{outline:2px solid var(--accent,#2459e0);outline-offset:2px}
+:is(#negotiationModal,#sponsoredModal) .k7-nm{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:0 10px 0 2px;border-radius:10px}
+:is(#negotiationModal,#sponsoredModal) .k7-nm:focus-visible{outline:2px solid var(--accent,#2459e0);outline-offset:-2px}
+:is(#negotiationModal,#sponsoredModal) .k7-nm b{font-size:15px;font-weight:700;color:var(--ink,#0f1630);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#negotiationModal,#sponsoredModal) .k7-nm span{font-size:13px;color:var(--muted,#59607a);white-space:nowrap}
+:is(#negotiationModal,#sponsoredModal) .k7-nm em{font-style:normal;font-size:13px;font-weight:650;color:var(--accent,#2459e0);white-space:nowrap}
+:is(#negotiationModal,#sponsoredModal) .k7-pr{max-height:260px;border-top:1px solid var(--hair,#e3e6ee);background:var(--surface,#fff)}
+:is(#negotiationModal,#sponsoredModal) .k7-free{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--fill,#f1f2f6);font-size:13px;color:var(--muted,#59607a)}
+:is(#negotiationModal,#sponsoredModal) .k7-free span{flex:1;min-width:180px}
+:is(#negotiationModal,#sponsoredModal) .k7-free-b{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:99px;background:var(--surface,#fff);color:var(--accent,#2459e0);font-size:13.5px;font-weight:650;box-shadow:inset 0 0 0 1.5px var(--accent,#2459e0);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#negotiationModal,#sponsoredModal) .k7-free-b:focus-visible{outline:2px solid var(--accent,#2459e0);outline-offset:2px}
+:is(#negotiationModal,#sponsoredModal) .k7-picked{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--accent-soft,#eef2ff)}
+:is(#negotiationModal,#sponsoredModal) .k7-picked:has(#k3pSel:empty){display:none}
+:is(#negotiationModal,#sponsoredModal) .k7-pl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#59607a)}
+:is(#negotiationModal,#sponsoredModal) .k7-picked #k3pSel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1}
+:is(#negotiationModal,#sponsoredModal) .k7-sum{font-size:15.5px;font-weight:750;color:var(--ink,#0f1630);margin-right:6px}
+@media(max-width:600px){:is(#negotiationModal,#sponsoredModal) .k7-nm{grid-template-columns:minmax(0,1fr) auto}:is(#negotiationModal,#sponsoredModal) .k7-nm span{grid-column:1;grid-row:2;font-size:12px}:is(#negotiationModal,#sponsoredModal) .k7-nm em{grid-row:1 / span 2}}
+</style>
