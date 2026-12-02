@@ -57224,7 +57224,7 @@ function run(){
  const host=v.querySelector('.pl .host');if(host&&window.SCL391)try{window.SCL391.plan(host,150,b.cardId);}catch(e){}
 }
 document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('#scl392');if(!v)return;
- const t=e.target.closest('[data-scl392-t]');if(t){e.preventDefault();e.stopPropagation();const el=targets[Number(t.dataset.scl392T)];if(el&&document.contains(el))el.click();return;}
+ const t=e.target.closest('[data-scl392-t]');if(t){e.preventDefault();e.stopPropagation();const el=targets[Number(t.dataset.scl392T)];if(el&&document.contains(el)){const rq=el.matches('.scl374-mchip');el.click();/* v364 · το αίτημα ανοίγει σε δική του σελίδα: η καρτέλα κλείνει για να φανεί */if(rq)setTimeout(()=>{if(document.body.classList.contains('scl374-on')&&document.body.classList.contains('scl313-sheet-open')){const x=document.getElementById('scl313Close');if(x)x.click();}},60);}return;}
  const c=e.target.closest('[data-scl392-m]');if(c){e.preventDefault();e.stopPropagation();const span=Number(c.dataset.span)||1,r=c.getBoundingClientRect(),m=Number(c.dataset.scl392M)+Math.min(span-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*span)));
   const btn=[...document.querySelectorAll('#scl313Sheet .scl313-month-row [data-scl313="month"]')].find(x=>Number(x.dataset.month)===m);if(btn)btn.click();return;}
  const q=e.target.closest('[data-scl392]');if(q){e.preventDefault();e.stopPropagation();if(q.dataset.scl392==='close'){const x=document.getElementById('scl313Close');if(x)x.click();}else if(q.dataset.scl392==='pop'&&window.SCL391)window.SCL391.openPop();}
