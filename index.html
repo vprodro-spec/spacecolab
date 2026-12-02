@@ -35902,6 +35902,7 @@ function live315(c,next){
  const label=affected.length?(affected.length+' '+(newOnly?(affected.length===1?'νέα αλλαγή':'νέες αλλαγές'):(affected.length===1?'νέα / τροποποιημένη περίοδος':'νέες / τροποποιημένες περίοδοι'))+(free.length?' · '+(affected.length===1?'δωρεάν':free.length+' δωρεάν'):'')+(paid.length?' · '+paid.length+' με χρέωση '+cash(A.total(paid)) :'')):'Δεν προκύπτουν νέες / τροποποιημένες προγραμματισμένες περίοδοι Εξατομίκευσης.';
  return '<div class="scl315-impact" role="status"><strong>'+E(label)+'</strong><small>Κόστος αλλαγών θέσης φέτος: '+E(cash(A.total(planned(before))))+' → '+E(cash(A.total(planned(after))))+'</small></div>';
 }
+function pre363(c,ms){const o=[];(c.preagreements||[]).forEach(pa=>{const pm=C.months(pa).filter(x=>(ms||[]).map(Number).includes(x));if(pm.length)o.push('Υπάρχει προσυμφωνία με '+E(pa.brand||pa.supplier||'προμηθευτή')+' ('+pm.map(x=>month(x)).join(', ')+').');});return o.length?'<p class="k6-pre-n">'+o.join(' ')+' Η προσυμφωνία μένει όπως είναι.</p>':'';}
 function customBody(c,d){
  const focus=d.focus??d.selected?.[0]??0,chosen=d.selected||[],current=C.selected(c),why=SCL295.customReason(c,focus),diff=C.custom(c,d.data.schedule),mode=view315(d).mode,targets=targets315(d);
  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 9M4 4v6h6"/></svg>';
@@ -35915,7 +35916,7 @@ function customBody(c,d){
  });
  const months=available.join('')+(restricted.length?'<details class="scl315-history"><summary>Περασμένοι μήνες · μόνο προβολή</summary>'+restricted.join('')+'</details>':'');
  const choices=chosen.length>1?'<div class="scl315-mode"><strong>Ίδιο θέμα σε όλους ή ανά μήνα;</strong><div>'+button('Ίδιο θέμα σε όλους','custom-mode','data-mode="same" aria-pressed="'+(mode==='same')+'"')+button('Ανά μήνα','custom-mode','data-mode="monthly" aria-pressed="'+(mode==='monthly')+'"')+'</div><small>Κάθε μήνας με διαφορετικό θέμα μετράει ως ξεχωριστή αλλαγή.</small></div>':'';
- return '<div class="scl315-scroll">'+choices+'<div class="scl315-layout"><aside class="scl315-months" aria-label="Μήνες">'+months+'</aside><section class="scl315-editor"><h3>'+E(month(focus))+'</h3><div class="scl315-comparison"><p>Βασικό <strong>'+E(title(c.basicSchedule?.[focus]))+'</strong></p><p>Τρέχον <strong>'+E(title(current[focus]))+'</strong></p><p>Νέα επιλογή <strong>'+E(title(d.data.schedule[focus]))+'</strong></p></div>'+(why?'<p class="scl296-access-note">'+E(why)+'</p>':'')+'<p>'+(mode==='monthly'?'Επεξεργασία ανά μήνα · επίλεξε τον μήνα από αριστερά.':'Το θέμα εφαρμόζεται στους επιλεγμένους μήνες.')+'</p>'+(!targets.length?'<p>Επίλεξε τον μήνα που θέλεις να επεξεργαστείς.</p>':'')+(L.data?L.picker('actions',d.query||'',SCL293Core.theme(L.data,d.data.schedule[focus])?.id,c.screenFormat,!targets.length||!!why):'<p>Φόρτωση βιβλιοθήκης…</p>')+'</section></div></div><footer class="scl315-footer">'+live315(c,diff.card)+(diff.lost.length?'<p class="scl297-warning">Θα χαθεί η Χορηγία ραφιών στους μήνες '+E(range([...new Set(diff.lost.map(s=>Number(s.month)))]))+'.</p>':'')+'<div class="scl315-buttons"><button type="button" class="action" data-scl297="custom-base" '+(!targets.length||why?'disabled':'')+'>'+icon+'Επιστροφή στο βασικό</button>'+button('Σύνοψη αλλαγών','review-custom',diff.changes.length?'':'disabled')+'</div></footer>';
+ return '<div class="scl315-scroll">'+choices+'<div class="scl315-layout"><aside class="scl315-months" aria-label="Μήνες">'+months+'</aside><section class="scl315-editor"><h3>'+E(month(focus))+'</h3><div class="scl315-comparison"><p>Βασικό <strong>'+E(title(c.basicSchedule?.[focus]))+'</strong></p><p>Τρέχον <strong>'+E(title(current[focus]))+'</strong></p><p>Νέα επιλογή <strong>'+E(title(d.data.schedule[focus]))+'</strong></p></div>'+(why?'<p class="scl296-access-note">'+E(why)+'</p>':'')+pre363(c,targets)+'<p>'+(mode==='monthly'?'Επεξεργασία ανά μήνα · επίλεξε τον μήνα από αριστερά.':'Το θέμα εφαρμόζεται στους επιλεγμένους μήνες.')+'</p>'+(!targets.length?'<p>Επίλεξε τον μήνα που θέλεις να επεξεργαστείς.</p>':'')+(L.data?L.picker('actions',d.query||'',SCL293Core.theme(L.data,d.data.schedule[focus])?.id,c.screenFormat,!targets.length||!!why):'<p>Φόρτωση βιβλιοθήκης…</p>')+'</section></div></div><footer class="scl315-footer">'+live315(c,diff.card)+(diff.lost.length?'<p class="scl297-warning">Θα χαθεί η Χορηγία ραφιών στους μήνες '+E(range([...new Set(diff.lost.map(s=>Number(s.month)))]))+'.</p>':'')+'<div class="scl315-buttons"><button type="button" class="action" data-scl297="custom-base" '+(!targets.length||why?'disabled':'')+'>'+icon+'Επιστροφή στο βασικό</button>'+button('Σύνοψη αλλαγών','review-custom',diff.changes.length?'':'disabled')+'</div></footer>';
 }
 function periods316(c,n){return C.blocks({...c,confirmedDeals:[{...n,confirmed:true}],negotiation:null},year(),A.active).filter(b=>b.category==='deal').length;}
 function dealCost316(c,n){return C.blocks({...c,confirmedDeals:[{...n,confirmed:true}],negotiation:null},year(),A.active).filter(b=>b.category==='deal').reduce((a,b)=>a+SCLP.on('deal',SCLP.category(c.id),year(),b.start),0);}
@@ -38282,7 +38283,7 @@ function apply(){
  }
  document.querySelectorAll('#programModal .scl314-start button').forEach(b=>{wrapIcon321c(b);if(!b.querySelector('.scl321c-start-note')){const note=document.createElement('small');note.className='scl321c-start-note';note.textContent=b.matches('[data-scl314="ready"]')?'Διάλεξε ένα έτοιμο πρόγραμμα και προσάρμοσέ το.':'Διάλεξε εσύ το θέμα κάθε μήνα.';b.append(note);}});
  document.querySelectorAll('#negotiationModal [data-scl297-field],#sponsoredModal [data-scl297-field]').forEach(input=>{const placeholders={supplier:'π.χ. Cosmétique Active',brand:'π.χ. Vichy',subline:'π.χ. Normaderm',products:'π.χ. Normaderm'};const text=placeholders[input.dataset.scl297Field];if(text&&input.placeholder!==text)input.placeholder=text;});
- document.querySelectorAll('.scl316-months button,.scl317-months button').forEach(b=>{if(b.querySelector('.scl321c-month-state'))return;const why=b.title||'',m=Number(b.dataset.month),today=SCL292Core.today(),ym=Number(state.programYear)*12+m,nowym=Number(today.slice(0,4))*12+Number(today.slice(5,7))-1;let label='ελεύθερο';if(/συμφωνία/i.test(why))label='συμφωνία';else if(ym<nowym)label='πέρασε';else if(b.disabled)label='έκλεισε';else if(ym===nowym)label='τώρα';else{const card=b.closest('.modal')?.querySelector('[data-card]')?.dataset.card||SCL297.draft?.card;const hit=document.querySelector('#timelineGrid [data-card="'+card+'"][data-month="'+m+'"]');if(hit?.classList.contains('has-pre'))label='προσυμφ.';}const small=document.createElement('small');small.className='scl321c-month-state';small.textContent=label;b.append(small);});
+ document.querySelectorAll('.scl316-months button,.scl317-months button').forEach(b=>{if(b.querySelector('.scl321c-month-state'))return;if(/^Χορηγία ραφιών/.test(b.title||'')&&b.querySelector('small'))return;const why=b.title||'',m=Number(b.dataset.month),today=SCL292Core.today(),ym=Number(state.programYear)*12+m,nowym=Number(today.slice(0,4))*12+Number(today.slice(5,7))-1;let label='ελεύθερο';if(/συμφωνία/i.test(why))label='συμφωνία';else if(ym<nowym)label='πέρασε';else if(b.disabled)label='έκλεισε';else if(ym===nowym)label='τώρα';else{const card=b.closest('.modal')?.querySelector('[data-card]')?.dataset.card||SCL297.draft?.card;const hit=document.querySelector('#timelineGrid [data-card="'+card+'"][data-month="'+m+'"]');if(hit?.classList.contains('has-pre'))label='προσυμφ.';}const small=document.createElement('small');small.className='scl321c-month-state';small.textContent=label;b.append(small);});
  const pg=document.querySelector('#planogramModalBody .planogram-side .pg-product-grid');if(pg&&!pg.classList.contains('scl321c-shelves')){pg.classList.add('scl321c-shelves');const rows=[...document.querySelectorAll('#planogramModalBody .shelf-row-visual')];pg.replaceChildren(...rows.map(row=>{const line=document.createElement('div');line.className='scl321c-shelf-line';const label=document.createElement('strong'),content=document.createElement('span');label.textContent=row.querySelector('.shelf-nr')?.textContent||'';content.textContent=[...row.querySelectorAll('.product-block')].map(n=>n.textContent).join(' · ')||'Δεν έχει οριστεί';line.append(label,content);return line;}));}
  document.querySelectorAll('#scl3191Reset .scl300-dialog-head [data-close-reset],#briefModal[data-scl320] .modal-head [data-close]').forEach(b=>{if(!b.querySelector('svg'))b.innerHTML=svg('close');});
  document.querySelectorAll('[data-scl319-copy]').forEach(b=>iconIn(b,'copy',true));
@@ -55952,12 +55953,13 @@ function calInfoHTML(d,c){
  const multi=!(d.edit&&(d.kind==='deal'||d.edit.existing));
  let h='<div class="k6-cal-h"><span>'+(ms.length?'<b>'+(ms.length===1?'1 μήνας':ms.length+' μήνες')+'</b> · '+(a===z?MNL[a]:MNL[a]+' – '+MNL[z])+' '+y:'<b>Διάλεξε μήνα</b>')+'</span>'+(ms.length>1&&multi?' <button type="button" class="k6-link" data-k6="cal-one">Μόνο '+E(MN[a])+'</button>':'')+'</div>';
  if(UI.calHint)h+='<div class="warn">'+E(UI.calHint)+'</div>';
- else if(multi)h+='<div class="k6-cal-g">'+(ms.length===1?(UI.anchor===a?'Για περισσότερους μήνες, πάτα τώρα και τον <b>τελευταίο</b>. Για έναν μήνα, άφησέ το έτσι.':'Για περισσότερους μήνες, πάτα τον πρώτο και μετά τον τελευταίο.'):'Για άλλη περίοδο, πάτα τον νέο πρώτο μήνα και μετά τον τελευταίο.')+'</div>';
+ else if(multi)h+='<div class="k6-cal-g">'+(ms.length===1?((UI.anchor===a||UI.anchorFor!==n.id)?'Για περισσότερους μήνες, πάτα και τον <b>τελευταίο</b>. Για έναν μήνα, άφησέ το έτσι.':'Για περισσότερους μήνες, πάτα τον πρώτο και μετά τον τελευταίο.'):'Για άλλη περίοδο, πάτα τον νέο πρώτο μήνα και μετά τον τελευταίο.')+'</div>';
  const taken=[];let g=null;
  for(let m=0;m<12;m++){const o=C0.at(c,m),mine=o&&d.edit&&d.kind==='deal'&&String(o.id)===String(d.edit.id),sp=otherShelf(d,c,m);
   const name=o&&!mine?(d.kind==='shelf'?'συμφωνία ':'')+(o.brand||o.supplier||'συμφωνία'):sp?('χορηγία '+(sp.brand||'')).trim():'';
   if(name){if(g&&g.name===name&&g.z===m-1)g.z=m;else{g={name,a:m,z:m};taken.push(g);}}else g=null;}
  const past=!!document.querySelector('#'+mid()+' :is(.scl316-months,.scl317-months) button:disabled:not(.k6-tk)');
+ if(d.kind==='shelf'){const pn=[];(c.preagreements||[]).forEach(pa=>{const pm=C0.months(pa).filter(x=>ms.includes(x));if(pm.length)pn.push('Υπάρχει προσυμφωνία με '+E(pa.brand||pa.supplier||'προμηθευτή')+' ('+pm.map(x=>MNL[x]).join(', ')+').');});if(pn.length)h+='<div class="k6-pre-n">'+pn.join(' ')+' Η προσυμφωνία μένει όπως είναι.</div>';}
  if(taken.length||past)h+='<div class="k6-cal-l">'+(taken.length?'<span><i class="k6-dot"></i>Πιασμένοι: '+taken.map(t=>E((t.a===t.z?MN[t.a]:MN[t.a]+'–'+MN[t.z])+' '+t.name)).join(' · ')+'</span>':'')+(past?'<span><i class="k6-dot off"></i>Γκρι: έκλεισε η προθεσμία</span>':'')+'</div>';
  return h;
 }
@@ -56011,7 +56013,7 @@ window.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();if(b.disabled)return;
  const m=Number(b.dataset.month),n=d.data;
  if(b.dataset.k6sp){UI.calHint='Ο '+MN[m]+' έχει ήδη χορηγία '+b.dataset.k6sp+'. Για αλλαγή, άνοιξε εκείνη τη χορηγία από το πρόγραμμα.';const ci=document.getElementById('k6CalInfo'),cc=cardOf(d.card);if(ci&&cc)ci.innerHTML=calInfoHTML(d,cc);return;}
- if(UI.anchorFor!==n.id){UI.anchorFor=n.id;UI.anchor=null;}
+ if(UI.anchorFor!==n.id){UI.anchorFor=n.id;const m0=C0.months(n);UI.anchor=(m0.length===1&&!(d.edit&&(d.kind==='deal'||d.edit.existing)))?m0[0]:null;}
  UI.calHint='';let ns=m,nd=1;
  if(UI.anchor!=null&&m!==UI.anchor){
   const a=Math.min(m,UI.anchor),z=Math.max(m,UI.anchor);let ok=true;
@@ -57197,7 +57199,8 @@ function build(root){
    acts.push('<div class="k392 a '+(isPre?'pre':'deal')+' wide"><span class="ic"><i></i></span><b>'+E((isPre?'Προσυμφωνία με ':'Συμφωνία με ')+who)+'</b><p>'+E(isPre?'Δεν δεσμεύει τον μήνα ακόμα. Άνοιξέ τη για να την αλλάξεις ή να την κάνεις συμφωνία.':'Η οθόνη και τα ράφια είναι του προμηθευτή αυτόν τον μήνα.')+'</p><div class="go many">'+btn(main,!primaryUsed)+bs.filter(b=>b!==main).map(b=>btn(b,false)).join('')+'</div></div>');primaryUsed=true;});
  if(sum)sum.querySelectorAll('.scl313-actions button').forEach(b=>{const note=T(b.querySelector('.scl3232-action-note')),lab=T(b.querySelector('span:not(.scl321c-ai)'))||T(b);const cls=b.matches('[data-scl313="custom"]')?'theme':b.matches('[data-scl313="deal"]')?'deal':'shelf';
    const title=cls==='theme'?'Αλλαγή θέματος':cls==='deal'?(hasPre?'Άλλη συμφωνία':'Συμφωνία προμηθευτή'):(sel.shelf?sel.shelf.replace(/^Ράφια\s*·\s*/,'Χορηγία ραφιών · '):'Χορηγία ραφιών');
-   if(b.disabled){locked.push('<div>'+LOCK.replace('class="lk"','')+'<b>'+E(title)+'</b>'+E(note)+'</div>');return;}
+   if(b.disabled){const nt=(cls==='deal'&&sel.shelf&&k!=='deal'&&/^Υπάρχει συμφωνία/.test(note))?'Υπάρχει χορηγία ραφιών':note;locked.push('<div>'+LOCK.replace('class="lk"','')+'<b>'+E(title)+'</b>'+E(nt)+'</div>');return;}
+   if(cls==='shelf'&&sel.shelf){acts.push('<div class="k392 a shelf wide"><span class="ic"><i></i></span><b>'+E(title)+'</b><p>Τα ράφια είναι του προμηθευτή αυτόν τον μήνα. Η οθόνη μένει του φαρμακείου.</p><div class="go"><button type="button" class="btn" data-scl392-t="'+tg(b)+'">Άνοιγμα χορηγίας</button></div></div>');return;}
    const prim=false;A(cls,title,cls==='deal'&&hasPre?'Ο μήνας είναι ακόμα ελεύθερος για άλλον προμηθευτή.':note,cls==='deal'&&hasPre?'Νέα συμφωνία':lab,b,false,prim?'p':'');if(prim)primaryUsed=true;});
  
  const shelfList=sum&&sum.querySelector('.scl3232-shelf-list');
@@ -57456,7 +57459,7 @@ function run(){
    if(t&&!m.classList.contains('scl396-on')){const h=fit(t,15,50);m.innerHTML='<span class="scl396-tx">'+E(m.textContent)+'</span><img alt="" style="--h:'+h+'px;--f:'+thick(t,h,true)+'" src="'+E(t.src)+'">';m.classList.add('scl396-on');}});need(ids);}
  if(!PH())return;
  const T=e=>e?String(e.textContent||'').trim():'',B=t=>t.split(' · ')[0];
- document.querySelectorAll('.scl296-timeline-cell.deal .scl3231-caption').forEach(c=>{const b=c.querySelector(':scope>b');if(b)put(c,c.firstChild,B(T(b)),2,false,c.querySelector(':scope>.scl379-mk')?14.5:17,Math.max(70,Math.min(170,((c.closest('.scl296-timeline-cell')||c).clientWidth||120)-22)));});
+ document.querySelectorAll('.scl296-timeline-cell.deal .scl3231-caption').forEach(c=>{const b=c.querySelector(':scope>b');if(b)put(c,c.firstChild,B(T(b)),2,false,16,Math.max(70,Math.min(170,((c.closest('.scl296-timeline-cell')||c).clientWidth||120)-22)));});
  document.querySelectorAll('#scl392 .dev.deal>div').forEach(d=>{const b=d.querySelector(':scope>b');if(b)put(d,d.firstChild,B(T(b)),2,false,15,Math.max(40,d.clientWidth-14)*(d.parentElement.classList.contains('L')?1:2));});
  document.querySelectorAll('#scl392 .a.deal.wide').forEach(a=>{const b=a.querySelector('b'),ic=a.querySelector('.ic');if(b&&ic)put(ic,null,T(b).replace(/^Συμφωνία με\s+/,''),3,true,30,300);});
  document.querySelectorAll('#cards .scr .device.deal .device-screen').forEach(s=>{const b=s.querySelector(':scope>b');if(b)put(s,s.firstChild,B(T(b)),2,false,9,Math.max(24,s.clientWidth-8)*2);});
@@ -57490,3 +57493,17 @@ function start(){watchNotice();for(const id in MAP){const m=document.getElementB
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<style id="scl397-cells-css">
+/* v363 · Ένας κανόνας για κάθε κουτί του προγράμματος: ο τίτλος ή το λογότυπο ΠΑΝΤΑ πάνω αριστερά στο ίδιο ύψος,
+   η περίοδος ακριβώς από κάτω, και ό,τι είναι σήμανση (Market, αίτημα, προσυμφωνία, χορηγία ραφιών) ΠΑΝΤΑ στο κάτω μέρος. Μόνο εμφάνιση. */
+body.scl295-pharmacy .scl296-timeline-table .scl296-timeline-row .scl296-timeline-cell.scl3231-block.blk{justify-content:flex-start!important;padding-top:13px!important}
+body.scl295-pharmacy .scl296-timeline-table .scl296-timeline-row .scl296-timeline-cell.scl3231-block.blk>.scl3231-caption{justify-content:flex-start;position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;margin-top:0!important}
+body.scl295-pharmacy .scl296-timeline-table .scl296-timeline-row .scl296-timeline-cell.scl3231-block.blk>.scl3231-caption:has(>.scl379-mk){position:static!important}
+body.scl295-pharmacy .scl296-timeline-row .scl296-timeline-cell.scl3231-block>.scl3231-caption>.scl379-mk{position:absolute;left:8px;bottom:7px;margin:0!important;z-index:1}
+body.scl295-pharmacy #plannerPage #timelineGrid .blk:has(.has-shelf) .scl3231-caption.scl3231-caption{inset:13px 8px auto 8px!important}
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption>.scl396{height:22px;margin:0 0 3px;align-items:flex-start}
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption:has(>.scl379-mk)>.scl396{height:22px;margin:0 0 3px}
+/* v363 · σημείωση προσυμφωνίας στις φόρμες Χορηγίας ραφιών και Αλλαγής θέματος */
+.k6-pre-n{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:rgba(36,89,224,.07);color:#1d1d1f;font-size:13px;line-height:1.4;border:1px solid rgba(36,89,224,.16)}
+body[data-scl324-theme="dark"] .k6-pre-n{background:rgba(59,111,245,.14);color:#f5f5f7;border-color:rgba(59,111,245,.3)}
+</style>
