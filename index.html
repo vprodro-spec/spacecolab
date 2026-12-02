@@ -57401,7 +57401,10 @@ body.scl295-pharmacy #cards .scr .device.deal .device-screen.scl396-on>i{text-al
 body.scl295-pharmacy #cards .scr .device.deal .device-screen>.scl396{flex-direction:column;height:44%;gap:5px;padding:0 3px}
 body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption.scl396-on>b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption.scl396-on>.scl3231-kind-icon{display:none}
-body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption>.scl396{justify-content:flex-start;gap:12px;height:26px;margin:0 0 2px}
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption>.scl396{justify-content:flex-start;gap:12px;height:24px;margin:0 0 2px;order:-1}
+/* όταν το κουτί έχει και bullet (Market κ.λπ.), το λογότυπο μαζεύει λίγο ώστε να χωράνε λογότυπο, περίοδος και bullet χωρίς να ακουμπούν */
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption:has(>.scl379-mk)>.scl396{height:20px;margin:0}
+body.scl295-pharmacy .scl296-timeline-cell.deal .scl3231-caption.scl396-on>.scl379-mk{margin-top:5px;flex:none}
 .k3c-mono[data-bid]{width:54px}
 .k3c-mono.scl396-on{background:none!important;padding:0 2px;box-sizing:border-box}
 .k3c-mono.scl396-on img{display:block;height:var(--h,16px);width:auto;filter:var(--f,brightness(0))}
@@ -57416,7 +57419,7 @@ const PH=()=>document.body.classList.contains('scl295-pharmacy');
 const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9Α-Ω]+/g,'');
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const token=()=>{try{return (typeof SCL_ROUTING!=='undefined'&&SCL_ROUTING&&SCL_ROUTING.pharmacyToken)||'';}catch(e){return '';}};
-const byId=new Map(),nameId=new Map();let busy=false,fails=0,ver=0;
+const byId=new Map(),nameId=new Map(),byName=new Map(),loose=new Map();let busy=false,fails=0,ver=0,busyN=false,failsN=0;
 /* Ζύγισμα: κάθε λογότυπο κόβεται στα πραγματικά του όρια, μετριέται πόσο «μελάνι» έχει και πόσο φαρδύ είναι,
    και παίρνει ύψος τέτοιο ώστε όλα να πιάνουν περίπου την ίδια ποσότητα μελανιού. Τα πολύ λεπτά παχαίνουν ελαφρά. */
 function weigh(L){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
@@ -57429,11 +57432,16 @@ function weigh(L){return new Promise(ok=>{const im=new Image();im.onload=()=>{tr
 function fit(t,H,maxW){let h=Math.sqrt((H*H*3.4*.34)/(t.ar*t.cov));h=Math.max(H*.8,Math.min(H*1.22,h));if(h*t.ar>maxW)h=maxW/t.ar;if(t.px>0&&h*t.ar>t.px*1.6)h=t.px*1.6/t.ar;return Math.round(h*10)/10;}
 const thick=(t,h,light)=>{const k=Math.max(0,Math.min(1,(.3-t.cov)/.2)),r=k*.55,d=r>.08?' drop-shadow(0 0 '+r.toFixed(2)+'px '+(light?'#000':'#fff')+')':'';return ((light?'brightness(0)':'')+d+(k>.5?d:'')).trim()||'none';};
 // Brands των συμφωνιών της χρονιάς (όσες έγιναν με Brand από το μητρώο). Οι χορηγίες ραφιών δεν μετράνε εδώ.
-function learn(){try{for(const c of (state.cards||[])){if(c.type==='hq')continue;for(let i=0;i<12;i++){const d=window.SCL297Core&&window.SCL297Core.at(c,i);for(const b of (d&&d.k3&&Array.isArray(d.k3.brands)?d.k3.brands:[])){const id=Number(b.id);if(Number.isInteger(id)&&b.name)nameId.set(key(b.name),id);}}}}catch(e){}}
+function learn(){try{for(const c of (state.cards||[])){if(c.type==='hq')continue;for(let i=0;i<12;i++){const d=window.SCL297Core&&window.SCL297Core.at(c,i);const bs=d&&d.k3&&Array.isArray(d.k3.brands)?d.k3.brands:[];for(const b of bs){const id=Number(b.id);if(Number.isInteger(id)&&b.name)nameId.set(key(b.name),id);}
+   if(d&&!bs.length)for(const n of String(d.brand||'').split(/\s+\+\s+/)){const t=n.trim();if(t.length>=2&&t.length<=80&&!nameId.has(key(t)))loose.set(key(t),t);}}}}catch(e){}}
+// Συμφωνίες χωρίς κωδικό Brand (Market, παλιές με όνομα γραμμένο με το χέρι): το λογότυπο ζητιέται με το όνομα.
+async function needNames(){const ask=[...loose.entries()].filter(([k])=>!byName.has(k)).slice(0,40);if(!ask.length||busyN||failsN>2||!token()||typeof sb==='undefined'||!sb)return;busyN=true;
+ try{const r=await sb.rpc('scl388_ph_logos_by_name',{p_token:token(),p_names:ask.map(x=>x[1])});if(r.error)throw r.error;for(const [k,n] of ask){const L=r.data&&r.data[n];byName.set(k,L&&(L.c||L.w)?await weigh(L):null);}failsN=0;ver++;}
+ catch(e){failsN++;}busyN=false;run();}
 async function need(ids){const ask=[...new Set(ids)].filter(i=>Number.isInteger(i)&&!byId.has(i)).slice(0,60);if(!ask.length||busy||fails>2||!token()||typeof sb==='undefined'||!sb)return;busy=true;
  try{const r=await sb.rpc('scl388_ph_logos',{p_token:token(),p_brand_ids:ask});if(r.error)throw r.error;for(const id of ask){const L=r.data&&r.data[String(id)];byId.set(id,L&&(L.c||L.w)?await weigh(L):null);}fails=0;ver++;}
  catch(e){fails++;}busy=false;run();}
-const logoOf=name=>{const id=nameId.get(key(name));return id==null?null:(byId.get(id)||null);};
+const logoOf=name=>{const k=key(name),id=nameId.get(k);return id==null?(byName.get(k)||null):(byId.get(id)||null);};
 // Λογότυπο ΑΝΤΙ για το όνομα, μόνο όταν ΟΛΑ τα Brands της συμφωνίας έχουν λογότυπο (έως max)· αλλιώς μένει το όνομα όπως ήταν.
 function put(host,before,text,max,light,H,maxW){const names=String(text||'').split(/\s+\+\s+/).map(x=>x.trim()).filter(Boolean),old=host.querySelector(':scope>.scl396'),Ls=names.map(logoOf);
  if(!names.length||names.length>max||Ls.some(L=>!L)){if(old)old.remove();host.classList.remove('scl396-on');return;}
@@ -57442,13 +57450,13 @@ function put(host,before,text,max,light,H,maxW){const names=String(text||'').spl
  w.innerHTML=Ls.map(t=>{const h=fit(t,names.length>1?H*.86:H,each);return '<img alt="" decoding="async" style="--h:'+h+'px;--f:'+thick(t,h,light)+'" src="'+E(t.src)+'">';}).join('');
  if(before&&before.parentNode===host)host.insertBefore(w,before);else host.prepend(w);host.classList.add('scl396-on');}
 function run(){
- learn();need([...nameId.values()]);
+ learn();need([...nameId.values()]);needNames();
  // λίστα αναζήτησης Brand (συμφωνία και χορηγία): το λογότυπο βοηθά να το βρεις· η αποθηκευμένη χορηγία μένει χωρίς λογότυπο
  const monos=document.querySelectorAll('.k3c-mono[data-bid]');if(monos.length){const ids=[];monos.forEach(m=>{const id=Number(m.dataset.bid);if(!Number.isInteger(id))return;ids.push(id);const t=byId.get(id);
    if(t&&!m.classList.contains('scl396-on')){const h=fit(t,15,50);m.innerHTML='<span class="scl396-tx">'+E(m.textContent)+'</span><img alt="" style="--h:'+h+'px;--f:'+thick(t,h,true)+'" src="'+E(t.src)+'">';m.classList.add('scl396-on');}});need(ids);}
  if(!PH())return;
  const T=e=>e?String(e.textContent||'').trim():'',B=t=>t.split(' · ')[0];
- document.querySelectorAll('.scl296-timeline-cell.deal .scl3231-caption').forEach(c=>{const b=c.querySelector(':scope>b');if(b)put(c,c.firstChild,B(T(b)),2,false,17,Math.max(70,Math.min(170,((c.closest('.scl296-timeline-cell')||c).clientWidth||120)-22)));});
+ document.querySelectorAll('.scl296-timeline-cell.deal .scl3231-caption').forEach(c=>{const b=c.querySelector(':scope>b');if(b)put(c,c.firstChild,B(T(b)),2,false,c.querySelector(':scope>.scl379-mk')?14.5:17,Math.max(70,Math.min(170,((c.closest('.scl296-timeline-cell')||c).clientWidth||120)-22)));});
  document.querySelectorAll('#scl392 .dev.deal>div').forEach(d=>{const b=d.querySelector(':scope>b');if(b)put(d,d.firstChild,B(T(b)),2,false,15,Math.max(40,d.clientWidth-14)*(d.parentElement.classList.contains('L')?1:2));});
  document.querySelectorAll('#scl392 .a.deal.wide').forEach(a=>{const b=a.querySelector('b'),ic=a.querySelector('.ic');if(b&&ic)put(ic,null,T(b).replace(/^Συμφωνία με\s+/,''),3,true,30,300);});
  document.querySelectorAll('#cards .scr .device.deal .device-screen').forEach(s=>{const b=s.querySelector(':scope>b');if(b)put(s,s.firstChild,B(T(b)),2,false,9,Math.max(24,s.clientWidth-8)*2);});
