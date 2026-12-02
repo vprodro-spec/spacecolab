@@ -57465,3 +57465,28 @@ let rt=0;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(ru
 window.SCL3234Presentation.register('scl396-logos',run);
 })();
 </script>
+<style id="scl398-fixes-css">
+/* v362 · Το μήνυμα της σελίδας (π.χ. όταν δεν γίνεται μια ακύρωση) φαίνεται ΠΑΝΩ από την ανοιχτή φόρμα ή καρτέλα, όχι πίσω της. */
+body.scl295-pharmacy #scl295Notice:not([hidden]){z-index:2147483000}
+</style>
+<script id="scl398-fixes">
+/* v362 · Όταν κλείνει η φόρμα Συμφωνίας ή Χορηγίας, το περιεχόμενό της φεύγει από τη σελίδα.
+   Πριν έμενε κρυμμένο, και η λίστα αναζήτησης Brand της επόμενης φόρμας ζωγραφιζόταν μέσα στην κλειστή (δύο πεδία με το ίδιο id). */
+(function(){
+'use strict';
+const MAP={negotiationModal:['negotiationModalBody','deal'],sponsoredModal:['sponsoredModalBody','shelf']};
+function clean(){for(const id in MAP){const m=document.getElementById(id),b=document.getElementById(MAP[id][0]);if(!m||!b||m.classList.contains('open')||!b.firstChild)continue;
+  let draft=null;try{draft=window.SCL297&&window.SCL297.draft;}catch(e){}
+  if(draft&&draft.kind===MAP[id][1])continue; // η φόρμα έκλεισε προσωρινά και θα ξανανοίξει με τα ίδια στοιχεία
+  b.innerHTML='';}}
+// Το μήνυμα της σελίδας ζει μέσα στο πρόγραμμα, άρα κάτω από κάθε φόρμα. Όταν εμφανίζεται, ανεβαίνει στο <body> για να φαίνεται από πάνω.
+// Επίσης: αν είχε ήδη «σβήσει» από προηγούμενο μήνυμα, το νέο κείμενο δεν ξαναεμφανιζόταν όσο ήταν ανοιχτή φόρμα. Εδώ ξαναφαίνεται για 8 δευτερόλεπτα.
+let lastText='',hideT=0;
+function lift(){const n=document.getElementById('scl295Notice');if(!n)return;const t=n.hidden?'':n.textContent.trim();if(!t){lastText='';return;}
+ if(n.parentElement!==document.body)document.body.appendChild(n);
+ if(t!==lastText){lastText=t;n.classList.remove('scl322-toast-done');clearTimeout(hideT);hideT=setTimeout(()=>{if(n.textContent.trim()===t)n.classList.add('scl322-toast-done');},8000);}}
+function watchNotice(){const n=document.getElementById('scl295Notice');if(!n){setTimeout(watchNotice,1500);return;}new MutationObserver(lift).observe(n,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});lift();}
+function start(){watchNotice();for(const id in MAP){const m=document.getElementById(id);if(!m)continue;new MutationObserver(()=>{setTimeout(clean,0);setTimeout(clean,400);}).observe(m,{attributes:true,attributeFilter:['class']});}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
