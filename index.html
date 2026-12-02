@@ -35755,14 +35755,17 @@ function custom(c,schedule){
  return {card:out,changes,lost};
 }
 function agreement(c,draft,edit,confirmed){
- const out=clone(c),d=clone(draft),ms=months(d),replaced=[];
+ const out=clone(c),d=clone(draft),ms=months(d),replaced=[];let preGone=[],preCut=[];
  out.confirmedDeals=clone(deals(c));
  d.confirmed=confirmed;d.pending=!confirmed;d.reportMode='none';d.reportEnabled=false;
  delete d.notes;
  if(confirmed){
   out.confirmedDeals=clone(deals(c)).filter(x=>!(edit?.type==='confirmed'&&String(x.id)===String(edit.id)));
   out.confirmedDeals.push(d);
-  if(edit?.type==='preagreement')out.preagreements=(out.preagreements||[]).filter(x=>String(x.id)!==String(edit.id));
+  if(edit?.type==='preagreement'){const o=(c.preagreements||[]).find(x=>String(x.id)===String(edit.id));if(o)preCut=months(o).filter(m=>!ms.includes(m));out.preagreements=(out.preagreements||[]).filter(x=>String(x.id)!==String(edit.id));}
+  // v366 (απόφαση 2/12): η οριστική συμφωνία καταργεί κάθε προσυμφωνία που πιάνει μήνα της, ολόκληρη.
+  preGone=(out.preagreements||[]).filter(x=>months(x).some(m=>ms.includes(m)));
+  if(preGone.length){const ids=preGone.map(x=>String(x.id));out.preagreements=out.preagreements.filter(x=>!ids.includes(String(x.id)));}
   const prior=selected(c);out.simpleSchedule=prior;out.simpleMechanism=list(c.simpleMechanism).map(x=>x||'Χωρίς μηχανισμό');
   // v339 (Κ3β): ό,τι έπαιζε πριν η συμφωνία (Εξατομίκευση), για να επανέλθει αν ακυρωθεί.
   const was=edit?.type==='confirmed'?deals(c).find(x=>String(x.id)===String(edit.id)):null,keepPrior={};
@@ -35779,7 +35782,7 @@ function agreement(c,draft,edit,confirmed){
   out.preagreements.push(d);
  }
  out.negotiation={...(out.negotiation||{}),confirmed:false,pending:false};
- return {card:out,deal:d,replaced,lost:confirmed?(c.sponsoredShelves||[]).filter(s=>ms.includes(Number(s.month))&&s.status!=='cancelled'):[]};
+ return {card:out,deal:d,replaced,preGone:clone(preGone),preCut,lost:confirmed?(c.sponsoredShelves||[]).filter(s=>ms.includes(Number(s.month))&&s.status!=='cancelled'):[]};
 }
 function shelf(c,draft,groupId,remove=false){
  const out=clone(c),ms=months(draft),existing=c.sponsoredShelves||[];
@@ -36008,6 +36011,8 @@ function reviewBody(c){
  else if(r.kind==='deal')body='<h3>'+(d.edit?.type==='preagreement'?'Προσυμφωνία → Οριστική συμφωνία':d.edit?.type==='confirmed'?'Αλλαγή οριστικής συμφωνίας':'Απευθείας οριστική συμφωνία')+'</h3><p>Με την τελική επιβεβαίωση η συμφωνία εντάσσεται στο πρόγραμμα, ενημερώνονται οι εργασίες HQ και υπολογίζονται οι αντίστοιχες χρεώσεις.</p><p>'+E(n.supplier+' · '+n.brand)+' · '+E(range(C.months(n)))+'</p>'+r.result.replaced.map(x=>'<p>'+month(x.month)+': '+E(x.type+' · '+title(x.title))+' → Συμφωνία προμηθευτή</p>').join('')+'<p>Συμφωνημένα έσοδα περιόδου: <strong>'+E(cash(Number(n.soldMonthlyPrice)*Number(n.duration)))+'</strong>.</p>'+forecastHtml(c,r.result.card)+'<p>Μετά την επιβεβαίωση θα είναι διαθέσιμο το έγγραφο προς τον προμηθευτή με τα ζητούμενα αρχεία και τις προθεσμίες παράδοσης στα κεντρικά.</p>';
  else body='<h3>'+(r.kind==='shelf-remove'?'Αφαίρεση χορηγίας':'Αποθήκευση χορηγίας')+'</h3><p>'+E(n.brand)+' · '+E(range(C.months(n)))+' · '+E(n.shelves)+'</p><p>Μηνιαίο έσοδο: '+E(cash(Number(n.price)))+' · Σύνολο περιόδου: '+E(cash(Number(n.price)*Number(n.duration)))+'</p><p>Δεν αλλάζει το περιεχόμενο της οθόνης και δεν δημιουργείται εργασία ή χρέωση στα κεντρικά.</p>'+(r.result.affected.length?'<p>Η αποθηκευμένη χορηγία στους επηρεαζόμενους μήνες θα ενημερωθεί. Το προηγούμενο στιγμιότυπο διατηρείται στο ιστορικό.</p>':'');
  if(r.result.lost?.length)body+='<p class="scl297-warning">Θα αφαιρεθούν οι Χορηγίες ραφιών: '+r.result.lost.map(s=>E(month(Number(s.month))+' · '+s.brand)).join(', ')+'. Το ιστορικό διατηρείται.</p>';
+ if(r.kind==='deal'&&r.result.preGone?.length)body+='<p class="scl297-warning">'+r.result.preGone.map(x=>'Η προσυμφωνία με '+E(x.brand||x.supplier||'προμηθευτή')+' ('+E(range(C.months(x)))+') καταργείται.').join(' ')+'</p>';
+ if(r.kind==='deal'&&r.result.preCut?.length)body+='<p class="scl297-warning">'+E(range(r.result.preCut))+': δεν θα είναι πια σε προσυμφωνία.</p>';
  return body+'<div class="actionRow">'+button('Πίσω στην επεξεργασία','back')+button(r.kind==='shelf-remove'?'Επιβεβαίωση αφαίρεσης':r.kind==='shelf'?'Αποθήκευση χορηγίας':r.kind==='deal'?(d.edit?.type==='confirmed'?'Αποθήκευση αλλαγών συμφωνίας':'Οριστικοποίηση συμφωνίας'):'Τελική επιβεβαίωση','commit')+'</div>';
 }
 async function commit(kind=F.review?.kind){
@@ -57196,7 +57201,7 @@ function build(root){
  let primaryUsed=!!reqBtn;
  // Μία κάρτα ανά συμφωνία ή προσυμφωνία του μήνα, με τα δικά της κουμπιά και τα δικά τους ονόματα.
  let hasPre=false;
- if(sum)sum.querySelectorAll('.scl3238-deal-card').forEach(dc=>{const kindTxt=T(dc.querySelector('small')),who=T(dc.querySelector('strong')),isPre=/Προσυμφων/i.test(kindTxt)||!!dc.querySelector('[data-edit-preagreement]');if(isPre)hasPre=true;
+ if(sum)sum.querySelectorAll('.scl3238-deal-card').forEach(dc=>{const kindTxt=T(dc.querySelector('small')),who=T(dc.querySelector('strong')),isPre=/Προσυμφων/i.test(kindTxt)||!!dc.querySelector('[data-edit-preagreement]');if(isPre&&k==='deal')return;if(isPre)hasPre=true;
    const bs=[...dc.querySelectorAll('button')],doc=bs.find(b=>b.matches('[data-scl297="document"]')),open=bs.find(b=>b!==doc),main=isPre?(open||doc):(doc||open);
    const btn=(b,pr)=>b?'<button type="button" class="btn '+(pr?'p':'')+'" data-scl392-t="'+tg(b)+'">'+E(T(b))+'</button>':'';
    acts.push('<div class="k392 a '+(isPre?'pre':'deal')+' wide"><span class="ic"><i></i></span><b>'+E((isPre?'Προσυμφωνία με ':'Συμφωνία με ')+who)+'</b><p>'+E(isPre?'Δεν δεσμεύει τον μήνα ακόμα. Άνοιξέ τη για να την αλλάξεις ή να την κάνεις συμφωνία.':'Η οθόνη και τα ράφια είναι του προμηθευτή αυτόν τον μήνα.')+'</p><div class="go many">'+btn(main,!primaryUsed)+bs.filter(b=>b!==main).map(b=>btn(b,false)).join('')+'</div></div>');primaryUsed=true;});
