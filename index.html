@@ -56986,6 +56986,26 @@ body.scl295-pharmacy #scl313Sheet #scl392 .c.shelf{background:rgba(255,255,255,.
 body.scl295-pharmacy #scl313Sheet #scl392 .c.req{background:rgba(249,112,102,.24)!important}
 body.scl295-pharmacy #scl313Sheet #scl392 .c.pre{background:repeating-linear-gradient(135deg,rgba(255,255,255,.94) 0 8px,rgba(206,219,255,.94) 8px 11px)!important;color:#0f1630!important}
 
+/* v357 · Οι επιλογές του μήνα σε μία σειρά, μεγάλες· ό,τι υπάρχει ήδη (αίτημα, προσυμφωνία, συμφωνία) σε φαρδιά κάρτα από πάνω */
+body.scl295-pharmacy #scl313Sheet #scl392 .acts{grid-template-columns:1fr}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.wide{padding:22px 24px;grid-template-columns:56px minmax(0,1fr) auto;gap:3px 18px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.wide .ic{width:56px;height:56px;border-radius:16px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.wide b{font-size:20px}body.scl295-pharmacy #scl313Sheet #scl392 .a.wide p{font-size:14.5px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.wide .btn{padding:13px 22px;font-size:15px}
+body.scl295-pharmacy #scl313Sheet #scl392 .opts{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.scl295-pharmacy #scl313Sheet #scl392 .opts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}body.scl295-pharmacy #scl313Sheet #scl392 .opts.n1{grid-template-columns:minmax(0,1fr)}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:24px 24px 22px;min-height:214px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(15,22,48,.05),0 24px 40px -24px rgba(36,89,224,.45),inset 0 0 0 1.5px rgba(36,89,224,.35)}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t .ic{width:56px;height:56px;border-radius:16px;margin-bottom:16px}body.scl295-pharmacy #scl313Sheet #scl392 .a.t .ic i{width:30px;height:20px;border-radius:5px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t b{font-size:20px;letter-spacing:-.01em;align-self:auto}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t p{font-size:14.5px;line-height:1.45;margin:5px 0 18px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t .go{margin-top:auto;width:100%}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t .btn{display:block;width:100%;text-align:center;padding:14px 18px;font-size:15.5px;border-radius:14px;background:var(--accent-soft,#e8eeff);color:var(--accent,#2459e0)}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t .btn::after{content:"";position:absolute;inset:0;border-radius:22px}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.t:hover .btn{background:var(--accent,#2459e0);color:#fff;transform:none}
+@media(max-width:900px){body.scl295-pharmacy #scl313Sheet #scl392 .opts,body.scl295-pharmacy #scl313Sheet #scl392 .opts.n2{grid-template-columns:1fr}body.scl295-pharmacy #scl313Sheet #scl392 .a.t{min-height:0;display:grid;grid-template-columns:46px minmax(0,1fr);gap:2px 14px;padding:16px}body.scl295-pharmacy #scl313Sheet #scl392 .a.t .ic{grid-row:1/3;width:46px;height:46px;margin:0}body.scl295-pharmacy #scl313Sheet #scl392 .a.t p{margin:0}body.scl295-pharmacy #scl313Sheet #scl392 .a.t .go{grid-column:1/-1;margin-top:12px}body.scl295-pharmacy #scl313Sheet #scl392 .a.wide{grid-template-columns:46px minmax(0,1fr)}body.scl295-pharmacy #scl313Sheet #scl392 .a.wide .go{grid-column:1/-1;grid-row:auto;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){body.scl295-pharmacy #scl313Sheet #scl392 .a.t{transition:none}}
+
 /* v354β · Στην οθόνη φαίνεται το πρότυπο του θέματος (όπως στις κάρτες της Αρχικής), όχι σκέτο κείμενο */
 body.scl295-pharmacy #scl313Sheet #scl392 .pos{grid-template-columns:210px minmax(0,1fr) 320px}body.scl295-pharmacy #scl313Sheet #scl392 .pos.noplan{grid-template-columns:210px minmax(0,1fr)}
 body.scl295-pharmacy #scl313Sheet #scl392 .dev{width:104px;height:176px;border-radius:14px;padding:6px}body.scl295-pharmacy #scl313Sheet #scl392 .dev.L{width:184px;height:110px}
@@ -57001,6 +57021,10 @@ body.scl295-pharmacy #scl313Sheet #scl392 .sh{width:160px;gap:5px}body.scl295-ph
 body.scl295-pharmacy #scl313Sheet #scl392 .pgb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:8px 14px;border-radius:99px;background:var(--surface,#fff);color:var(--accent,#2459e0);font-size:13px;font-weight:650;box-shadow:0 1px 2px rgba(15,22,48,.08),inset 0 0 0 1px var(--hair,#dfe3ee)}
 body.scl295-pharmacy #scl313Sheet #scl392 .pgb:hover{box-shadow:0 4px 12px -6px rgba(36,89,224,.5),inset 0 0 0 1px var(--accent,#2459e0)}body.scl295-pharmacy #scl313Sheet #scl392 .pgb:focus-visible{outline:2px solid var(--accent,#2459e0);outline-offset:2px}
 body.scl295-pharmacy #scl313Sheet #scl392 .pgb i{display:block;width:14px;height:13px;background:repeating-linear-gradient(180deg,currentColor 0 2px,transparent 2px 5.5px)}
+
+body.scl295-pharmacy #scl313Sheet #scl392 .a .go.many{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.pre .ic{background:var(--accent-soft,#e8eeff)}body.scl295-pharmacy #scl313Sheet #scl392 .a.pre .ic i{background:repeating-linear-gradient(135deg,#fff 0 4px,#9db4f5 4px 6px);box-shadow:0 0 0 1px #c9d6fb}
+body.scl295-pharmacy #scl313Sheet #scl392 .a.pre.wide{box-shadow:inset 0 0 0 2px #9db4f5,0 14px 30px -22px rgba(36,89,224,.4)}
 </style>
 <script id="scl392-sheet">
 (function(){
@@ -57044,19 +57068,23 @@ function build(root){
  const hasPlan=!!(S&&S.ready&&S.ready());
  const pos='<div class="k392 pos'+(hasPlan?'':' noplan')+'"><div class="st"><div class="dev'+(L?' L':'')+(k==='deal'?' deal':' tpl')+'"><div><small>'+(k==='deal'?'ΣΥΜΦΩΝΙΑ':'ΘΕΜΑ')+'</small><b>'+E(k==='deal'?theme.split(' · ')[0]:theme)+'</b></div></div>'+sh+pgBtn+'</div><div class="mid"><span class="eye">'+E(monthTitle||sel.name)+'</span><h3>'+E(theme)+'</h3>'+(kcs.length?'<div class="kcs">'+kcs.join('')+'</div>':'')+(facts.length?'<div class="facts">'+facts.join('')+'</div>':'')+'</div>'+(hasPlan?'<div class="pl"><div class="plh"><span class="eye">Πού είναι η θέση</span><button type="button" data-scl392="pop">Μεγάλη και 3D ›</button></div><div class="host" data-card="'+E(cardId)+'"></div></div>':'')+'</div>';
  // ενέργειες: κάθε κάρτα πατάει το υπάρχον κουμπί της παλιάς καρτέλας
- const acts=[],locked=[];const A=(cls,title,desc,btnTxt,el,wide,bcls)=>acts.push('<div class="k392 a '+cls+(wide?' wide':'')+'"><span class="ic"><i></i></span><b>'+E(title)+'</b><p>'+E(desc)+'</p><div class="go"><button type="button" class="btn '+(bcls||'')+'" data-scl392-t="'+tg(el)+'">'+E(btnTxt)+'</button></div></div>');
+ const acts=[],opts=[],locked=[];const A=(cls,title,desc,btnTxt,el,wide,bcls)=>(wide?acts:opts).push('<div class="k392 a '+cls+(wide?' wide':' t')+'"><span class="ic"><i></i></span><b>'+E(title)+'</b><p>'+E(desc)+'</p><div class="go"><button type="button" class="btn '+(bcls||'')+'" data-scl392-t="'+tg(el)+'">'+E(btnTxt)+'</button></div></div>');
  const reqBtn=sel.row.querySelector('.scl374-mchip');if(reqBtn)A('req',T(reqBtn),'Ένας προμηθευτής ζήτησε τη θέση από το Market.','Δες το αίτημα',reqBtn,true,'v');
  let primaryUsed=!!reqBtn;
- if(sum)sum.querySelectorAll('.scl3238-deal-card').forEach(dc=>{const ttl=T(dc.querySelector('small'))+' · '+T(dc.querySelector('strong'));[...dc.querySelectorAll('button')].sort((x,y)=>Number(y.matches('[data-scl297="document"]'))-Number(x.matches('[data-scl297="document"]'))).forEach(b=>{const doc=b.matches('[data-scl297="document"]');
-   if(doc){A('doc',T(b),ttl,'Επιβεβαίωση',b,!primaryUsed,primaryUsed?'':'p');primaryUsed=true;}else A('deal',ttl,'Brand, προϊόντα, ποσό και μήνες.',T(b),b,false,'');});});
+ // Μία κάρτα ανά συμφωνία ή προσυμφωνία του μήνα, με τα δικά της κουμπιά και τα δικά τους ονόματα.
+ let hasPre=false;
+ if(sum)sum.querySelectorAll('.scl3238-deal-card').forEach(dc=>{const kindTxt=T(dc.querySelector('small')),who=T(dc.querySelector('strong')),isPre=/Προσυμφων/i.test(kindTxt)||!!dc.querySelector('[data-edit-preagreement]');if(isPre)hasPre=true;
+   const bs=[...dc.querySelectorAll('button')],doc=bs.find(b=>b.matches('[data-scl297="document"]')),open=bs.find(b=>b!==doc),main=isPre?(open||doc):(doc||open);
+   const btn=(b,pr)=>b?'<button type="button" class="btn '+(pr?'p':'')+'" data-scl392-t="'+tg(b)+'">'+E(T(b))+'</button>':'';
+   acts.push('<div class="k392 a '+(isPre?'pre':'deal')+' wide"><span class="ic"><i></i></span><b>'+E((isPre?'Προσυμφωνία με ':'Συμφωνία με ')+who)+'</b><p>'+E(isPre?'Δεν δεσμεύει τον μήνα ακόμα. Άνοιξέ τη για να την αλλάξεις ή να την κάνεις συμφωνία.':'Η οθόνη και τα ράφια είναι του προμηθευτή αυτόν τον μήνα.')+'</p><div class="go many">'+btn(main,!primaryUsed)+bs.filter(b=>b!==main).map(b=>btn(b,false)).join('')+'</div></div>');primaryUsed=true;});
  if(sum)sum.querySelectorAll('.scl313-actions button').forEach(b=>{const note=T(b.querySelector('.scl3232-action-note')),lab=T(b.querySelector('span:not(.scl321c-ai)'))||T(b);const cls=b.matches('[data-scl313="custom"]')?'theme':b.matches('[data-scl313="deal"]')?'deal':'shelf';
-   const title=cls==='theme'?'Αλλαγή θέματος':cls==='deal'?'Συμφωνία προμηθευτή':(sel.shelf?sel.shelf.replace(/^Ράφια\s*·\s*/,'Χορηγία ραφιών · '):'Χορηγία ραφιών');
+   const title=cls==='theme'?'Αλλαγή θέματος':cls==='deal'?(hasPre?'Άλλη συμφωνία':'Συμφωνία προμηθευτή'):(sel.shelf?sel.shelf.replace(/^Ράφια\s*·\s*/,'Χορηγία ραφιών · '):'Χορηγία ραφιών');
    if(b.disabled){locked.push('<div>'+LOCK.replace('class="lk"','')+'<b>'+E(title)+'</b>'+E(note)+'</div>');return;}
-   const prim=!primaryUsed&&(b.classList.contains('scl313-primary')||cls==='deal');A(cls,title,note,lab,b,false,prim?'p':'');if(prim)primaryUsed=true;});
+   const prim=false;A(cls,title,cls==='deal'&&hasPre?'Ο μήνας είναι ακόμα ελεύθερος για άλλον προμηθευτή.':note,cls==='deal'&&hasPre?'Νέα συμφωνία':lab,b,false,prim?'p':'');if(prim)primaryUsed=true;});
  
  const shelfList=sum&&sum.querySelector('.scl3232-shelf-list');
  const html='<div class="top"><div class="hd"><h2>'+E(name)+'</h2><span class="sub">'+E(sub)+'</span>'+(tags?'<span class="tags">'+tags.innerHTML+'</span>':'')+'<span class="sp"></span>'+(stats?'<div class="stats">'+stats+'</div>':'')+'<button type="button" class="x" data-scl392="close" aria-label="Κλείσιμο">✕</button></div><div class="scroll"><div class="mh">'+mh+'</div><div class="ln">'+ln+'</div></div></div>'+
-  '<div class="body">'+pos+'<div class="q"><h3>Τι μπορείς να κάνεις τον '+E(FULL[sel.m]||sel.name)+'</h3></div>'+(acts.length?'<div class="acts">'+acts.join('')+'</div>':'')+(locked.length?'<div class="locked">'+locked.join('')+'</div>':'')+(shelfList?'<details class="shelfl"><summary>Στο ράφι ›</summary>'+shelfList.innerHTML+'</details>':'')+'</div>';
+  '<div class="body">'+pos+(acts.length?'<div class="q"><h3>Τι υπάρχει ήδη τον '+E(FULL[sel.m]||sel.name)+'</h3></div><div class="acts">'+acts.join('')+'</div>':'')+(opts.length?'<div class="q"><h3>'+(acts.length?'Τι άλλο μπορείς να κάνεις':'Τι μπορείς να κάνεις τον '+E(FULL[sel.m]||sel.name))+'</h3></div><div class="opts n'+opts.length+'">'+opts.join('')+'</div>':'')+(locked.length?'<div class="locked">'+locked.join('')+'</div>':'')+(shelfList?'<details class="shelfl"><summary>Στο ράφι ›</summary>'+shelfList.innerHTML+'</details>':'')+'</div>';
  return {html,ms,sel,cardId};}
 function run(){
  const sheet=document.getElementById('scl313Sheet');if(!sheet)return;
