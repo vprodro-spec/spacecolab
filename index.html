@@ -55565,6 +55565,9 @@ body.scl295-pharmacy #negotiationModal .k3c-chip.on,body.scl295-pharmacy #negoti
 .k3c-doc .wait{color:#9a5b00}
 .k3c-doc .wm{display:none}
 
+/* v380 · κλειδωμένος τίτλος υλικού */
+#negotiationModal input.k6-locked{background:#f2f2f7!important;color:#1c1c1e!important;font-weight:650;letter-spacing:.01em;cursor:default;box-shadow:none!important;border-color:transparent!important;caret-color:transparent}
+#negotiationModal input.k6-locked:focus{outline:2px solid #2459e0;outline-offset:2px}
 /* v378 */
 #planogramModal.k6-top{z-index:12000}
 .kp-prev{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:999px;background:#eef2ff;color:#2459e0;font-size:14px;font-weight:600}
@@ -55982,8 +55985,8 @@ function titleHintHTML(d){
  const n=d.data,k=n.k3,ms=C0.months(n),monthly=n.monthlyContentChanges!==false&&ms.length>1,bn=(k.brands||[]).map(b=>b.name).join(' + ')||'Brand',t=String(n.subline||'').trim();
  const price=root.SCLP?root.SCLP.n(root.SCLP.get('deal',root.SCLP.category(d.card))):'30';
  if(monthly)return 'Κάθε μήνας με άλλο τίτλο είναι νέο υλικό και ξεχωριστή περίοδος ('+E(price)+' € διαχείριση η καθεμία). <button type="button" class="k6-link" data-k6="fixed">Ίδιος τίτλος σε όλους τους μήνες</button>';
- const auto=!d.edit&&d.kind==='deal'&&t&&t===UI.autoTitle,manual=!d.edit&&d.kind==='deal'&&t&&UI.autoFor===n.id&&t!==UI.autoTitle;
- return (t?'Στο πρόγραμμα θα φαίνεται «'+E(bn)+' · '+E(t)+'».'+(auto?' Βγήκε αυτόματα από όσα διάλεξες. Γράψε δικό σου μόνο αν το βίντεο έχει άλλο όνομα.':'')+(manual?' <button type="button" class="k6-link" data-k6="title-auto">Αυτόματος τίτλος</button>':''):'Το όνομα του βίντεο. Φαίνεται στο πρόγραμμα δίπλα στο Brand. Ένας τίτλος = ένα υλικό.')+(ms.length>1?' Ίδιος τίτλος σε όλους τους μήνες = ένα υλικό. <button type="button" class="k6-link" data-k6="monthly">Άλλος τίτλος ανά μήνα</button>':'');
+ const auto=!d.edit&&d.kind==='deal';
+ return (t?'Στο πρόγραμμα θα φαίνεται «'+E(bn)+' · '+E(t)+'».'+(auto?' Τον δίνει το εργαλείο από όσα διαλέγεις· αλλάζει μόνο αν αλλάξεις Brand ή προϊόντα.':''):(auto?'Τον δίνει το εργαλείο μόλις διαλέξεις Brand. Φαίνεται στο πρόγραμμα δίπλα στο Brand.':'Το όνομα του βίντεο. Φαίνεται στο πρόγραμμα δίπλα στο Brand. Ένας τίτλος = ένα υλικό.'))+(ms.length>1?' Ίδιος τίτλος σε όλους τους μήνες = ένα υλικό. <button type="button" class="k6-link" data-k6="monthly">Άλλος τίτλος ανά μήνα</button>':'');
 }
 // v379 · Ο τίτλος υλικού βγαίνει πάντα μόνος του, κωδικοποιημένος στα αγγλικά: σειρές (έως 3), MIX SERIES, MIX PRODUCTS, GENERAL.
 // Μόνο σε νέα συμφωνία με ένα υλικό και μόνο όσο δεν τον έχει γράψει ο ίδιος. Ο υπολογισμός περιόδων/χρεώσεων (dealKey) δεν αλλάζει.
@@ -55997,11 +56000,12 @@ function autoTitleOf(k){
 function autoTitle(d){
  try{if(!isV3(d)||d.kind!=='deal'||d.edit||F().review)return;const n=d.data,k=n.k3;
   if(UI.autoFor!==n.id){UI.autoFor=n.id;UI.autoTitle='';}
-  if(n.monthlyContentChanges!==false&&C0.months(n).length>1)return;
+  if(n.monthlyContentChanges!==false&&C0.months(n).length>1){const e0=fieldEl('subline');if(e0){e0.readOnly=false;e0.classList.remove('k6-locked');}return;}
   const el=fieldEl('subline');if(!el)return;
+  // v380 · ο τίτλος είναι δικός μας: κλειδωμένος, πάντα αυτόματος (απόφαση 4/12). Ο προμηθευτής τον ακολουθεί.
+  el.readOnly=true;el.classList.add('k6-locked');el.setAttribute('aria-readonly','true');el.placeholder='Βγαίνει μόλις διαλέξεις Brand';
   const want=autoTitleOf(k),cur=String(n.subline||'');
-  if(cur!==''&&cur!==UI.autoTitle){const h0=document.getElementById('k6TitleHint');if(h0)h0.innerHTML=titleHintHTML(d);return;}
-  if(cur!==want){UI.autoTitle=want;el.value=want;el.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(cur!==want){UI.autoTitle=want;el.value=want;el.dispatchEvent(new Event('input',{bubbles:true}));}else UI.autoTitle=want;
   const h=document.getElementById('k6TitleHint');if(h)h.innerHTML=titleHintHTML(d);
  }catch(e){}
 }
@@ -56085,7 +56089,6 @@ window.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('#negotiationModal [data-k6],#sponsoredModal [data-k6]');if(!b||!PH())return;const d=cur();if(!d)return;const a=b.dataset.k6;
  if(a==='cal-one'){e.preventDefault();e.stopImmediatePropagation();const m0=C0.months(d.data)[0];UI.calHint='';UI.anchor=m0;UI.anchorFor=d.data.id;setPeriod(m0,1);const ci=document.getElementById('k6CalInfo'),cc=cardOf(d.card);if(ci&&cc)ci.innerHTML=calInfoHTML(cur()||d,cc);return;}
- if(a==='title-auto'){e.preventDefault();e.stopImmediatePropagation();const el=fieldEl('subline');if(el){UI.autoTitle='';el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{const dd=cur();if(dd)autoTitle(dd);},0);}return;}
  if(a==='pg-preview'){e.preventDefault();e.stopImmediatePropagation();const c=cardOf(d.card),pm=document.getElementById('planogramModal');if(!c||!pm||d.kind!=='deal')return;
   // v378 · προεπισκόπηση από τη φόρμα: το ίδιο παράθυρο που ανοίγει το φαρμακείο, με ό,τι έχει τώρα η φόρμα. Δεν αποθηκεύει τίποτα.
   try{pgDeal(c,d.data,C0.months(d.data)[0]);pm.classList.add('k6-top');openModal('planogramModal');const setSub=()=>{if(!pm.classList.contains('k6-top')||!pm.classList.contains('open'))return;const st=pgSub();if(st){if(st.dataset.k6sub==null)st.dataset.k6sub=st.textContent;st.textContent='Προεπισκόπηση · έτσι θα το βλέπει το φαρμακείο.';}};setSub();setTimeout(setSub,150);setTimeout(setSub,600);}catch(err){console.warn('scl378 preview',err);}return;}
