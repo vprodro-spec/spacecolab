@@ -57603,7 +57603,7 @@ PM.build=function(y,m){
    const r=c?root.SCL299.resolveRows(c,y,source).find(x=>Number(x.month)===m):null;
    if(!r){W.noPlan.push(reg.name+' · '+name);continue;}
    const t=tasks.find(q=>q.pharmacy_id===pid&&q.position_id===id);
-   const base={pharmacy:reg.name,position:name,order,code,fmt,kindKey:r.final_type,kind:F.kinds[r.final_type]||r.final_type};
+   const base={pid,rid:reg.id,pharmacy:reg.name,position:name,order,code,fmt,kindKey:r.final_type,kind:F.kinds[r.final_type]||r.final_type};
    if(r.final_type==='deal'){
     const d=C7.at(c,m),f=d?C7.files({...c,screenFormat:fmt},d,y).find(x=>m>=x.month&&m<=x.end):null;
     const mat=root.SCL304Core.material(mats,{pharmacy_id:pid,year:y,position_id:id,month:m,position_orientation:fmt});
@@ -57622,13 +57622,19 @@ PM.build=function(y,m){
   const pos=P.position(ph,date);if(!pos)continue;
   const fmt=pos.screenFormat,r=P.resolve(slot,ph,fmt),t=tasks.find(q=>q.final_type==='pharmaplus'&&q.pharmacy_id===ph.id);
   const thFile=th.title?String((th.theme_id&&libFile(th.theme_id,fmt))||(th.files&&th.files[fmt])||'').trim():'',thFolder=th.theme_id?'LIBRARY':'PHARMAPLUS';
-  const base={pharmacy:ph.name,position:'Pharmaplus',order:0,code:pos.playerCode||'',fmt};
+  const base={pid:ph.id,rid:ph.registry_id,pharmacy:ph.name,position:'Pharmaplus',order:0,code:pos.playerCode||'',fmt};
   if(r.kind==='main')push({...base,kindKey:'campaign',kind:F.kinds.campaign,title:r.title,folder:'PHARMAPLUS',file:String(r.file||'').trim(),needsBackup:true,bfolder:thFolder,bfile:thFile},t);
   else if(r.kind==='fallback')push({...base,kindKey:'thematic',kind:F.kinds.thematic,title:r.title,folder:thFolder,file:thFile},t);
   else{W.empty.push(ph.name);push({...base,kindKey:'empty',kind:F.kinds.empty,title:'Προσεχώς',folder:'',file:''},t);}
  }
+ /* v372 — Εμβόλιμα: επιπλέον γραμμή για την ίδια οθόνη, φάκελος PHARMAPLUS. Όσα θέλει ανά οθόνη. */
+ const INS=((root.SCL401&&root.SCL401.data&&root.SCL401.data.items)||[]).filter(i=>!i.cancelled_at&&i.starts_on<=date&&i.ends_on>=date);
+ let k=0;for(const i of INS)for(const r of rows.slice()){
+  if(r.ins||(i.screens==='pp'&&r.order!==0)||(i.screens==='local'&&r.order===0)||!P.includes(i.scope,{id:r.pid,registry_id:r.rid}))continue;
+  k++;rows.push({ins:true,sort:[r.pharmacy,r.order+.001*k],cells:[period,r.pharmacy,r.position,r.code||'',fmtName(r.fmt),i.title,'PHARMAPLUS',i.file_base+'_'+(r.fmt==='vertical'?'PORTRAIT':'LANDSCAPE')+'.mp4','','','Εμβόλιμο',i.starts_on===date?'Έναρξη εμβόλιμου':'Συνεχίζει','','']});
+ }
  rows.sort((a,b)=>a.sort[0].localeCompare(b.sort[0],'el')||a.sort[1]-b.sort[1]);
- return {year:y,month:m,name:'ALLAGES_'+mm+'_'+y+'.csv',rows,warn:W,table:[HEAD,...rows.map(r=>r.cells)]};
+ return {year:y,month:m,name:'ALLAGES_'+mm+'_'+y+'.csv',rows,screens:rows.filter(r=>!r.ins).length,inserts:k,warn:W,table:[HEAD,...rows.map(r=>r.cells)]};
 };
 
 function group(title,list,help){if(!list.length)return '';const u=[...new Set(list)];
@@ -57639,7 +57645,7 @@ function body(){
  PM.last=r;
  const sel='<label class="scl400-f"><span>Μήνας προβολής</span><select id="scl400Month">'+MF.map((t,i)=>'<option value="'+i+'" '+(i===m?'selected':'')+'>'+t+' '+y+'</option>').join('')+'</select></label>';
  if(!r)return sel+'<p class="scl400-err" role="alert">'+E(err)+'</p>';
- const n=r.rows.length,miss=r.warn.noFile.length,ok=n-miss-r.warn.empty.length;
+ const n=r.screens,miss=r.warn.noFile.length,ok=n-miss-r.warn.empty.length;
  return sel+'<div class="scl400-sum"><div><strong>'+n+'</strong><span>'+(n===1?'οθόνη':'οθόνες')+' στο αρχείο</span></div><div><strong>'+ok+'</strong><span>με όνομα αρχείου</span></div><div class="'+(miss?'bad':'')+'"><strong>'+miss+'</strong><span>χωρίς όνομα αρχείου</span></div></div>'+
   (miss||r.warn.noBackup.length||r.warn.noPlan.length||r.warn.empty.length||r.warn.oldName.length||r.warn.noCode.length||r.warn.exp.length?'<h3 class="scl400-h">Πριν το στείλεις</h3>':'<p class="scl400-ok">Όλες οι γραμμές έχουν φάκελο και όνομα αρχείου.</p>')+
   group(['γραμμή χωρίς όνομα αρχείου','γραμμές χωρίς όνομα αρχείου'],r.warn.noFile,'Η στήλη «Αρχείο στο Product Me» βγαίνει κενή. Το όνομα μπαίνει στη Βιβλιοθήκη, στην καρτέλα Pharmaplus ή στο υλικό της συμφωνίας.')+
@@ -57649,6 +57655,7 @@ function body(){
   group(['αρχείο συμφωνίας με παλιά μορφή ονόματος','αρχεία συμφωνιών με παλιά μορφή ονόματος'],r.warn.oldName,'Δεν ακολουθούν τη μορφή ΜΜ_ΕΕΕΕ_ΠΡΟΜΗΘΕΥΤΗΣ_BRAND_ΝΝ. Ο φάκελος βγαίνει από τον πρώτο μήνα της συμφωνίας.')+
   group(['οθόνη χωρίς κωδικό συσκευής','οθόνες χωρίς κωδικό συσκευής'],r.warn.noCode,'Το Product Me βρίσκει την οθόνη μόνο από τον κωδικό.')+
   group(['θέση Experience','θέσεις Experience'],r.warn.exp,'Δεν έχει οριστεί φάκελος για τα βίντεο Experience. Η στήλη «Φάκελος» βγαίνει κενή.')+
+  (r.inserts?'<p class="scl400-note"><b>'+r.inserts+'</b> '+(r.inserts===1?'επιπλέον γραμμή εμβόλιμου.':'επιπλέον γραμμές εμβόλιμων.')+'</p>':'')+
   '<p class="scl400-note">Μία γραμμή για κάθε οθόνη, είτε αλλάζει περιεχόμενο είτε όχι. Το αρχείο κατεβαίνει στον υπολογιστή σου. Δεν στέλνεται πουθενά.</p>';
 }
 function paint(){const d=$('scl400Dialog');if(!d)return;d.querySelector('.scl300-dialog-body').innerHTML=body();const b=d.querySelector('[data-scl400="download"]');if(b){b.disabled=!PM.last||!PM.last.rows.length;b.textContent=PM.last?'Λήψη '+PM.last.name:'Λήψη αρχείου';}}
@@ -57659,7 +57666,7 @@ PM.open=async function(){
   if(PM.month===null)PM.month=next.getFullYear()===y?next.getMonth():0;
   let d=$('scl400Dialog');if(!d){d=document.createElement('div');d.id='scl400Dialog';d.className='scl300-overlay';document.body.append(d);}
   d.innerHTML='<section role="dialog" aria-modal="true" aria-label="Αρχείο μήνα για το Product Me"><header class="scl300-dialog-head"><h2>Αρχείο μήνα για το Product Me</h2><button type="button" class="scl303-btn" data-scl400="close">Κλείσιμο</button></header><div class="scl300-dialog-body"><p role="status">Ετοιμάζεται…</p></div><footer class="scl300-dialog-foot"><button type="button" class="scl303-btn primary" data-scl400="download" disabled>Λήψη αρχείου</button></footer></section>';
-  await Promise.all([root.SCL304&&root.SCL304.load?root.SCL304.load(y).catch(()=>{}):null,root.SCL293&&root.SCL293.load?root.SCL293.load().catch(()=>{}):null,root.SCL300&&root.SCL300.load?root.SCL300.load().catch(()=>{}):null]);
+  await Promise.all([root.SCL304&&root.SCL304.load?root.SCL304.load(y).catch(()=>{}):null,root.SCL293&&root.SCL293.load?root.SCL293.load().catch(()=>{}):null,root.SCL300&&root.SCL300.load?root.SCL300.load().catch(()=>{}):null,root.SCL401&&root.SCL401.load?root.SCL401.load().catch(()=>{}):null]);
   paint();
  }finally{PM.busy=false;}
 };
@@ -57699,4 +57706,139 @@ body[data-scl324-theme="dark"] .scl400-sum span,body[data-scl324-theme="dark"] .
 body[data-scl324-theme="dark"] .scl400-w{background:#1c1c1e;border-color:#3a3a3c}
 body[data-scl324-theme="dark"] .scl400-sum .bad strong{color:#ffb340}
 body[data-scl324-theme="dark"] .scl400-ok{color:#63e08a}
+</style>
+<script id="scl401-pp-inserts">
+/* v372 — Εμβόλιμα βίντεο Pharmaplus (Κεντρικά · καρτέλα Pharmaplus). Δική τους αποθήκευση· δεν αγγίζουν πρόγραμμα, καμπάνιες, χρεώσεις ή Αλλαγές.
+   Βγαίνουν μόνο στο «Αρχείο μήνα για Product Me», ως επιπλέον γραμμή της οθόνης. Το φαρμακείο δεν τα βλέπει. */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hq=()=>typeof sclMode==='function'&&sclMode()==='hq';
+const P=()=>root.SCL300Core,PP=()=>root.SCL300&&root.SCL300.data;
+const I=root.SCL401={data:null,promise:null,draft:null,busy:false,msg:'',showOld:false};
+const SCREENS={pp:'Μόνο η οθόνη Pharmaplus',local:'Μόνο οι θέσεις πάγκου',all:'Όλες οι οθόνες'};
+const rpc=async(n,a)=>{const r=await sb.rpc(n,{p_hq_key:SCL_ROUTING.hqKey,...a});if(r.error)throw Error(r.error.message);return r.data;};
+const today=()=>(I.data&&I.data.today)||(PP()&&PP().today)||new Date().toISOString().slice(0,10);
+const nextMonth=()=>P().add(today().slice(0,7)+'-01',1);
+I.load=function(force){
+ if(!hq()||typeof sb==='undefined'||!sb||!SCL_ROUTING.hqKey)return Promise.resolve(null);
+ if(I.promise)return I.promise;if(I.data&&!force)return Promise.resolve(I.data);
+ I.promise=rpc('scl401_inserts_hq',{}).then(d=>{if(!d||!Array.isArray(d.items))throw Error('Δεν φορτώθηκαν τα εμβόλιμα βίντεο.');I.data=d;I.err='';paint();return d;}).catch(e=>{I.err=e.message;paint();throw e;}).finally(()=>{I.promise=null;});
+ return I.promise;
+};
+function state(i){const now=today().slice(0,7);if(i.cancelled_at)return ['off','Ακυρώθηκε'];if(i.ends_on.slice(0,7)<now)return ['off','Έληξε'];if(i.starts_on.slice(0,7)>now)return ['soon','Ξεκινά '+P().label(i.starts_on)];return ['on','Παίζει τώρα'];}
+function screensOf(i,date){const d=PP();if(!d)return null;let ph=0,sc=0;
+ for(const p of d.pharmacies||[]){if(!p.active||!P().includes(i.scope,p))continue;let n=0;
+  for(const pos of p.positions||[]){const ok=(!pos.startsOn||pos.startsOn.slice(0,7)<=date.slice(0,7))&&(!pos.stopsOn||pos.stopsOn.slice(0,7)>date.slice(0,7));if(!ok)continue;const isPP=pos.type==='hq';if(i.screens==='pp'&&!isPP||i.screens==='local'&&isPP)continue;n++;}
+  if(n){ph++;sc+=n;}}
+ return {ph,sc};}
+function card(i){const st=state(i),c=screensOf(i,i.starts_on.slice(0,7)>today().slice(0,7)?i.starts_on:today().slice(0,7)+'-01'),live=st[0]!=='off';
+ const f=o=>'<code>'+E(i.file_base+'_'+o+'.mp4')+'</code>';
+ return '<article class="scl401-card'+(live?'':' off')+'"><div class="scl401-top"><div><strong>'+E(i.title)+'</strong><small>'+E(P().period(i.starts_on,i.ends_on))+' · '+E(SCREENS[i.screens])+' · '+E(P().scopeLabel(i.scope))+(c&&live?' · '+c.sc+(c.sc===1?' οθόνη':' οθόνες')+' σε '+c.ph+(c.ph===1?' φαρμακείο':' φαρμακεία'):'')+'</small></div><span class="scl401-pill '+st[0]+'">'+E(st[1])+'</span></div>'+
+  '<div class="scl401-files"><span>Φάκελος <b>PHARMAPLUS</b></span>'+f('PORTRAIT')+f('LANDSCAPE')+'<button type="button" class="scl303-btn" data-scl401="copy" data-copy="'+E(i.file_base+'_PORTRAIT.mp4\n'+i.file_base+'_LANDSCAPE.mp4')+'">Αντιγραφή ονομάτων</button></div>'+
+  (live?'<div class="scl401-act"><button type="button" class="scl303-btn" data-scl401="edit" data-id="'+E(i.id)+'">Αλλαγή</button><button type="button" class="scl303-btn" data-scl401="cancel" data-id="'+E(i.id)+'">'+(st[0]==='soon'?'Ακύρωση':'Διακοπή από τον επόμενο μήνα')+'</button></div>':'')+'</article>';}
+function paint(){
+ if(!hq())return;const page=$('scl212Page-pharmaplus');if(!page)return;let h=$('scl401Box');
+ if(!h){h=document.createElement('section');h.id='scl401Box';h.className='scl401';page.append(h);}else if(h.parentNode!==page||h!==page.lastElementChild)page.append(h);
+ const items=(I.data&&I.data.items)||[],live=items.filter(i=>state(i)[0]!=='off'),old=items.filter(i=>state(i)[0]==='off');
+ h.innerHTML='<div class="scl401-head"><div><h2>Εμβόλιμα βίντεο</h2><p>Σύντομο βίντεο της Pharmaplus που παίζει εναλλάξ με το κανονικό περιεχόμενο της οθόνης, για ολόκληρους μήνες. Το φαρμακείο δεν το βλέπει στο εργαλείο του.</p></div><button type="button" class="scl231-btn primary" data-scl401="new">Νέο εμβόλιμο</button></div>'+
+  (I.msg?'<p class="scl401-msg" role="status">'+E(I.msg)+'</p>':'')+(I.err?'<p class="scl401-err" role="alert">'+E(I.err)+'</p>':'')+
+  (!I.data?'<p class="scl401-empty">Φόρτωση…</p>':live.length?live.map(card).join(''):'<p class="scl401-empty">Δεν υπάρχει ενεργό ή προγραμματισμένο εμβόλιμο.</p>')+
+  (old.length?'<button type="button" class="scl401-more" data-scl401="old" aria-expanded="'+I.showOld+'">'+(I.showOld?'Απόκρυψη παλιών':'Παλιά και ακυρωμένα · '+old.length)+'</button>'+(I.showOld?old.map(card).join(''):''):'');
+}
+function scopeHTML(sc){const d=PP(),mode=(sc&&sc.mode)||'all';
+ return '<label class="scl300-field"><span>Φαρμακεία</span><select name="scope_mode"><option value="all" '+(mode==='all'?'selected':'')+'>Όλα τα φαρμακεία</option><option value="only" '+(mode==='only'?'selected':'')+'>Μόνο επιλεγμένα</option><option value="except" '+(mode==='except'?'selected':'')+'>Όλα εκτός από τα επιλεγμένα</option></select></label>'+
+  '<div class="scl300-scope" '+(mode==='all'?'hidden':'')+'><div class="scl300-scope-list">'+((d&&d.pharmacies)||[]).map(ph=>'<label><input type="checkbox" name="scope_ids" value="'+E(ph.registry_id)+'" '+(((sc&&sc.ids)||[]).some(x=>x===ph.registry_id||x===ph.id)?'checked':'')+'><span>'+E(ph.name)+'<small>'+E(ph.billing_code||'')+'</small></span></label>').join('')+'</div></div>';}
+function form(){
+ const d=I.draft,isNew=!d.id,started=!isNew&&d.starts_on.slice(0,7)<=today().slice(0,7);
+ const dur=Math.max(1,(Number(d.ends_on.slice(0,4))-Number(d.starts_on.slice(0,4)))*12+Number(d.ends_on.slice(5,7))-Number(d.starts_on.slice(5,7))+1);
+ const c=screensOf(d,started?nextMonth():d.starts_on);
+ const body='<form id="scl401Form"><section class="scl300-panel">'+
+  '<label class="scl300-field"><span>Τίτλος *</span><input name="title" required maxlength="80" value="'+E(d.title)+'" placeholder="π.χ. Κάρτα πελάτη"></label>'+
+  (isNew?'<p class="scl300-help">Από τον τίτλο βγαίνει το όνομα του αρχείου. Μετά την αποθήκευση το όνομα δεν αλλάζει.</p>':'<p class="scl300-help">Αρχείο: <code>'+E(d.file_base)+'_PORTRAIT.mp4</code> και <code>'+E(d.file_base)+'_LANDSCAPE.mp4</code>. Το όνομα δεν αλλάζει.</p>')+
+  '<div class="scl300-two"><label class="scl300-field"><span>Μήνας έναρξης</span><input name="month_on" type="month" value="'+E(d.starts_on.slice(0,7))+'" min="'+E(nextMonth().slice(0,7))+'" '+(isNew?'required':'disabled')+'></label>'+
+  '<label class="scl300-field"><span>Διάρκεια σε μήνες</span><select name="duration">'+Array.from({length:36},(_,k)=>'<option value="'+(k+1)+'" '+(k+1===dur?'selected':'')+'>'+(k+1)+'</option>').join('')+'</select></label></div>'+
+  '<p class="scl401-period" id="scl401Period">'+E(P().period(d.starts_on,d.ends_on))+'</p></section>'+
+  '<section class="scl300-panel"><h3>Πού παίζει</h3><div class="scl401-seg" role="radiogroup" aria-label="Οθόνες">'+Object.entries(SCREENS).map(([k,t])=>'<label><input type="radio" name="screens" value="'+k+'" '+(d.screens===k?'checked':'')+'><span>'+E(t)+'</span></label>').join('')+'</div>'+scopeHTML(d.scope)+
+  '<p class="scl401-count" id="scl401Count">'+(c?'Θα παίζει σε <b>'+c.sc+'</b> '+(c.sc===1?'οθόνη':'οθόνες')+', σε <b>'+c.ph+'</b> '+(c.ph===1?'φαρμακείο':'φαρμακεία')+'.':'')+'</p>'+
+  (started?'<p class="scl300-help">Το εμβόλιμο παίζει ήδη. Οι αλλαγές ισχύουν από τον επόμενο μήνα.</p>':'')+'</section></form>';
+ let box=$('scl401Dialog');if(!box){box=document.createElement('div');box.id='scl401Dialog';box.className='scl300-overlay';document.body.append(box);}
+ box.innerHTML='<section role="dialog" aria-modal="true" aria-label="'+(isNew?'Νέο εμβόλιμο':'Αλλαγή εμβόλιμου')+'"><header class="scl300-dialog-head"><h2>'+(isNew?'Νέο εμβόλιμο':'Αλλαγή εμβόλιμου')+'</h2><button type="button" class="scl231-btn" data-scl401="close">Κλείσιμο</button></header><div class="scl300-dialog-body">'+body+'</div><footer class="scl300-dialog-foot"><button type="button" class="scl231-btn primary" data-scl401="save">Αποθήκευση</button></footer><p id="scl401Error" role="alert"></p></section>';
+}
+function read(){const f=$('scl401Form'),d={...I.draft},v=n=>{const e=f.querySelector('[name="'+n+'"]');return e?String(e.value||'').trim():'';};
+ d.title=v('title');if(!d.id&&/^\d{4}-\d{2}$/.test(v('month_on')))d.starts_on=v('month_on')+'-01';
+ d.ends_on=P().add(d.starts_on,Math.max(1,Number(v('duration'))||1)-1);
+ d.screens=(f.querySelector('[name="screens"]:checked')||{}).value||'all';
+ d.scope={mode:v('scope_mode')||'all',ids:[...f.querySelectorAll('[name="scope_ids"]:checked')].map(x=>x.value)};if(d.scope.mode==='all')d.scope.ids=[];
+ return d;}
+async function save(){
+ const d=read();I.draft=d;
+ if(d.title.length<2)throw Error('Γράψε τίτλο.');
+ if(d.scope.mode!=='all'&&!d.scope.ids.length)throw Error('Διάλεξε τουλάχιστον ένα φαρμακείο.');
+ const c=screensOf(d,d.starts_on.slice(0,7)>today().slice(0,7)?d.starts_on:nextMonth());
+ if(c&&!c.sc&&!confirm('Με αυτές τις επιλογές το εμβόλιμο δεν παίζει σε καμία οθόνη τον πρώτο μήνα. Να αποθηκευτεί;'))return;
+ const res=await rpc('scl401_insert_save',{p:{action:d.id?'update':'create',id:d.id||null,title:d.title,month_on:d.starts_on,ends_on:d.ends_on,scope:d.scope,screens:d.screens}});
+ $('scl401Dialog')?.remove();I.draft=null;I.msg=d.id?'Το εμβόλιμο ενημερώθηκε.':'Το εμβόλιμο αποθηκεύτηκε. Όνομα αρχείου: '+((res&&res.file_base)||'')+'_PORTRAIT.mp4 / _LANDSCAPE.mp4';await I.load(true);
+}
+async function action(b){const a=b.dataset.scl401,it=()=>((I.data&&I.data.items)||[]).find(x=>String(x.id)===String(b.dataset.id));
+ if(a==='close'){if(!I.busy){$('scl401Dialog')?.remove();I.draft=null;}return;}
+ if(a==='old'){I.showOld=!I.showOld;paint();return;}
+ if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.copy||'');const t=b.textContent;b.textContent='Αντιγράφηκαν';setTimeout(()=>{b.textContent=t;},1400);}catch(e){}return;}
+ if(a==='new'){if(!PP()&&root.SCL300)await root.SCL300.load(true);const m=nextMonth();I.draft={id:null,title:'',starts_on:m,ends_on:m,screens:'all',scope:{mode:'all',ids:[]}};form();return;}
+ if(a==='edit'){const i=it();if(!i)return;I.draft=JSON.parse(JSON.stringify(i));form();return;}
+ if(a==='cancel'){const i=it();if(!i)return;const soon=state(i)[0]==='soon';
+  if(!confirm(soon?'Να ακυρωθεί το εμβόλιμο «'+i.title+'»; Δεν θα παίξει καθόλου.':'Να σταματήσει το εμβόλιμο «'+i.title+'» από τον επόμενο μήνα; Αυτόν τον μήνα συνεχίζει να παίζει.'))return;
+  await rpc('scl401_insert_save',{p:{action:'cancel',id:i.id}});I.msg=soon?'Το εμβόλιμο ακυρώθηκε.':'Το εμβόλιμο σταματά από τον επόμενο μήνα.';await I.load(true);return;}
+ if(a==='save'){if(I.busy)return;I.busy=true;try{await save();}finally{I.busy=false;}}
+}
+document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target.closest('[data-scl401]'):null;if(!b||!hq())return;e.preventDefault();e.stopPropagation();if(b.disabled)return;
+ try{await action(b);}catch(err){const x=$('scl401Error');if(x)x.textContent=err.message;else{I.err=err.message;paint();}}},true);
+function refresh(){const f=$('scl401Form');if(!f)return;const d=read();I.draft=d;const sc=f.querySelector('.scl300-scope');if(sc)sc.hidden=d.scope.mode==='all';
+ const p=$('scl401Period');if(p)p.textContent=P().period(d.starts_on,d.ends_on);
+ const c=screensOf(d,d.starts_on.slice(0,7)>today().slice(0,7)?d.starts_on:nextMonth()),n=$('scl401Count');if(n&&c)n.innerHTML='Θα παίζει σε <b>'+c.sc+'</b> '+(c.sc===1?'οθόνη':'οθόνες')+', σε <b>'+c.ph+'</b> '+(c.ph===1?'φαρμακείο':'φαρμακεία')+'.';}
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#scl401Form'))refresh();});
+function wrap(){const S=root.SCL300;if(!S||!S.render)return false;if(S.render.__scl401)return true;const old=S.render;
+ const w=function(){const r=old.apply(this,arguments);try{paint();if(!I.data&&!I.promise)I.load().catch(()=>{});}catch(e){}return r;};w.__scl401=true;S.render=w;
+ try{if(typeof scl231RenderCards==='function'&&scl231RenderCards===old)scl231RenderCards=w;if(typeof scl212RenderPP==='function'&&scl212RenderPP===old)scl212RenderPP=w;}catch(e){}
+ paint();return true;}
+if(!wrap())document.addEventListener('DOMContentLoaded',wrap);
+let n=0;const t=setInterval(()=>{wrap();if(hq()&&$('scl212Page-pharmaplus')&&!$('scl401Box'))paint();if(hq()&&!I.data&&!I.promise)I.load().catch(()=>{});if(++n>60)clearInterval(t);},1000);
+})(window);
+</script>
+<style id="scl401-pp-inserts-css">
+.scl401{margin:34px 0 0;padding-top:26px;border-top:1px solid #e5e5ea}
+.scl401-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:16px}
+.scl401-head h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.scl401-head p{margin:0;color:#636366;font-size:14px;line-height:1.45;max-width:640px}
+.scl401-card{background:#fff;border:1px solid #e5e5ea;border-radius:16px;padding:16px 18px;margin:0 0 10px}
+.scl401-card.off{opacity:.62}
+.scl401-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.scl401-top strong{display:block;font-size:16px;font-weight:650}
+.scl401-top small{display:block;color:#636366;font-size:13px;margin-top:3px;line-height:1.45}
+.scl401-pill{flex:none;font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:#f2f2f7;color:#636366}
+.scl401-pill.on{background:rgba(52,199,89,.16);color:#1d6b34}
+.scl401-pill.soon{background:#e8efff;color:#1a45b8}
+.scl401-files{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:#636366}
+.scl401-files code{background:#f2f2f7;border-radius:8px;padding:5px 9px;font-size:12.5px;color:#1c1c1e}
+.scl401-act{display:flex;gap:8px;margin-top:12px}
+.scl401-empty{color:#636366;font-size:14px;background:#f2f2f7;border-radius:14px;padding:16px 18px;margin:0}
+.scl401-msg{background:rgba(52,199,89,.14);color:#1d6b34;border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.scl401-err{background:rgba(255,59,48,.1);color:#b3261e;border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.scl401-more{background:none;border:0;color:#1a45b8;font:inherit;font-size:14px;font-weight:600;padding:8px 0;cursor:pointer}
+.scl401-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#f2f2f7;border-radius:12px;padding:4px;margin:0 0 14px}
+.scl401-seg label{position:relative;display:block;cursor:pointer}
+.scl401-seg input{position:absolute;opacity:0;inset:0}
+.scl401-seg span{display:block;text-align:center;padding:9px 6px;border-radius:9px;font-size:13.5px;font-weight:600;color:#3a3a3c}
+.scl401-seg input:checked+span{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:#1c1c1e}
+.scl401-seg input:focus-visible+span{outline:2px solid #1a45b8;outline-offset:1px}
+.scl401-period{font-size:14px;font-weight:600;margin:6px 0 0}
+.scl401-count{font-size:14px;margin:12px 0 0}
+#scl401Error{color:#b3261e;font-size:14px;margin:0 20px 14px}
+#scl401Error:empty{display:none}
+body[data-scl324-theme="dark"] .scl401{border-top-color:#3a3a3c}
+body[data-scl324-theme="dark"] .scl401-card{background:#1c1c1e;border-color:#3a3a3c}
+body[data-scl324-theme="dark"] .scl401-files code,body[data-scl324-theme="dark"] .scl401-empty,body[data-scl324-theme="dark"] .scl401-seg,body[data-scl324-theme="dark"] .scl401-pill{background:#2c2c2e;color:#f2f2f7}
+body[data-scl324-theme="dark"] .scl401-seg input:checked+span{background:#48484a;color:#fff}
+body[data-scl324-theme="dark"] .scl401-seg span{color:#d1d1d6}
+body[data-scl324-theme="dark"] .scl401-head p,body[data-scl324-theme="dark"] .scl401-top small,body[data-scl324-theme="dark"] .scl401-files{color:#aeaeb2}
 </style>
