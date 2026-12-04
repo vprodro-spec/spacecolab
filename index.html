@@ -55484,6 +55484,7 @@ wrapFile();if(document.readyState==='loading')document.addEventListener('DOMCont
 .k3c-opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;background:none;border-radius:10px;font:inherit;font-size:14px;text-align:left;color:#1d1d1f;cursor:pointer}
 .k3c-opt:hover,.k3c-opt:focus-visible{background:#eef3ff;outline:0}
 .k3c-opt b{font-weight:600}.k3c-opt small{display:block;color:#6e6e73;font-size:12px;margin-top:1px}
+.k3c-hit{display:inline-block;vertical-align:1px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e8efff;color:#1a45b8;font-style:normal;font-size:11.5px;font-weight:650;letter-spacing:0;white-space:nowrap}[data-scl324-theme="dark"] .k3c-hit{background:#1f2a44;color:#9dbbff}
 .k3c-mono{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#e8f0fc;color:#1a45b0;font-size:11px;font-weight:800}
 .k3c-sep{height:1px;background:rgba(0,0,0,.06);margin:6px 4px}
 .k3c-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -55643,7 +55644,7 @@ function identityHTML(d){
   if(UI.open&&UI.q.trim().length>=2){
    const sib=(sup&&sup.id&&UI.siblings)?UI.siblings.filter(x=>!b.some(y=>y.id===x.id)&&x.name.toUpperCase().includes(UI.q.trim().toUpperCase())):null;
    const list=sib||UI.results;
-   h+='<div class="k3c-pop" role="listbox">'+(UI.busy?'<div class="k3c-note" style="padding:10px">Αναζήτηση…</div>':'')+list.map((x,i)=>'<button type="button" class="k3c-opt" data-k3c="brand-pick" data-i="'+i+'" data-src="'+(sib?'sib':'res')+'"><span class="k3c-mono" data-bid="'+E(x.id)+'">'+E(String(x.name).slice(0,2))+'</span><span><b>'+E(x.name)+'</b><small>'+E([x.supplier?(x.supplier.name+(x.supplier.test?' (δοκιμαστικός)':'')):(sib?sup.name:'Χωρίς προμηθευτή στο μητρώο'),(x.scopes||[]).map(s=>s.category).filter(Boolean).slice(0,2).map(t=>t.charAt(0)+t.slice(1).toLowerCase()).join(', ')].filter(Boolean).join(' · '))+'</small></span></button>').join('')+
+   h+='<div class="k3c-pop" role="listbox">'+(UI.busy?'<div class="k3c-note" style="padding:10px">Αναζήτηση…</div>':'')+list.map((x,i)=>'<button type="button" class="k3c-opt" data-k3c="brand-pick" data-i="'+i+'" data-src="'+(sib?'sib':'res')+'"><span class="k3c-mono" data-bid="'+E(x.id)+'">'+E(String(x.name).slice(0,2))+'</span><span><b>'+E(x.name)+'</b>'+(x.hit&&x.hit.word?' <i class="k3c-hit">προϊόντα '+E(x.hit.word)+(Number(x.hit.n)>1?' · '+Number(x.hit.n):'')+'</i>':'')+'<small>'+E([x.supplier?(x.supplier.name+(x.supplier.test?' (δοκιμαστικός)':'')):(sib?sup.name:'Χωρίς προμηθευτή στο μητρώο'),(x.scopes||[]).map(s=>s.category).filter(Boolean).slice(0,2).map(t=>t.charAt(0)+t.slice(1).toLowerCase()).join(', ')].filter(Boolean).join(' · '))+'</small></span></button>').join('')+
     (!UI.busy&&!list.length?'<div class="k3c-note" style="padding:10px">Δεν βρέθηκε στο μητρώο.</div>':'')+'<div class="k3c-sep"></div><button type="button" class="k3c-opt" data-k3c="brand-free"><span class="k3c-mono" style="background:#f2f2f5;color:#2459e0">+</span><span><b style="color:#2459e0">Δεν βρίσκω το Brand · «'+E(UI.q.trim())+'»</b><small>Γράφεται όπως το λέει ο προμηθευτής. Θα το ελέγξουν τα Κεντρικά.</small></span></button></div>';
   }
   h+='</div>';
