@@ -55603,10 +55603,10 @@ body.scl295-pharmacy #negotiationModal .k3c-chip.on,body.scl295-pharmacy #negoti
 .scl391-sh i.bl u,#scl392 .k392.pos .sh i.bl u{flex:1 1 0;min-width:0;height:100%;display:block;text-decoration:none;background:var(--scl391-deal,#2459e0);color:#fff;border-radius:4px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;box-sizing:border-box;line-height:inherit}
 #scl392 .k392.pos .sh i.bl u{background:#2459e0}
 /* v386 · μικρά ράφια καμπάνιας */
-body.scl295-pharmacy #scl313Sheet #scl392 .dev.k386-pp:not(.scl396-pp)>div{background:linear-gradient(180deg,#12a5a0,#007c80)!important;color:#fff!important;padding:9px 8px!important;justify-content:center!important;align-items:center!important;gap:8px;text-align:center}
-body.scl295-pharmacy #scl313Sheet #scl392 .dev.k386-pp:not(.scl396-pp)>div>small{display:none}
-body.scl295-pharmacy #scl313Sheet #scl392 .dev.k386-pp:not(.scl396-pp)>div>b{color:#fff!important}
-body.scl295-pharmacy #scl313Sheet #scl392 .dev.k386-pp:not(.scl396-pp)>div::after{content:"ΚΑΜΠΑΝΙΑ";font-size:7.5px;font-weight:800;letter-spacing:.08em;opacity:.75}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.dev.dev.k386-pp:not(.scl396-pp)>div{background:linear-gradient(180deg,#12a5a0,#007c80)!important;background-image:linear-gradient(180deg,#12a5a0,#007c80)!important;background-size:100% 100%!important;color:#fff!important;padding:9px 8px!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:6px;text-align:center}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.dev.dev.k386-pp:not(.scl396-pp)>div>small{display:none}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.dev.dev.k386-pp:not(.scl396-pp)>div>b{color:#fff!important}
+body.scl295-pharmacy #scl313Sheet #scl392 .dev.dev.dev.k386-pp:not(.scl396-pp)>div::after{content:"ΚΑΜΠΑΝΙΑ";font-size:7.5px;font-weight:800;letter-spacing:.08em;opacity:.75}
 .scl391-sh i.pp.bl u,#scl392 .k392.pos .sh i.pp.bl u{background:#0f766e;color:#fff}
 /* v385 · καμπάνια Pharmaplus σε πετρόλ */
 .kp-ds.kp-mat.pp{background:linear-gradient(165deg,#083d3a,#0f766e 70%,#3fb7a8)!important}
@@ -57705,7 +57705,7 @@ function run(){
  const py=Number(state.programYear);
  document.querySelectorAll('.scl296-timeline-cell.campaign .scl3231-caption').forEach(c=>{const cell=c.closest('.scl296-timeline-cell'),b=c.querySelector(':scope>b');if(b)put(c,c.firstChild,campText(py,Number(cell.dataset.blockStart),T(b)),2,!dark(cell),16,Math.max(70,Math.min(170,(cell.clientWidth||120)-22)));});
  document.querySelectorAll('#scl392 .dev:not(.deal)>div').forEach(d=>{const dev=d.parentElement,mb=document.querySelector('#scl313Sheet .scl313-month-row [data-scl313="month"]'),on=document.querySelector('#scl392 .c.on[data-scl392-m]'),b=d.querySelector(':scope>b');
-  const tx=mb&&on&&b&&mb.dataset.card==='hq'?campText(py,Number(on.dataset.scl392M),''):'';dev.classList.toggle('scl396-pp',!!tx);if(b)put(d,d.firstChild,tx,2,!dark(d),15,Math.max(40,d.clientWidth-14)*(dev.classList.contains('L')?1:2));});
+  const tx=mb&&on&&b&&mb.dataset.card==='hq'?campText(py,Number(on.dataset.scl392M),''):'';dev.classList.toggle('scl396-pp',!!tx);if(b)put(d,d.firstChild,tx,2,!(tx||dark(d)),15,Math.max(40,d.clientWidth-14)*(dev.classList.contains('L')?1:2));});
  document.querySelectorAll('#cards .scr[data-card="hq"] .device .device-screen').forEach(s=>{const b=s.querySelector(':scope>b');if(b)put(s,s.firstChild,campText(null,null,T(b)),2,!dark(s),9,Math.max(24,s.clientWidth-8)*2);});
  document.querySelectorAll('#scl392 .dev.deal>div').forEach(d=>{const b=d.querySelector(':scope>b');if(b)put(d,d.firstChild,B(T(b)),2,false,15,Math.max(40,d.clientWidth-14)*(d.parentElement.classList.contains('L')?1:2));});
  document.querySelectorAll('#scl392 .a.deal.wide').forEach(a=>{const b=a.querySelector('b'),ic=a.querySelector('.ic');if(b&&ic)put(ic,null,T(b).replace(/^Συμφωνία με\s+/,''),3,true,30,300);});
