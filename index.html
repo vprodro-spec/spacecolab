@@ -53031,10 +53031,11 @@ function phHTML(){
 }
 function phRender(){
  if(!PH.shadow)return;const h=phHTML();
- if(PH.shadow.__h!==h){PH.shadow.querySelector('.phw').innerHTML=h;PH.shadow.__h=h;phFit();}
+ if(PH.shadow.__h!==h){PH.shadow.querySelector('.phw').innerHTML=h;PH.shadow.__h=h;}
+ phFit(); /* v368: και όταν η σελίδα απλώς ανοίγει, όχι μόνο όταν αλλάζει το περιεχόμενο */
 }
 /* η ζώνη της κάτοψης είναι 700 × 580 όπως στο mockup· σε στενότερη κάρτα μικραίνει ολόκληρη */
-function phFit(){const z=PH.shadow&&PH.shadow.querySelector('.zone');if(!z)return;const card=z.parentElement,w=card.clientWidth-40;const k=Math.min(1,w/700);z.style.zoom=k<1?String(Math.max(.4,k)):'';}
+function phFit(){const z=PH.shadow&&PH.shadow.querySelector('.zone');if(!z)return;const card=z.parentElement;if(card.clientWidth<=0)return; /* v368: κρυφή σελίδα = δεν μετράμε, αλλιώς κολλούσε στο 40% */const w=card.clientWidth-40;const k=Math.min(1,w/700);z.style.zoom=k<1?String(Math.max(.4,k)):'';}
 async function phLoad(force){
  if(PH.busy)return;if(!force&&PH.data&&Date.now()-PH.at<60000)return;
  const tok=SCL_ROUTING&&SCL_ROUTING.pharmacyToken;if(!tok)return;
