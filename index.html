@@ -53084,7 +53084,9 @@ function phSync(){
  if(on){phRender();phLoad(false);}
 }
 /* v348 · η ίδια κάτοψη, μόνο η ζώνη της, για το πλαίσιο «Κάτοψη θέσεων» της Αρχικής. Μόνο ανάγνωση. */
-S.phMini=async function(){try{await phLoad(false);}catch(e){}let n=0;while(PH.busy&&n++<40)await new Promise(r=>setTimeout(r,150));if(!phState())return null;const t=document.createElement('template');t.innerHTML=phHTML();const z=t.content.querySelector('.zone');return z?{css:PHCSS,html:z.outerHTML}:null;};
+S.phMini=async function(){try{await phLoad(false);}catch(e){}let n=0;while(PH.busy&&n++<40)await new Promise(r=>setTimeout(r,150));if(!phState())return null;
+ /* v370: η κάτοψη μπορεί να φορτώσει πριν από τις θέσεις της εγκατάστασης· τότε έβγαινε χωρίς καμία θέση και έμενε έτσι. Περιμένουμε λίγο τις θέσεις. */
+ let k=0;while(!phInstall().length&&k++<50)await new Promise(r=>setTimeout(r,150));const t=document.createElement('template');t.innerHTML=phHTML();const z=t.content.querySelector('.zone');return z?{css:PHCSS,html:z.outerHTML}:null;};
 function phPrint(){const st=phState(),pl=PH.data&&PH.data.plan;if(!st)return;printList([{meta:metaOf(phName(),Number(pl.version.no),pl.version.saved_at,false),state:st}],null,guideDoc);}
 /* το 3D του builder, σε δικό του παράθυρο πάνω από τη σελίδα· χωρίς Ροές */
 function phOpen3d(){
