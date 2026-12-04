@@ -45557,6 +45557,12 @@ body.scl-hq .scl303-multi[open]{z-index:1300}
   rules.push('.device-screen'+sel+'{background-image:url("'+t.portrait+'")!important;background-size:100% 100%!important;background-color:#fff!important;color:'+c+'!important;padding:'+(P.top??24)+'% '+(P.right??3)+'% 0 '+(P.left??3)+'%!important;justify-content:flex-start!important;align-items:'+((t.text&&t.text.align==='left')?'flex-start':'center')+'!important;text-align:'+((t.text&&t.text.align)||'center')+'!important}');
   rules.push('.device.L .device-screen'+sel+'{background-image:url("'+t.landscape+'")!important;padding:'+(L.top??20)+'% '+(L.right??8)+'% '+(L.bottom??6)+'% '+(L.left??42)+'%!important;justify-content:center!important}');
   rules.push('.device-screen'+sel+' i{display:none!important}.device-screen'+sel+'::after{background:none!important}');
+  /* v369: και η οθόνη της καρτέλας θέσης (#scl392 .dev.tpl) παίρνει το πρότυπο που όρισαν τα Κεντρικά */
+  const K='body.scl295-pharmacy #scl313Sheet #scl392 .dev.tpl'+sel;
+  rules.push(K+'{--tpl-P:url("'+t.portrait+'");--tpl-L:url("'+t.landscape+'");--tpl-title:'+c+'}');
+  rules.push(K+' div{padding:'+(P.top??24)+'% '+(P.right??3)+'% 0 '+(P.left??3)+'%!important;justify-content:flex-start!important;align-items:'+(tx.align==='left'?'flex-start':'center')+'!important;text-align:'+(tx.align||'center')+'!important}');
+  rules.push(K+'.L div{padding:'+(L.top??20)+'% '+(L.right??8)+'% '+(L.bottom??6)+'% '+(L.left??42)+'%!important;justify-content:center!important}');
+  rules.push(K+' b{'+font+'}');
  }if(rules.length){const st=document.createElement('style');st.id='scl327-template-style';st.textContent=rules.join('\n');document.head.append(st);}})();
 
  // ---- Εφαρμογή στις προεπισκοπήσεις: βρίσκει τη θεματική από τον τίτλο που ήδη γράφεται στην οθόνη.
@@ -45566,8 +45572,11 @@ body.scl-hq .scl303-multi[open]{z-index:1300}
  function active(){if(TEMPLATES.length<2)return false;return themes().some(t=>t.template&&t.template!==DEFAULT&&byId(t.template));}
  function title(el){if(el.classList.contains('screen-content'))return el.querySelector('.screen-theme-text')?.textContent;return el.querySelector('b')?.textContent;}
  function apply(){
-  const nodes=document.querySelectorAll('.screen-content,.device-screen.tpl,.device.tpl>.device-screen');if(!nodes.length)return;
+  const nodes=document.querySelectorAll('.screen-content,.device-screen.tpl,.device.tpl>.device-screen');
   const on=active(),map=on?lookup():null;
+  /* v369: καρτέλα θέσης */
+  for(const el of document.querySelectorAll('#scl392 .dev.tpl')){const tid=on?(map.get(norm(el.querySelector('b')?.textContent))||DEFAULT):DEFAULT;if(tid===DEFAULT){if(el.hasAttribute('data-scl327'))el.removeAttribute('data-scl327');}else if(el.getAttribute('data-scl327')!==tid)el.setAttribute('data-scl327',tid);}
+  if(!nodes.length)return;
   for(const el of nodes){
    if(el.closest('.scl311-device-stage.pp,#sclLanding'))continue;
    const tid=on?(map.get(norm(title(el)))||DEFAULT):DEFAULT;
