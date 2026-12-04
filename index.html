@@ -35409,7 +35409,7 @@ function renderPositionLegacy313(){
   let actions='';
   if(c.type==='hq')actions=button('Στοιχεία','pp-view',attrs(c,m));
   else if(c.initialPlanLocked){
-   const info=planogramInfo(c,m);if(info)actions+=button('Πλανόγραμμα','planogram',attrs(c,m));
+   const info=planogramInfo(c,m);if(info||r.kind==='deal')actions+=button('Πλανόγραμμα','planogram',attrs(c,m));
    if(r.kind==='deal')actions+=button('Στοιχεία συμφωνίας','deal-month',attrs(c,m));
    if(sponsoredForMonth(c,m).length&&!canEditMonth(c,m))actions+=button('Χορηγία ραφιών','shelf-view',attrs(c,m));
    else if(canEditMonth(c,m)&&sponsoredEligible(c,m))actions+=button('Χορηγία ραφιών'+(sponsoredForMonth(c,m).length?' ✓':''),'shelf',attrs(c,m));
@@ -38729,7 +38729,7 @@ function sheet(){
  const b=row.querySelector('[data-scl313="month"]');if(!b)return;const m=Number(b.dataset.month),theme=b.querySelector('.scl313-month-theme'),source=b.querySelector('.scl313-source'),lock=b.querySelector('.scl313-lock'),pre=preagreementsForMonth(c,m),deal=dealForMonth(c,m),shelves=sponsoredForMonth(c,m);
  const body=make('span','scl3232-month-content');if(theme)body.append(theme);const chips=make('span','scl3232-chips');if(source){if(source.classList.contains('custom')){source.textContent='Δική σου αλλαγή';const base=SCL293Core.theme(SCL293.data,c.basicSchedule?.[m]);if(base)source.append(document.createTextNode(' · αντί για '+base.title));}if(deal)source.insertAdjacentHTML('beforeend',' · '+amount(deal.soldMonthlyPrice));chips.append(source);}
  pre.forEach(p=>chips.append(make('span','scl3232-chip presale','Προσυμφωνία · '+E(p.brand||p.supplier||'Προμηθευτής'))));shelves.forEach(s=>chips.append(make('span','scl3232-chip','Ράφια · '+E(s.brand||'—'))));body.append(chips);b.append(body);if(lock)b.append(lock);
- const right=make('div','scl3232-month-right');const info=planogramInfo(c,m);if(c.initialPlanLocked&&info){const link=make('button','scl3232-plan-link','Πλανόγραμμα');link.type='button';Object.assign(link.dataset,{scl295:'planogram',card:c.id,month:String(m)});right.append(link);}
+ const right=make('div','scl3232-month-right');const info=planogramInfo(c,m);if(c.initialPlanLocked&&(info||deal)){const link=make('button','scl3232-plan-link','Πλανόγραμμα');link.type='button';Object.assign(link.dataset,{scl295:'planogram',card:c.id,month:String(m)});right.append(link);}
  if(c.type!=='hq'){
  const deadline=SCL292Core.cutoff(yr,m).split('-').reverse().slice(0,2).join('/');right.append(make('small','','έως '+E(deadline)));
  const quick=make('div','scl3232-quick'),editable=yr>=today().year&&SCL292Core.active(c,yr,m)&&operationalMonthEditable(m),allowed=[!SCL295.customReason(c,m),SCL297.availableDealMonths(c.id).includes(m),!!(c.initialPlanLocked&&Number(state.turnover)>0&&editable&&sponsoredEligible(c,m))];
@@ -55598,6 +55598,10 @@ body.scl295-pharmacy #negotiationModal .k3c-chip.on,body.scl295-pharmacy #negoti
 .kp-lay .kp-lm button.cur{background:#2459e0!important;color:#fff!important}
 .kp-lst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px}
 .kp-la{all:unset;cursor:pointer;color:#2459e0;font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+/* v383 · μικρά ράφια με μπλοκ (αρχική, καρτέλα θέσης) */
+.scl391-sh i.bl,#scl392 .k392.pos .sh i.bl{display:flex!important;gap:2px;background:none!important;box-shadow:none!important;padding:0!important}
+.scl391-sh i.bl u,#scl392 .k392.pos .sh i.bl u{flex:1 1 0;min-width:0;height:100%;display:block;text-decoration:none;background:var(--scl391-deal,#2459e0);color:#fff;border-radius:4px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;box-sizing:border-box;line-height:inherit}
+#scl392 .k392.pos .sh i.bl u{background:#2459e0}
 /* v382 · χορηγία: ανοιχτό μπλοκ με μπλε γραμμή από κάτω· τα ράφια του θέματος σε πετρόλ */
 #k6Pos .kp-lb{background:#eef2ff;color:#1e3a8a;box-shadow:inset 0 -3px 0 #2459e0}
 #k6Pos .kp-lb i{background-image:radial-gradient(circle,#1e3a8a 1px,transparent 1.3px)}
@@ -56324,6 +56328,8 @@ function autoHomes(items,N){const rows=planRows(items,N),homes=Array.from({lengt
 function dealPlan(n,m,N,brand){const k=n.k3||null,mt=(m!=null&&n.monthlyContentChanges!==false&&n.monthlyProducts&&n.monthlyProducts[m])||'',base=String(n.products||'').trim();
  const other=!!(mt&&String(mt).trim()!==base),items=other?planItems(null,mt,brand):planItems(k,base,brand),homes=(!other&&k)?layHomes(items,N,k.layout):null;
  return {items,rows:homes?layFill(homes):planRows(items,N),homes,own:!!homes};}
+// v383 · τα ράφια μιας συμφωνίας όπως τα βλέπει το φαρμακείο, για την αρχική και την καρτέλα θέσης
+K3.dealShelves=function(c,deal,m){try{let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,[m]))||4;}catch(e){}const pl=dealPlan(deal,m,N,dealBrand(deal));return pl.rows?pl.rows.map(r=>r.map(it=>it.t)):null;}catch(e){return null;}};
 function dealN(d,c){let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,C0.months(d.data)))||4;}catch(e){}return N;}
 function dealBrand(n){const k=n.k3||{};return (k.brands||[]).map(x=>x.name).join(' + ')||n.brand||'';}
 /* v382 · χορηγία ραφιών: τα μπλοκ μοιράζονται μόνο στα ράφια της χορηγίας (N = όσα ράφια πήρε). */
@@ -57046,7 +57052,8 @@ function shelvesFor(c,m){
  const out=Array.from({length:n},()=>({k:'',t:''}));let chip=null;
  if(c.type==='hq'){const o=out.slice(0,4);o.forEach(x=>x.k='pp');return {rows:o,chip:null};}
  let deal=null;try{deal=window.SCL297Core&&window.SCL297Core.at(c,m);}catch(e){}
- if(deal){const b=String(deal.brand||deal.supplier||'');out.forEach(x=>{x.k='b';x.t=b;});return {rows:out,chip:{k:'deal',t:'Συμφωνία · οθόνη και ράφια'}};}
+ if(deal){const b=String(deal.brand||deal.supplier||'');let bl=null;try{bl=window.SCL380&&window.SCL380.dealShelves?window.SCL380.dealShelves(c,deal,m):null;}catch(e){}
+  out.forEach((x,i)=>{x.k='b';x.t=b;if(bl&&bl[i]&&bl[i].length)x.b=bl[i];});return {rows:out,chip:{k:'deal',t:'Συμφωνία · οθόνη και ράφια'}};}
  let sp=[];try{sp=(typeof sponsoredForMonth==='function'?sponsoredForMonth(c,m):[]).filter(s=>s.status!=='cancelled');}catch(e){}
  if(sp.length&&window.SCL290Core){const s=sp.reduce((a,b)=>window.SCL290Core.shelfCount(b.shelves)>window.SCL290Core.shelfCount(a.shelves)?b:a),k=Math.min(n,window.SCL290Core.shelfCount(s.shelves)||0);
   for(let i=0;i<k;i++){out[i].k='s';out[i].t=String(s.brand||'');}
@@ -57065,7 +57072,7 @@ function cards(m){
   if(nx)nx.classList.toggle('scl391-same',!!(now&&nb&&now.textContent.trim()===nb.textContent.trim()));
   const info=shelvesFor(c,m),sig=JSON.stringify(info);
   let sh=stage.querySelector('.scl391-sh');
-  if(!sh||sh.dataset.sig!==sig){if(sh)sh.remove();sh=document.createElement('div');sh.className='scl391-sh'+(info.rows.length>6?' many':'');sh.dataset.sig=sig;sh.setAttribute('aria-hidden','true');sh.innerHTML=info.rows.map(r=>'<i class="'+r.k+'">'+E(r.t)+'</i>').join('');stage.append(sh);}
+  if(!sh||sh.dataset.sig!==sig){if(sh)sh.remove();sh=document.createElement('div');sh.className='scl391-sh'+(info.rows.length>6?' many':'');sh.dataset.sig=sig;sh.setAttribute('aria-hidden','true');sh.innerHTML=info.rows.map(r=>r.b?'<i class="'+r.k+' bl" title="'+E(r.b.join(' · '))+'">'+(r.b.length>2?[r.b[0],'+'+(r.b.length-1)]:r.b).map(t=>'<u>'+E(t)+'</u>').join('')+'</i>':'<i class="'+r.k+'">'+E(r.t)+'</i>').join('');stage.append(sh);}
   let tags=el.querySelector('.scr-tags');if(!tags){tags=document.createElement('div');tags.className='scr-tags';el.append(tags);}
   tags.querySelectorAll('.tag').forEach(t=>{const x=t.textContent.trim();if(/^(Βασικό πρόγραμμα|Από τα κεντρικά|Καμπάνια|Θεματική|Συμφωνία προμηθευτή)$/.test(x)||(/^Ράφια\s*·/.test(x)&&info.chip&&info.chip.k==='shelf'))t.classList.add('scl391-hide');});
   const dev=el.querySelector('.device');let chip=info.chip;
@@ -57348,12 +57355,12 @@ function build(root){
   ln+='<button type="button" class="c '+k+(allPast?' past':'')+(on?' on':'')+'" style="grid-column:span '+span+'" data-scl392-m="'+m+'" data-span="'+span+'" aria-pressed="'+on+'" aria-label="'+E(x.name+(span>1?'–'+ms[e].name:'')+' · '+x.label+(sub2?' · '+sub2:''))+'">'+(x.lock&&allPast?LOCK:'')+'<b>'+E(x.label)+'</b>'+(sub2?'<small>'+E(sub2)+'</small>':'')+'</button>';m=e;}
  // ο μήνας
  const k=cellKind(sel),cardId=sel.btn.dataset.card,S=window.SCL391,c=S&&S.cardData?S.cardData(cardId):null;
- let sh='';try{if(c&&S){const r=S.shelvesFor(c,sel.m).rows||S.shelvesFor(c,sel.m);const rows=Array.isArray(r)?r:(r.rows||[]);sh='<div class="sh'+(rows.length>6?' many':'')+'">'+rows.map(x=>'<i class="'+(x.k||'')+'">'+E(x.t||'')+'</i>').join('')+'</div>';}}catch(e){}
+ let sh='';try{if(c&&S){const r=S.shelvesFor(c,sel.m).rows||S.shelvesFor(c,sel.m);const rows=Array.isArray(r)?r:(r.rows||[]);sh='<div class="sh'+(rows.length>6?' many':'')+'">'+rows.map(x=>x.b?'<i class="'+(x.k||'')+' bl" title="'+E(x.b.join(' · '))+'">'+(x.b.length>3?x.b.slice(0,2).concat('+'+(x.b.length-2)):x.b).map(t=>'<u>'+E(t)+'</u>').join('')+'</i>':'<i class="'+(x.k||'')+'">'+E(x.t||'')+'</i>').join('')+'</div>';}}catch(e){}
  const L=c&&c.screenFormat&&c.screenFormat!=='vertical',theme=T(sum&&sum.querySelector('.scl313-theme'))||sel.label,monthTitle=T(sum&&sum.querySelector('.scl321b-now h3'));
  const srcEl=sum&&sum.querySelector('.scl313-source'),amount=sum&&(sum.querySelector('.scl3238-deal-card .scl310-private-amount')||sum.querySelector('.scl321c-kv .scl310-private-amount')),next=T(sum&&sum.querySelector('.scl313-next')).replace(/^Μετά:\s*/,'');
  const kcs=[];if(k==='deal')kcs.push('<span class="kc deal">Συμφωνία</span>');else{if(srcEl)kcs.push('<span class="kc'+(sel.kind==='custom'?' custom':'')+'">'+E(T(srcEl))+'</span>');if(sel.shelf)kcs.push('<span class="kc shelf">'+E(sel.shelf.replace(/^Ράφια\s*·\s*/,'Χορηγία ραφιών · '))+'</span>');if(sel.pre)kcs.push('<span class="kc pre">Προσυμφωνία</span>');if(sel.req)kcs.push('<span class="kc req">'+E(sel.req)+'</span>');}
  const facts=[];if(amount)facts.push('<div><small>Ποσό</small><b>'+amount.outerHTML+'</b></div>');if(sel.deadline)facts.push('<div><small>Αλλαγές</small><b>'+E(sel.deadline)+(sel.lock?' · κλειστό':'')+'</b></div>');if(next)facts.push('<div><small>Μετά</small><b>'+E(next)+'</b></div>');
- const pg=sum&&sum.querySelector('[data-scl295="planogram"]'),pgBtn=pg?'<button type="button" class="pgb" data-scl392-t="'+tg(pg)+'"><i aria-hidden="true"></i>Πλανόγραμμα</button>':'';
+ const pg=sum&&sum.querySelector('[data-scl295="planogram"]'),pgBtn=pg?'<button type="button" class="pgb" data-scl392-t="'+tg(pg)+'"><i aria-hidden="true"></i>Πλανόγραμμα</button>':(k==='deal'&&typeof renderPlanogramModal==='function'?'<button type="button" class="pgb" data-scl392-pg="'+E(cardId)+'" data-m="'+sel.m+'"><i aria-hidden="true"></i>Πλανόγραμμα</button>':'');
  const hasPlan=!!(S&&S.ready&&S.ready());
  const pos='<div class="k392 pos'+(hasPlan?'':' noplan')+'"><div class="st"><div class="dev'+(L?' L':'')+(k==='deal'?' deal':' tpl')+'"><div><small>'+(k==='deal'?'ΣΥΜΦΩΝΙΑ':'ΘΕΜΑ')+'</small><b>'+E(k==='deal'?theme.split(' · ')[0]:theme)+'</b></div></div>'+sh+pgBtn+'</div><div class="mid"><span class="eye">'+E(monthTitle||sel.name)+'</span><h3>'+E(theme)+'</h3>'+(kcs.length?'<div class="kcs">'+kcs.join('')+'</div>':'')+(facts.length?'<div class="facts">'+facts.join('')+'</div>':'')+'</div>'+(hasPlan?'<div class="pl"><div class="plh"><span class="eye">Πού είναι η θέση</span><button type="button" data-scl392="pop">Μεγάλη και 3D ›</button></div><div class="host" data-card="'+E(cardId)+'"></div></div>':'')+'</div>';
  // ενέργειες: κάθε κάρτα πατάει το υπάρχον κουμπί της παλιάς καρτέλας
@@ -57393,6 +57400,7 @@ function run(){
  const host=v.querySelector('.pl .host');if(host&&window.SCL391)try{window.SCL391.plan(host,150,b.cardId);}catch(e){}
 }
 document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('#scl392');if(!v)return;
+ {const g=e.target.closest('[data-scl392-pg]');if(g){e.preventDefault();e.stopPropagation();try{renderPlanogramModal(g.dataset.scl392Pg,Number(g.dataset.m));}catch(err){console.warn('scl383',err);}return;}}
  const t=e.target.closest('[data-scl392-t]');if(t){e.preventDefault();e.stopPropagation();const el=targets[Number(t.dataset.scl392T)];if(el&&document.contains(el)){const rq=el.matches('.scl374-mchip');el.click();/* v364 · το αίτημα ανοίγει σε δική του σελίδα: η καρτέλα κλείνει για να φανεί */if(rq)setTimeout(()=>{if(document.body.classList.contains('scl374-on')&&document.body.classList.contains('scl313-sheet-open')){const x=document.getElementById('scl313Close');if(x)x.click();}},60);}return;}
  const c=e.target.closest('[data-scl392-m]');if(c){e.preventDefault();e.stopPropagation();const span=Number(c.dataset.span)||1,r=c.getBoundingClientRect(),m=Number(c.dataset.scl392M)+Math.min(span-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*span)));
   const btn=[...document.querySelectorAll('#scl313Sheet .scl313-month-row [data-scl313="month"]')].find(x=>Number(x.dataset.month)===m);if(btn)btn.click();return;}
