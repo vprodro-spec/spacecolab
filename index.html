@@ -55982,17 +55982,25 @@ function titleHintHTML(d){
  const n=d.data,k=n.k3,ms=C0.months(n),monthly=n.monthlyContentChanges!==false&&ms.length>1,bn=(k.brands||[]).map(b=>b.name).join(' + ')||'Brand',t=String(n.subline||'').trim();
  const price=root.SCLP?root.SCLP.n(root.SCLP.get('deal',root.SCLP.category(d.card))):'30';
  if(monthly)return 'Κάθε μήνας με άλλο τίτλο είναι νέο υλικό και ξεχωριστή περίοδος ('+E(price)+' € διαχείριση η καθεμία). <button type="button" class="k6-link" data-k6="fixed">Ίδιος τίτλος σε όλους τους μήνες</button>';
- return (t?'Στο πρόγραμμα θα φαίνεται «'+E(bn)+' · '+E(t)+'».':'Το όνομα του βίντεο. Φαίνεται στο πρόγραμμα δίπλα στο Brand. Ένας τίτλος = ένα υλικό.')+(ms.length>1?' Ίδιος τίτλος σε όλους τους μήνες = ένα υλικό. <button type="button" class="k6-link" data-k6="monthly">Άλλος τίτλος ανά μήνα</button>':'');
+ const auto=!d.edit&&d.kind==='deal'&&t&&t===UI.autoTitle,manual=!d.edit&&d.kind==='deal'&&t&&UI.autoFor===n.id&&t!==UI.autoTitle;
+ return (t?'Στο πρόγραμμα θα φαίνεται «'+E(bn)+' · '+E(t)+'».'+(auto?' Βγήκε αυτόματα από όσα διάλεξες. Γράψε δικό σου μόνο αν το βίντεο έχει άλλο όνομα.':'')+(manual?' <button type="button" class="k6-link" data-k6="title-auto">Αυτόματος τίτλος</button>':''):'Το όνομα του βίντεο. Φαίνεται στο πρόγραμμα δίπλα στο Brand. Ένας τίτλος = ένα υλικό.')+(ms.length>1?' Ίδιος τίτλος σε όλους τους μήνες = ένα υλικό. <button type="button" class="k6-link" data-k6="monthly">Άλλος τίτλος ανά μήνα</button>':'');
 }
-// Προσυμπλήρωση τίτλου από τις σειρές: μόνο σε νέα συμφωνία και μόνο όσο δεν τον έχει γράψει ο ίδιος.
+// v379 · Ο τίτλος υλικού βγαίνει πάντα μόνος του, κωδικοποιημένος στα αγγλικά: σειρές (έως 3), MIX SERIES, MIX PRODUCTS, GENERAL.
+// Μόνο σε νέα συμφωνία με ένα υλικό και μόνο όσο δεν τον έχει γράψει ο ίδιος. Ο υπολογισμός περιόδων/χρεώσεων (dealKey) δεν αλλάζει.
+function autoTitleOf(k){
+ if(!k||!(k.brands||[]).length)return '';
+ const pr=k.products||[],U=[];for(const sn of (k.series||[]))if(pr.some(p=>p.s===sn)&&!U.includes(sn))U.push(sn);
+ let loose=false;for(const q of pr){if(q.s&&U.includes(q.s))continue;const g=q.free||q.o?'':String(q.g||'');if(g){if(!U.includes(g))U.push(g);}else loose=true;}
+ if(!U.length)return loose?'MIX PRODUCTS':'GENERAL';
+ return U.length<=3?U.join(' + ').slice(0,60):'MIX SERIES';
+}
 function autoTitle(d){
  try{if(!isV3(d)||d.kind!=='deal'||d.edit||F().review)return;const n=d.data,k=n.k3;
   if(UI.autoFor!==n.id){UI.autoFor=n.id;UI.autoTitle='';}
   if(n.monthlyContentChanges!==false&&C0.months(n).length>1)return;
   const el=fieldEl('subline');if(!el)return;
-  let want=(k.series||[]).filter(s=>(k.products||[]).some(p=>p.s===s)).join(' + ').slice(0,60);const cur=String(n.subline||'');
-  if(!want){const gs=[...new Set((k.products||[]).filter(p=>!p.free).map(p=>p.s||p.g||''))];if(gs.length&&gs.length<=3&&gs.every(Boolean)&&!(k.products||[]).some(p=>p.free))want=gs.join(' + ').slice(0,60);}
-  if(cur!==''&&cur!==UI.autoTitle)return;
+  const want=autoTitleOf(k),cur=String(n.subline||'');
+  if(cur!==''&&cur!==UI.autoTitle){const h0=document.getElementById('k6TitleHint');if(h0)h0.innerHTML=titleHintHTML(d);return;}
   if(cur!==want){UI.autoTitle=want;el.value=want;el.dispatchEvent(new Event('input',{bubbles:true}));}
   const h=document.getElementById('k6TitleHint');if(h)h.innerHTML=titleHintHTML(d);
  }catch(e){}
@@ -56077,6 +56085,7 @@ window.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('#negotiationModal [data-k6],#sponsoredModal [data-k6]');if(!b||!PH())return;const d=cur();if(!d)return;const a=b.dataset.k6;
  if(a==='cal-one'){e.preventDefault();e.stopImmediatePropagation();const m0=C0.months(d.data)[0];UI.calHint='';UI.anchor=m0;UI.anchorFor=d.data.id;setPeriod(m0,1);const ci=document.getElementById('k6CalInfo'),cc=cardOf(d.card);if(ci&&cc)ci.innerHTML=calInfoHTML(cur()||d,cc);return;}
+ if(a==='title-auto'){e.preventDefault();e.stopImmediatePropagation();const el=fieldEl('subline');if(el){UI.autoTitle='';el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{const dd=cur();if(dd)autoTitle(dd);},0);}return;}
  if(a==='pg-preview'){e.preventDefault();e.stopImmediatePropagation();const c=cardOf(d.card),pm=document.getElementById('planogramModal');if(!c||!pm||d.kind!=='deal')return;
   // v378 · προεπισκόπηση από τη φόρμα: το ίδιο παράθυρο που ανοίγει το φαρμακείο, με ό,τι έχει τώρα η φόρμα. Δεν αποθηκεύει τίποτα.
   try{pgDeal(c,d.data,C0.months(d.data)[0]);pm.classList.add('k6-top');openModal('planogramModal');const setSub=()=>{if(!pm.classList.contains('k6-top')||!pm.classList.contains('open'))return;const st=pgSub();if(st){if(st.dataset.k6sub==null)st.dataset.k6sub=st.textContent;st.textContent='Προεπισκόπηση · έτσι θα το βλέπει το φαρμακείο.';}};setSub();setTimeout(setSub,150);setTimeout(setSub,600);}catch(err){console.warn('scl378 preview',err);}return;}
