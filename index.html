@@ -55706,7 +55706,7 @@ K3.reserve=async function(c,d,year,kind,extra){
  if(!/^[A-Z0-9]{2,20}$/.test(sc))throw Error(kind==='market'?'Ο προμηθευτής δεν έχει κωδικό. Ζήτησε από τα Κεντρικά να τον ορίσουν.':'Ο κωδικός προμηθευτή δεν είναι έγκυρος. Γράψε το όνομα με γράμματα.');
  if(!/^[A-Z0-9]{2,20}$/.test(bc))throw Error(kind==='market'?'Το Brand δεν έχει κωδικό. Ζήτησε από τα Κεντρικά να τον ορίσουν.':'Ο κωδικός Brand δεν είναι έγκυρος.');
  const items=rows.map((r,i)=>({grp:i,first_month:r.month,supplier_code:sc,brand_code:bc}));
- const meta=kind==='market'?{kind:'market',request_id:extra?.request_id||null}:{kind:'local',supplier:{name:k.supplier?.name||'',new:!k.supplier?.id},brands:(k.brands||[]).map(b=>b.name),brand_free:(k.brands||[]).filter(b=>b.free).map(b=>b.name),months:C0.months(d)};
+ const meta=kind==='market'?{kind:'market',request_id:extra?.request_id||null}:{kind:'local',supplier:{name:k.supplier?.name||'',new:!k.supplier?.id},brands:(k.brands||[]).map(b=>b.name),brand_free:(k.brands||[]).filter(b=>b.free).map(b=>b.name),brand_alt:(k.brands||[]).filter(b=>b.rs).map(b=>({name:b.name,id:b.id,registry:b.rs})),months:C0.months(d)};
  const res=await rpc('scl380_ph_reserve',{p_token:token(),p_year:year,p_position_id:c.id,p_deal_id:String(d.id),p_items:items,p_meta:meta});
  const files=(res.files||[]).map(f=>({grp:f.grp,base:f.base}));
  d.k3={...(d.k3||{}),v:3,files};
@@ -55758,7 +55758,7 @@ function mmAdd(d,x,m){
 }
 // Brand του υλικού με ένα πάτημα, από τα Brands του προμηθευτή της συμφωνίας.
 function mmBrandPick(d,id){
- const k=d.data.k3,z=(UI.siblings||[]).find(q=>String(q.id)===String(id));if(!z)return;UI.err='';
+ const k=d.data.k3,z=(UI.siblings||[]).find(q=>String(q.id)===String(id))||(k.brands||[]).find(q=>!q.free&&String(q.id)===String(id));if(!z)return;UI.err='';
  const has=(k.brands||[]).findIndex(b=>String(b.id)===String(id)),nb={id:z.id,name:z.name,code:z.code,scopes:z.scopes||[]};
  const wipe=()=>{k.series=[];k.products=[];k.categories=[];k.subcategories=[];delete k.layout;};
  if(UI.mmMix||(k.brands||[]).length>1){if(has>=0){if(k.brands.length>1){k.brands.splice(has,1);k.products=(k.products||[]).filter(q=>q.b!==z.id);}}else k.brands.push(nb);}
@@ -55770,7 +55770,7 @@ function mmIdentityHTML(d,x){
  if(!sibs||UI.mmFree||b.some(q=>q.free)){ // χωρίς λίστα Brands (προμηθευτής εκτός μητρώου) ή «δεν είναι εδώ»: η γνωστή αναζήτηση, χωρίς το κομμάτι του προμηθευτή
   let h=identityHTML0(d);const cut=h.lastIndexOf('<span class="k3c-lbl">Προμηθευτής');if(cut>0)h=h.slice(0,cut)+'</div>';
   return sibs?h.replace(/<\/div>$/,'<p class="k389-bh"><button type="button" class="k6-link" data-k6="mm-free">‹ Πίσω στα Brands '+E(sup.name)+'</button></p></div>'):h;}
- const mix=UI.mmMix||b.length>1,list=sibs.slice().sort((p,q)=>String(p.name).localeCompare(String(q.name))),lim=UI.sibAll?200:14,show=list.filter((q,ix)=>ix<lim||b.some(y=>String(y.id)===String(q.id)));
+ const mix=UI.mmMix||b.length>1,list=sibs.concat(b.filter(y=>!y.free&&!sibs.some(q=>String(q.id)===String(y.id)))).sort((p,q)=>String(p.name).localeCompare(String(q.name))),lim=UI.sibAll?200:14,show=list.filter((q,ix)=>ix<lim||b.some(y=>String(y.id)===String(q.id)));
  let h='<div class="k3c-block" id="k3cIdentity"><div class="k389-br" role="group" aria-label="Brand για το Υλικό '+(i+1)+'">'+show.map(q=>{const on=b.some(y=>String(y.id)===String(q.id));return '<button type="button" class="'+(on?'on':'')+'" data-k6="mm-brand" data-id="'+E(String(q.id))+'" aria-pressed="'+on+'">'+E(q.name)+'</button>';}).join('')+(list.length>show.length?'<button type="button" class="more" data-k6="mm-ball">και άλλα '+(list.length-show.length)+'</button>':'')+'<button type="button" class="mx'+(mix?' on':'')+'" data-k6="mm-mix" aria-pressed="'+mix+'">'+(mix?'✓ Μείγμα Brands':'＋ Μείγμα Brands')+'</button></div>';
  h+='<p class="k389-bh">'+(!b.length?'<b>Ποιο Brand παίζει '+E(rng)+';</b> Πάτα ένα. Αν είναι το ίδιο με πριν, διάλεξε μετά άλλα προϊόντα δεξιά.':mix?'Μείγμα: πάτα όσα Brands θέλεις. Στο όνομα αρχείου μπαίνει <b>MIX</b>.':'Τα Brands του '+E(sup.name)+'. Πάτα άλλο για να αλλάξει το Brand αυτού του υλικού.')+' <button type="button" class="k6-link" data-k6="mm-free">Δεν είναι εδώ το Brand</button></p>';
  if(UI.err)h+='<p class="k3c-err" role="alert">'+E(UI.err)+'</p>';
@@ -56096,10 +56096,11 @@ function pendFix(r,c,q){
 }
 /* --- φόρμα: «Ξέρω μόνο την εταιρία» --- */
 function pendCompanies(){const cos=[];for(const x of UI.results||[]){const list=x.suppliers&&x.suppliers.length?x.suppliers:(x.supplier?[x.supplier]:[]);for(const s of list){if(!s||!s.name)continue;let o=cos.find(z=>String(z.id||z.name)===String(s.id||s.name));if(!o){o={...s,brandNames:[]};cos.push(o);}if(!o.brandNames.includes(x.name))o.brandNames.push(x.name);}}return cos;}
+function pendSegHTML(on){return '<span class="kpd-q">Ξέρεις τι θα προβάλει η εταιρία;</span><div class="kpd-seg" role="group" aria-label="Ξέρεις τι θα προβάλει η εταιρία;"><button type="button"'+(on?'':' class="on"')+' aria-pressed="'+(!on)+'" data-kpd="mode" data-v="0"><b>Ναι, ορίζω το υλικό τώρα</b><small>Brand και προϊόντα. Βγαίνει όνομα αρχείου.</small></button><button type="button"'+(on?' class="on"':'')+' aria-pressed="'+on+'" data-kpd="mode" data-v="1"><b>Όχι ακόμα, κλείνω μόνο τους μήνες</b><small>Εταιρία, μήνες και ποσό. Το υλικό όταν το μάθεις.</small></button></div>';}
 function pendIdentityHTML(d){
  const k=d.data.k3,sup=k.supplier,has=!!(sup&&String(sup.name||'').trim()),edit=!!d.edit;
  let h='<div class="k3c-block kpd-id" id="k3cIdentity">';
- if(!edit)h+='<div class="kpd-seg" role="group" aria-label="Τι ξέρεις"><button type="button" aria-pressed="false" data-kpd="mode" data-v="0">Ξέρω το Brand</button><button type="button" class="on" aria-pressed="true" data-kpd="mode" data-v="1">Ξέρω μόνο την εταιρία</button></div>';
+ if(!edit)h+=pendSegHTML(true);
  if(has&&!UI.pendPick){h+='<div class="kpd-co"><b>'+E(sup.name)+'</b>'+(sup.id?'<i>Στο μητρώο</i>':'<i class="f">με το χέρι · θα το ελέγξουν τα Κεντρικά</i>')+(edit?'':'<button type="button" class="k6-link" data-kpd="co-change">Αλλαγή</button>')+'<small>Το Brand και τα προϊόντα τα ορίζεις όταν τα μάθεις. Ως τότε οι μήνες είναι κλεισμένοι για την εταιρία.</small></div>';}
  else{
   h+='<span class="k3c-lbl" style="margin-top:0">Εταιρία *</span><div class="k3c-field"><input class="k3c-search" id="k3cBrandQ" type="search" autocomplete="off" placeholder="Γράψε την εταιρία ή ένα Brand της, π.χ. AVENE" value="'+E(UI.q)+'" aria-label="Αναζήτηση εταιρίας">';
@@ -56207,7 +56208,11 @@ document.addEventListener('click',e=>{
 #negotiationModal.k389-one #k389Row .k389-h,#negotiationModal.k389-one #k389Row .k389-b{display:none!important}
 #negotiationModal.k389-cut .scl316-footer [data-scl297="save-pre"],#negotiationModal.k389-cut .scl316-footer [data-scl297="proposal"],#negotiationModal.kpd-on .scl316-footer [data-scl297],#negotiationModal.kpd-on #k389Row,#negotiationModal.kpd-on #k389Sup,#negotiationModal.kpd-on #scl394Seg{display:none!important}
 #negotiationModal.kpd-on .k6-row:has(#k6DPos),#negotiationModal.kpd-on .scl3235-removal{display:none!important}
+.kpd-q{display:block;font-size:15px;font-weight:750;color:#0f1630;margin:0 0 8px}
 .kpd-seg{display:flex;gap:6px;padding:4px;border-radius:14px;background:#f1f2f6;margin:0 0 14px}
+#negotiationModal .kpd-seg button{flex-direction:column!important;gap:2px;padding:10px 12px!important;line-height:1.3}
+.kpd-seg button b{font-size:14px;font-weight:700}.kpd-seg button small{font-size:12px;font-weight:500;color:#6b7190}
+@media (max-width:560px){.kpd-seg{flex-direction:column}}
 .kpd-seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:650;color:#59607a;min-height:44px;display:flex;align-items:center;justify-content:center}
 #negotiationModal .kpd-seg button{background:transparent!important;color:#59607a!important;border:0!important}
 #negotiationModal .kpd-seg button.on{background:#fff!important;color:#0f1630!important;box-shadow:0 2px 6px rgba(15,22,48,.12),inset 0 0 0 1.5px #2459e0!important}
@@ -56290,20 +56295,23 @@ function identityHTML(d){
  if(d&&d.kind==='deal'&&d.pend)return pendIdentityHTML(d);
  const x=d&&d.kind==='deal'?(mmParts(d)||(d.cut?mmGet(d):null)):null;if(x)return mmIdentityHTML(d,x);
  const h=identityHTML0(d);
- if(d&&d.kind==='deal'&&!d.edit&&!d.cut&&PH())return h.replace('id="k3cIdentity">','id="k3cIdentity"><div class="kpd-seg" role="group" aria-label="Τι ξέρεις"><button type="button" class="on" aria-pressed="true" data-kpd="mode" data-v="0">Ξέρω το Brand</button><button type="button" aria-pressed="false" data-kpd="mode" data-v="1">Ξέρω μόνο την εταιρία</button></div>');
+ if(d&&d.kind==='deal'&&!d.edit&&!d.cut&&PH())return h.replace('id="k3cIdentity">','id="k3cIdentity">'+pendSegHTML(false));
  return h;}
 function identityHTML0(d){
  const k=d.data.k3,b=k.brands||[],sup=k.supplier,adding=UI.adding||!b.length;
  let h='<div class="k3c-block" id="k3cIdentity"><span class="k3c-lbl" style="margin-top:0">Brand *</span>';
  if(b.length)h+='<div class="k3c-chips">'+b.map((x,i)=>'<button type="button" class="k3c-chip on" data-k3c="brand-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(x.name)+'">'+E(x.name)+(x.free?' · με το χέρι':'')+' <span class="x" aria-hidden="true">✕</span></button>').join('')+(!adding&&!(k.options&&!(sup&&(sup.id||String(sup.name||'').trim())))?'<button type="button" class="k3c-chip" data-k3c="brand-add">+ Brand'+(sup&&sup.id?' της '+E(sup.name):' του ίδιου προμηθευτή')+'</button>':'')+'</div>';
- if(b.length>1&&d.kind!=='shelf')h+='<div class="k3c-note">Δύο ή περισσότερα Brands του ίδιου προμηθευτή → στο όνομα αρχείου μπαίνει <b>MIX</b>, όπως και στο Market.</div>';
+ if(b.length>1&&d.kind!=='shelf')h+='<div class="k3c-note">Δύο ή περισσότερα Brands → στο όνομα αρχείου μπαίνει <b>MIX</b>, όπως και στο Market.</div>';
  if(adding){
   h+='<div class="k3c-field" style="margin-top:'+(b.length?'10px':'0')+'"><input class="k3c-search" id="k3cBrandQ" type="search" autocomplete="off" placeholder="'+(b.length?'Άλλο Brand του ίδιου προμηθευτή…':'Γράψε το Brand, π.χ. AVENE')+'" value="'+E(UI.q)+'" aria-label="Αναζήτηση Brand">';
   if(UI.open&&UI.q.trim().length>=2){
    const sib=(sup&&sup.id&&UI.siblings)?UI.siblings.filter(x=>!b.some(y=>y.id===x.id)&&x.name.toUpperCase().includes(UI.q.trim().toUpperCase())):null;
    const list=sib||UI.results;
-   h+='<div class="k3c-pop" role="listbox">'+(UI.busy?'<div class="k3c-note" style="padding:10px">Αναζήτηση…</div>':'')+list.map((x,i)=>'<button type="button" class="k3c-opt" data-k3c="brand-pick" data-i="'+i+'" data-src="'+(sib?'sib':'res')+'"><span class="k3c-mono" data-bid="'+E(x.id)+'">'+E(String(x.name).slice(0,2))+'</span><span><b>'+E(x.name)+'</b>'+(x.hit&&x.hit.word?' <i class="k3c-hit">προϊόντα '+E(x.hit.word)+(Number(x.hit.n)>1?' · '+Number(x.hit.n):'')+'</i>':'')+'<small>'+E([x.supplier?(x.supplier.name+(x.supplier.test?' (δοκιμαστικός)':'')):(sib?sup.name:'Χωρίς προμηθευτή στο μητρώο'),(x.scopes||[]).map(s=>s.category).filter(Boolean).slice(0,2).map(t=>t.charAt(0)+t.slice(1).toLowerCase()).join(', ')].filter(Boolean).join(' · '))+'</small></span></button>').join('')+
-    (!UI.busy&&!list.length?'<div class="k3c-note" style="padding:10px">Δεν βρέθηκε στο μητρώο.</div>':'')+'<div class="k3c-sep"></div><button type="button" class="k3c-opt" data-k3c="brand-free"><span class="k3c-mono" style="background:#f2f2f5;color:#2459e0">+</span><span><b style="color:#2459e0">Δεν βρίσκω το Brand · «'+E(UI.q.trim())+'»</b><small>Γράφεται όπως το λέει ο προμηθευτής. Θα το ελέγξουν τα Κεντρικά.</small></span></button></div>';
+   const oth=sib?(UI.results||[]).map((x,i)=>({x,i})).filter(o=>!(UI.siblings||[]).some(y=>String(y.id)===String(o.x.id))&&!b.some(y=>String(y.id)===String(o.x.id))):[];
+   const cats=x=>(x.scopes||[]).map(s=>s.category).filter(Boolean).slice(0,2).map(t=>t.charAt(0)+t.slice(1).toLowerCase()).join(', ');
+   h+='<div class="k3c-pop" role="listbox">'+(UI.busy?'<div class="k3c-note" style="padding:10px">Αναζήτηση…</div>':'')+list.map((x,i)=>'<button type="button" class="k3c-opt" data-k3c="brand-pick" data-i="'+i+'" data-src="'+(sib?'sib':'res')+'"><span class="k3c-mono" data-bid="'+E(x.id)+'">'+E(String(x.name).slice(0,2))+'</span><span><b>'+E(x.name)+'</b>'+(x.hit&&x.hit.word?' <i class="k3c-hit">προϊόντα '+E(x.hit.word)+(Number(x.hit.n)>1?' · '+Number(x.hit.n):'')+'</i>':'')+'<small>'+E([x.supplier?(x.supplier.name+(x.supplier.test?' (δοκιμαστικός)':'')):(sib?sup.name:'Χωρίς προμηθευτή στο μητρώο'),cats(x)].filter(Boolean).join(' · '))+'</small></span></button>').join('')+
+    (oth.length?(list.length?'<div class="k3c-sep"></div><div class="k3c-note" style="padding:8px 10px 2px;font-weight:700">Άλλα Brands</div>':'')+oth.map(o=>'<button type="button" class="k3c-opt" data-k3c="brand-pick" data-i="'+o.i+'" data-src="res"><span class="k3c-mono" data-bid="'+E(o.x.id)+'">'+E(String(o.x.name).slice(0,2))+'</span><span><b>'+E(o.x.name)+'</b><small>'+E(cats(o.x)||'Brand')+'</small></span></button>').join(''):'')+
+    (!UI.busy&&!list.length&&!oth.length?'<div class="k3c-note" style="padding:10px">Δεν βρέθηκε στο μητρώο.</div>':'')+'<div class="k3c-sep"></div><button type="button" class="k3c-opt" data-k3c="brand-free"><span class="k3c-mono" style="background:#f2f2f5;color:#2459e0">+</span><span><b style="color:#2459e0">Δεν βρίσκω το Brand · «'+E(UI.q.trim())+'»</b><small>Γράφεται όπως το λέει ο προμηθευτής. Θα το ελέγξουν τα Κεντρικά.</small></span></button></div>';
   }
   h+='</div>';
  }
@@ -56409,7 +56417,10 @@ const prevOpen=openModal;openModal=function(id){const r=prevOpen.apply(this,argu
 
 async function searchBrands(q){
  const d=cur();if(!d)return;const k=d.data.k3;
- if(k.supplier&&k.supplier.id){if(UI.sibFor!==k.supplier.id){UI.busy=true;refreshParts();try{UI.siblings=await rpc('scl380_ph_supplier_brands',{p_token:token(),p_company_id:k.supplier.id});UI.sibFor=k.supplier.id;}catch(e){UI.siblings=[];}UI.busy=false;}refreshParts();return;}
+ if(k.supplier&&k.supplier.id){if(UI.sibFor!==k.supplier.id){UI.busy=true;refreshParts();try{UI.siblings=await rpc('scl380_ph_supplier_brands',{p_token:token(),p_company_id:k.supplier.id});UI.sibFor=k.supplier.id;}catch(e){UI.siblings=[];}UI.busy=false;}refreshParts();
+  // v393: το Brand μπορεί να έχει περάσει σε αυτή την εταιρία χωρίς να το ξέρει το μητρώο· ψάχνουμε και σε όλα
+  try{const res=await rpc('scl380_ph_brand_search',{p_token:token(),p_q:q});if(UI.q===q){UI.results=Array.isArray(res)?res:[];UI.focus='k3cBrandQ';refreshParts();}}catch(e){}
+  return;}
  UI.busy=true;refreshParts();
  try{const res=await rpc('scl380_ph_brand_search',{p_token:token(),p_q:q});if(UI.q===q){UI.results=Array.isArray(res)?res:[];}}catch(e){UI.results=[];UI.err='Η αναζήτηση δεν έγινε. Δοκίμασε ξανά.';}
  UI.busy=false;UI.focus='k3cBrandQ';refreshParts();
@@ -56418,8 +56429,17 @@ async function searchBrands(q){
 function lastSupplier(brandId){let hit=null;try{for(const c of state.cards)for(const d of [...(c.confirmedDeals||[]),...(c.preagreements||[])]){const k=d&&d.k3;if(k&&k.supplier&&k.supplier.id&&(k.brands||[]).some(b=>b.id===brandId))hit=k.supplier.id;}}catch(e){}return hit;}
 function pick(x,src){
  const d=cur();if(!d)return;const k=d.data.k3;UI.err='';
+ const mmMode=d.kind==='deal'&&!!(mmParts(d)||d.cut);
+ // v393: η εταιρία της συμφωνίας είναι αυτή που λέει το φαρμακείο. Αν το μητρώο έχει το Brand αλλού, το κρατάμε σημείωση (rs) για τα Κεντρικά.
+ let rs='';
+ if(src!=='sib'&&k.supplier&&(k.supplier.id||String(k.supplier.name||'').trim())&&(k.brands.length||mmMode)){
+  const reg=(x.suppliers&&x.suppliers.length?x.suppliers:(x.supplier?[x.supplier]:[]));
+  if(reg.length&&!reg.some(o=>k.supplier.id&&o.id===k.supplier.id))rs=reg.map(o=>o.name).join(' / ');
+  x={...x,supplier:k.supplier,suppliers:null};src='sib';}
  if(src==='sib')x={...x,supplier:k.supplier};
  if((k.brands||[]).some(b=>!b.free&&b.id===x.id))return;
+ if(mmMode&&!UI.mmMix&&k.brands.length){k.brands=[];k.series=[];k.products=[];k.categories=[];k.subcategories=[];delete k.layout;}
+ if(mmMode)UI.mmFree=false;
  const opts=(x.suppliers&&x.suppliers.length?x.suppliers:(x.supplier?[x.supplier]:[])).map(o=>({id:o.id,name:o.name,code:o.code,test:!!o.test}));
  let xs=opts.length===1?opts[0]:null;
  if(k.brands.length&&k.supplier&&k.supplier.id&&opts.some(o=>o.id===k.supplier.id))xs=k.supplier;
@@ -56427,7 +56447,7 @@ function pick(x,src){
   if(k.supplier&&k.supplier.id&&(!xs||xs.id!==k.supplier.id)){UI.err='Το '+x.name+' δεν ανήκει στον '+k.supplier.name+'. Ένα υλικό μπορεί να έχει Brands μόνο ενός προμηθευτή.';UI.focus='k3cBrandQ';refreshParts();return;}
   if((!k.supplier||!k.supplier.id)&&xs){UI.err='Το '+x.name+' ανήκει στον '+xs.name+', ενώ η συμφωνία έχει άλλον προμηθευτή.';UI.focus='k3cBrandQ';refreshParts();return;}
  }
- k.brands.push({id:x.id,name:x.name,code:x.code,scopes:x.scopes||[]});
+ k.brands.push(rs?{id:x.id,name:x.name,code:x.code,scopes:x.scopes||[],rs}:{id:x.id,name:x.name,code:x.code,scopes:x.scopes||[]});
  if(!k.brands.slice(0,-1).length){k.supplier=xs?{id:xs.id,name:xs.name,code:xs.code,test:!!xs.test}:(k.supplier&&!k.supplier.id?k.supplier:null);k.options=opts.length>1?opts:null;k.other=false;
   if(k.options&&!k.supplier){const prev=lastSupplier(x.id);const o=prev&&k.options.find(z=>z.id===prev);if(o)k.supplier={...o};}}
  UI.q='';UI.open=false;UI.adding=false;UI.results=[];sync(d);refreshParts();loadSiblings();
