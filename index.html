@@ -56345,7 +56345,8 @@ function dsHTML(){
 function dsDraw(keep){
  const pr=document.getElementById('scl295Profile');if(!pr||!PH())return;if(pr.querySelector('h2')&&/Ετήσιος τζίρος/.test(pr.querySelector('h2').textContent)){const o=document.getElementById('kdsSet');if(o)o.remove();return;} // όσο αλλάζει ο τζίρος
  const act=document.activeElement,fk=keep&&act&&act.dataset&&act.dataset.kds?[act.dataset.kds,act.dataset.i]:null;
- const old=document.getElementById('kdsSet'),h=dsHTML();if(old){if(old.outerHTML!==h)old.outerHTML=h;}else pr.insertAdjacentHTML('beforeend',h);
+ // Συγκρίνουμε με ό,τι ζωγραφίσαμε εμείς την τελευταία φορά, όχι με τη σελίδα: άλλα κομμάτια (π.χ. η απόκρυψη ποσών) αλλάζουν την κάρτα και θα την ξαναζωγραφίζαμε συνέχεια.
+ const old=document.getElementById('kdsSet'),h=dsHTML();if(old){if(DS.last!==h)old.outerHTML=h;}else pr.insertAdjacentHTML('beforeend',h);DS.last=h;
  if(fk){const el=document.querySelector('#kdsSet [data-kds="'+fk[0]+'"]'+(fk[1]!==undefined?'[data-i="'+fk[1]+'"]':''));if(el)el.focus();}
 }
 function dsTouch(){DS.dirty=true;DS.msg='';DS.err='';}
@@ -56354,7 +56355,10 @@ async function dsSave(){
  if(c.tiers.length!==(DS.cfg.tiers||[]).length){DS.err='Δύο κλιμάκια έχουν τους ίδιους μήνες. Άλλαξε το ένα.';dsDraw();return;}
  if(c.early.length!==(DS.cfg.early||[]).length){DS.err='Σε ένα διάστημα η αρχή είναι μετά το τέλος, ή λείπει ημερομηνία.';dsDraw();return;}
  DS.busy=true;DS.err='';DS.msg='';dsDraw();const prev=state.dealDiscounts,dirty=SCL290.dirty;
- try{if(SCL290.saving)await SCL290.saving;clearTimeout(SCL_ROUTING.saveTimer);state.dealDiscounts=c;SCL290.dirty=true;await sclSaveNow();DS.cfg=c;DS.dirty=false;DS.msg='Αποθηκεύτηκε.';}
+ try{if(SCL290.saving)await SCL290.saving;clearTimeout(SCL_ROUTING.saveTimer);state.dealDiscounts=c;SCL290.dirty=true;
+  // η αποθήκευση ελέγχεται ρητά: αν η βάση αρνηθεί, το λέμε και δεν γράφουμε «Αποθηκεύτηκε»
+  if(root.SCL326&&root.SCL326.saveCurrent){const r=await root.SCL326.saveCurrent();if(r&&r.error)throw Error(r.error.message||'σφάλμα αποθήκευσης');}else await sclSaveNow();
+  DS.cfg=c;DS.dirty=false;DS.msg='Αποθηκεύτηκε.';}
  catch(e){state.dealDiscounts=prev;SCL290.dirty=dirty;DS.err='Δεν αποθηκεύτηκε: '+(e&&e.message||e);}
  DS.busy=false;dsDraw();
 }
