@@ -56116,6 +56116,7 @@ function pendLaterHTML(d,c,year){
  const ms=C0.months(d.data),A=A2();
  return '<h4>Το υλικό θα οριστεί αργότερα</h4><p>Όσο δεν έχει οριστεί υλικό, η οθόνη παίζει <b>το θέμα του μήνα</b>. Όνομα αρχείου και κόστος διαχείρισης μπαίνουν όταν ορίσεις υλικό.</p><div class="kpd-dl">'+ms.map(m=>'<div><b>'+E(MNL[m])+'</b><span>υλικό έως <b>'+E(dmy(A?A.cutoff(year,m):C0.deadline(year,m)))+'</b></span></div>').join('')+'</div><p>Μόλις ορίσεις το πρώτο υλικό, συνεχίζει και στους επόμενους μήνες μέχρι να ορίσεις άλλο.</p>';
 }
+let PEND_TOT=null;
 function pendDraw(d){
  const modal=document.getElementById('negotiationModal');if(!modal)return;
  if(d&&!d.pend&&d.kind==='deal'&&d.edit&&d.edit.type==='preagreement'&&firm(d.data)){d.pend=true;const a=document.getElementById('k3cIdentity');if(a)a.outerHTML=identityHTML(d);}
@@ -56126,13 +56127,16 @@ function pendDraw(d){
  if(lab&&lab.firstChild&&lab.firstChild.nodeType===3){if(lab.dataset.kpd0===undefined)lab.dataset.kpd0=lab.firstChild.textContent;const w=on?'Με ποιον κλείνεις':lab.dataset.kpd0;if(lab.firstChild.textContent!==w)lab.firstChild.textContent=w;}
  if(sub){if(sub.dataset.kpd0===undefined)sub.dataset.kpd0=sub.textContent;const w=on?'Συμφωνία με εταιρία· το υλικό ορίζεται αργότερα.':sub.dataset.kpd0;if((on||sub.textContent==='Συμφωνία με εταιρία· το υλικό ορίζεται αργότερα.')&&sub.textContent!==w)sub.textContent=w;}
  modal.querySelectorAll('.kpd-sec').forEach(x=>{if(!on)x.classList.remove('kpd-sec');});
- if(!on){if(box)box.remove();if(fb)fb.remove();return;}
+ if(!on){if(box)box.remove();if(fb)fb.remove();
+  // τα σύνολα κάτω γυρίζουν στη μορφή της φόρμας και ξαναϋπολογίζονται
+  const t0=document.getElementById('scl316CompactTotals');if(t0&&t0.dataset.kpd!==undefined){if(PEND_TOT!==null)t0.innerHTML=PEND_TOT;delete t0.dataset.kpd;const pe=modal.querySelector('[data-scl297-field="soldMonthlyPrice"]');if(pe)pe.dispatchEvent(new Event('input',{bubbles:true}));}
+  return;}
  const c=cardOf(d.card),year=Number(d.year)||yearNow(),cont=document.getElementById('k3cContent'),sec=cont&&cont.closest('.deal-section');
  if(sec){sec.classList.add('kpd-sec');if(!box||box.parentElement!==sec){if(box)box.remove();box=document.createElement('div');box.id='kpdLater';sec.prepend(box);}const h=pendLaterHTML(d,c,year);if(box.innerHTML!==h)box.innerHTML=h;}
  const row=modal.querySelector('.scl316-footer .actionRow')||modal.querySelector('.scl316-footer');
  if(row){if(!fb||fb.parentElement!==row){if(fb)fb.remove();fb=document.createElement('button');fb.type='button';fb.id='kpdSave';fb.className='action blue';fb.dataset.kpd='save';row.append(fb);}const w=d.edit?'Αποθήκευση αλλαγών':'Καταχώριση συμφωνίας';if(fb.textContent!==w)fb.textContent=w;}
  const per=document.getElementById('scl316Periods');if(per&&per.textContent!=='Χωρίς διαχείριση μέχρι να οριστεί υλικό')per.textContent='Χωρίς διαχείριση μέχρι να οριστεί υλικό';
- const tot=document.getElementById('scl316CompactTotals');if(tot){const ms=C0.months(d.data),sum=ms.length*(Number(d.data.soldMonthlyPrice)||0),w='<span>Έσοδο <strong>'+E(String(Math.round(sum*100)/100).replace('.',','))+'€</strong></span> · <span>Διαχείριση όταν οριστεί υλικό</span>';if(tot.dataset.kpd!==w){tot.innerHTML=w;tot.dataset.kpd=w;}}
+ const tot=document.getElementById('scl316CompactTotals');if(tot){const ms=C0.months(d.data),sum=ms.length*(Number(d.data.soldMonthlyPrice)||0),w='<span>Έσοδο <strong>'+E(String(Math.round(sum*100)/100).replace('.',','))+'€</strong></span> · <span>Διαχείριση όταν οριστεί υλικό</span>';if(tot.dataset.kpd!==w){if(tot.dataset.kpd===undefined)PEND_TOT=tot.innerHTML;tot.innerHTML=w;tot.dataset.kpd=w;}}
 }
 // Μήνες που περιμένουν υλικό: στη φόρμα φαίνονται πιασμένοι.
 function markPendMonths(c,d){
@@ -56300,10 +56304,10 @@ function identityHTML(d){
 function identityHTML0(d){
  const k=d.data.k3,b=k.brands||[],sup=k.supplier,adding=UI.adding||!b.length;
  let h='<div class="k3c-block" id="k3cIdentity"><span class="k3c-lbl" style="margin-top:0">Brand *</span>';
- if(b.length)h+='<div class="k3c-chips">'+b.map((x,i)=>'<button type="button" class="k3c-chip on" data-k3c="brand-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(x.name)+'">'+E(x.name)+(x.free?' · με το χέρι':'')+' <span class="x" aria-hidden="true">✕</span></button>').join('')+(!adding&&!(k.options&&!(sup&&(sup.id||String(sup.name||'').trim())))?'<button type="button" class="k3c-chip" data-k3c="brand-add">+ Brand'+(sup&&sup.id?' της '+E(sup.name):' του ίδιου προμηθευτή')+'</button>':'')+'</div>';
+ if(b.length)h+='<div class="k3c-chips">'+b.map((x,i)=>'<button type="button" class="k3c-chip on" data-k3c="brand-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(x.name)+'">'+E(x.name)+(x.free?' · με το χέρι':'')+' <span class="x" aria-hidden="true">✕</span></button>').join('')+(!adding&&!(k.options&&!(sup&&(sup.id||String(sup.name||'').trim())))?'<button type="button" class="k3c-chip" data-k3c="brand-add">+ Άλλο Brand</button>':'')+'</div>';
  if(b.length>1&&d.kind!=='shelf')h+='<div class="k3c-note">Δύο ή περισσότερα Brands → στο όνομα αρχείου μπαίνει <b>MIX</b>, όπως και στο Market.</div>';
  if(adding){
-  h+='<div class="k3c-field" style="margin-top:'+(b.length?'10px':'0')+'"><input class="k3c-search" id="k3cBrandQ" type="search" autocomplete="off" placeholder="'+(b.length?'Άλλο Brand του ίδιου προμηθευτή…':'Γράψε το Brand, π.χ. AVENE')+'" value="'+E(UI.q)+'" aria-label="Αναζήτηση Brand">';
+  h+='<div class="k3c-field" style="margin-top:'+(b.length?'10px':'0')+'"><input class="k3c-search" id="k3cBrandQ" type="search" autocomplete="off" placeholder="'+(b.length?'Γράψε το Brand που θέλεις να προσθέσεις':'Γράψε το Brand, π.χ. AVENE')+'" value="'+E(UI.q)+'" aria-label="Αναζήτηση Brand">';
   if(UI.open&&UI.q.trim().length>=2){
    const sib=(sup&&sup.id&&UI.siblings)?UI.siblings.filter(x=>!b.some(y=>y.id===x.id)&&x.name.toUpperCase().includes(UI.q.trim().toUpperCase())):null;
    const list=sib||UI.results;
