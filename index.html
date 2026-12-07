@@ -53965,8 +53965,12 @@ async function loadK3(){if(!isHQ())return;try{const y0=new Date().getFullYear(),
 const MN380=['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
 function pharmHTML(){
  const L=(S.k3.pend&&S.k3.pend.open)||[];
- if(!L.length)return '<div class="scl370-empty"><b>Τίποτα για έλεγχο</b>Όταν ένα φαρμακείο κάνει οριστική συμφωνία με προμηθευτή ή Brand που δεν είναι στο μητρώο, εμφανίζεται εδώ.</div>';
+ if(!L.length)return '<div class="scl370-empty"><b>Τίποτα για έλεγχο</b>Όταν ένα φαρμακείο κάνει οριστική συμφωνία με προμηθευτή ή Brand που δεν είναι στο μητρώο, ή με Brand που το μητρώο έχει σε άλλη εταιρία, εμφανίζεται εδώ.</div>';
  return (S.k3.err?'<p class="scl370-sub" style="color:#b3261e">'+E(S.k3.err)+'</p>':'')+L.map(x=>{const sup=x.kind==='supplier',sg=x.suggest,busy=S.k3.busy===x.id;
+  if(x.kind==='brand_company')return '<div class="scl370-row"><div><strong>'+E(x.name)+'</strong><small>Brand με άλλη εταιρία</small><small>'+E(x.pharmacy)+' · '+E(String(x.position_id||'').replace(/^base-/,'Θέση '))+' · '+E((x.months||[]).map(m=>MN380[m]).join(', ')+' '+x.year)+'</small></div>'+
+   '<div><div class="scl370-chips"><span class="scl370-tagx">Το φαρμακείο: '+E(x.supplier_name||'—')+'</span><span class="scl370-tagx warn">Το μητρώο: '+E(x.registry_supplier||'—')+'</span></div>'+
+   '<small style="display:block;margin-top:6px">Το φαρμακείο έκλεισε συμφωνία για αυτό το Brand με άλλη εταιρία από αυτή που έχει το μητρώο. Έλεγξε αν το Brand άλλαξε εταιρία. Η συμφωνία και το όνομα αρχείου δεν αλλάζουν.</small>'+
+   '<div class="scl370-acts"><button type="button" class="btn primary" data-scl370="k3-res" data-act="dismiss" data-id="'+E(x.id)+'"'+(busy?' disabled':'')+'>Το είδα</button></div></div></div>';
   return '<div class="scl370-row"><div><strong>'+E(x.name)+'</strong><small>'+(sup?'Νέος προμηθευτής':'Νέο Brand'+(x.supplier_name?' · προμηθευτής '+E(x.supplier_name):''))+'</small><small>'+E(x.pharmacy)+' · '+E(String(x.position_id||'').replace(/^base-/,'Θέση '))+' · '+E((x.months||[]).map(m=>MN380[m]).join(', ')+' '+x.year)+'</small></div>'+
    '<div><label class="scl370-sub" style="margin:0;display:flex;gap:8px;align-items:center">Κωδικός αρχείου <input class="scl380-code" data-k3code="'+E(x.id)+'" value="'+E(x.code)+'" maxlength="20" style="width:150px;min-height:32px;border-radius:9px;border:1px solid var(--line,#ddd);padding:0 10px;font:600 13px ui-monospace,Menlo,monospace;text-transform:uppercase"></label>'+
    (sup&&x.brand_names&&x.brand_names.length?'<small>Brands: '+E(x.brand_names.join(', '))+'</small>':'')+(sg?'<div class="scl370-chips" style="margin-top:6px"><span class="scl370-tagx warn">Μοιάζει με '+E(sg.name)+' ('+E(sg.code)+')</span></div>':'')+
@@ -55472,7 +55476,7 @@ S.loadCodes=async function(m,id){
  const box=m&&m.querySelector('[data-scl379-codes]');if(!box)return;
  try{const x=await rpc('scl379_hq_codes',{p_hq_key:hqKey(),p_company_id:id});
   const row=(kind,o)=>'<div class="scl379-code"><span>'+E(o.name)+'<br><small>'+(kind==='company'?'Προμηθευτής':'Brand')+'</small></span><input data-scl379-code="'+kind+'" data-id="'+E(o.id)+'" value="'+E(o.code)+'" maxlength="20" aria-label="Κωδικός '+E(o.name)+'"><button type="button" class="scl370-b" data-scl379="code-save" data-kind="'+kind+'" data-id="'+E(o.id)+'">Αποθήκευση</button></div>';
-  box.innerHTML='<div class="scl370-sub" style="margin:0 0 8px">Μπαίνουν στο όνομα αρχείου της συμφωνίας, π.χ. <code>'+E(new Date().getFullYear()+1)+'_04_'+E(x.company.code)+'_'+E(((x.brands||[])[0]||{}).code||'BRAND')+'_01_PORTRAIT.mp4</code>. Μόνο λατινικά κεφαλαία και αριθμοί.</div><div class="scl379-codes">'+row('company',x.company)+(x.brands||[]).map(b=>row('brand',b)).join('')+'</div><span class="scl370-err" data-scl379-codes-err role="alert"></span>';
+  box.innerHTML='<div class="scl370-sub" style="margin:0 0 8px">Μπαίνουν στο όνομα αρχείου της συμφωνίας, π.χ. <code>04_'+E(new Date().getFullYear()+1)+'_'+E(x.company.code)+'_'+E(((x.brands||[])[0]||{}).code||'BRAND')+'_001_PORTRAIT.mp4</code>. Μόνο λατινικά κεφαλαία και αριθμοί.</div><div class="scl379-codes">'+row('company',x.company)+(x.brands||[]).map(b=>row('brand',b)).join('')+'</div><span class="scl370-err" data-scl379-codes-err role="alert"></span>';
  }catch(e){box.innerHTML='<div class="scl370-sub">Οι κωδικοί δεν φορτώθηκαν.</div>';}
 };
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-scl379="code-save"]'):null;if(!t)return;e.preventDefault();e.stopPropagation();
@@ -55697,7 +55701,7 @@ const baseFiles=C0.files;
 C0.files=function(c,d,year){
  const rows=baseFiles.apply(this,arguments),k=d&&d.k3;if(!k)return rows;
  const fmt=fmtOf(c),sc=d.market?(d.market.codes&&d.market.codes.company||'X'):(supplierCode(k)||'X'),bc=d.market?(d.market.codes&&d.market.codes.brand||'X'):(brandCode(k)||'X');
- return rows.map((r,i)=>{const f=(k.files||[]).find(x=>Number(x.grp)===i);const base=f?f.base:String(r.month+1).padStart(2,'0')+'_'+year+'_'+sc+'_'+bc+'_··';return {...r,file:base+'_'+fmt+'.mp4',pending:!f};});
+ return rows.map((r,i)=>{const f=(k.files||[]).find(x=>Number(x.grp)===i);const base=f?f.base:String(r.month+1).padStart(2,'0')+'_'+year+'_'+sc+'_'+bc+'_···';return {...r,file:base+'_'+fmt+'.mp4',pending:!f};});
 };
 const K3=root.SCL380={codeFrom,firstCode,supplierCode,brandCode};
 
@@ -55709,7 +55713,8 @@ K3.reserve=async function(c,d,year,kind,extra){
  if(!/^[A-Z0-9]{2,20}$/.test(bc))throw Error(kind==='market'?'Το Brand δεν έχει κωδικό. Ζήτησε από τα Κεντρικά να τον ορίσουν.':'Ο κωδικός Brand δεν είναι έγκυρος.');
  const items=rows.map((r,i)=>({grp:i,first_month:r.month,supplier_code:sc,brand_code:bc}));
  const meta=kind==='market'?{kind:'market',request_id:extra?.request_id||null}:{kind:'local',supplier:{name:k.supplier?.name||'',new:!k.supplier?.id},brands:(k.brands||[]).map(b=>b.name),brand_free:(k.brands||[]).filter(b=>b.free).map(b=>b.name),brand_alt:(k.brands||[]).filter(b=>b.rs).map(b=>({name:b.name,id:b.id,registry:b.rs})),months:C0.months(d)};
- const res=await rpc('scl380_ph_reserve',{p_token:token(),p_year:year,p_position_id:c.id,p_deal_id:String(d.id),p_items:items,p_meta:meta});
+ let res;try{res=await rpc('scl380_ph_reserve',{p_token:token(),p_year:year,p_position_id:c.id,p_deal_id:String(d.id),p_items:items,p_meta:meta});}
+ catch(e){if(/K3C:full/.test(String(e&&e.message||'')))throw Error('Η εταιρία έχει φτάσει το όριο ονομάτων αρχείων για αυτόν τον μήνα. Ενημέρωσε τα Κεντρικά.');throw e;}
  const files=(res.files||[]).map(f=>({grp:f.grp,base:f.base}));
  d.k3={...(d.k3||{}),v:3,files};
  return {files,fresh:(res.files||[]).some(f=>f.new)};
@@ -58651,7 +58656,7 @@ const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=
 const hq=()=>typeof sclMode==='function'&&sclMode()==='hq';
 const MN=['Ιαν','Φεβ','Μαρ','Απρ','Μαι','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'],MF=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
 const HEAD=['Περίοδος προβολής','Φαρμακείο','Θέση','Κωδικός συσκευής','Προσανατολισμός','Περιεχόμενο','Φάκελος','Αρχείο στο Product Me','Εφεδρικός φάκελος','Εφεδρικό αρχείο','Είδος ενέργειας','Αιτία αλλαγής','Υλοποίηση στο Product Me','Ημερομηνία δήλωσης'];
-const NEWNAME=/^\d{2}_\d{4}_[A-Z0-9]+_[A-Z0-9]+_\d{2}_(PORTRAIT|LANDSCAPE)\.(mp4|jpg|jpeg)$/;
+const NEWNAME=/^\d{2}_\d{4}_[A-Z0-9]+_[A-Z0-9]+_\d{2,3}_(PORTRAIT|LANDSCAPE)\.(mp4|jpg|jpeg)$/;
 const when=v=>v?new Date(v).toLocaleString('el-GR',{timeZone:'Europe/Athens',dateStyle:'short',timeStyle:'short'}):'';
 const year=()=>Number(typeof scl212Year==='function'?scl212Year():new Date().getFullYear());
 const PM=root.SCL400={month:null,busy:false,last:null};
