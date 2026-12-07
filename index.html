@@ -59290,7 +59290,7 @@ function buildHTML(){const d=editing(),title=(document.querySelector('#scl293Edi
 function paintSearch(){const el=$('scl407S');if(el)el.innerHTML=searchHTML();}
 // Τα πεδία του πρώτου στησίματος κρατιούνται όπως ήταν πριν μπει το «ένα στήσιμο» και γυρίζουν πίσω αν φύγεις από αυτό: δεν χάνεται υπάρχον κείμενο.
 function fields(box){return [...box.querySelectorAll('[data-shelf]'),box.querySelector('[data-field="products"]')].filter(Boolean);}
-function sync(){const f=$('scl293Editor');if(!f)return;const box=f.querySelector('[data-setup="0-0"]');if(!box)return;
+function sync(){if(root.SCL409)return;const f=$('scl293Editor');if(!f)return;const box=f.querySelector('[data-setup="0-0"]');if(!box)return;
  if(X.mode!=='one'){if(X.orig){let ch=null;fields(box).forEach((t,i)=>{if(X.orig[i]!=null&&t.value!==X.orig[i]){t.value=X.orig[i];ch=t;}});X.orig=null;if(ch)ch.dispatchEvent(new Event('input',{bubbles:true}));}return;}
  if(!X.orig)X.orig=fields(box).map(t=>t.value);let last=null;
  X.rows.forEach((r,i)=>{const t=box.querySelector('[data-shelf="'+i+'"]');if(t){const v=r.join('\n');if(t.value!==v){t.value=v;last=t;}}});
@@ -59299,7 +59299,7 @@ function sync(){const f=$('scl293Editor');if(!f)return;const box=f.querySelector
 function paint(focus){const f=$('scl293Editor');if(!f)return;const sec=sectionOf(f);if(!sec)return;
  sec.querySelectorAll('#scl407Seg [data-k407="mode"]').forEach(b=>{const on=b.dataset.v===X.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
  [...sec.children].forEach(c=>{if(c.matches('h2,.scl293-help,#scl407Seg,#scl407B'))return;c.classList.toggle('k407-hide',X.mode!=='three');});
- const b=$('scl407B');if(b){b.innerHTML=X.mode==='one'?buildHTML():X.mode==='none'?'<p class="k407-none">Το φαρμακείο θα βλέπει μόνο το θέμα στην οθόνη. Δεν θα υπάρχει κουμπί «Πλανόγραμμα» και τα ράφια δεν θα γράφουν προϊόντα.</p>':'';}
+ const b=$('scl407B');if(b){b.innerHTML=X.mode==='one'?(root.SCL409?'<div class="k409 k6v" data-si="0"></div>':buildHTML()):X.mode==='none'?'<p class="k407-none">Το φαρμακείο θα βλέπει μόνο το θέμα στην οθόνη. Δεν θα υπάρχει κουμπί «Πλανόγραμμα» και τα ράφια δεν θα γράφουν προϊόντα.</p>':'';}
  sync();if(focus){const q=$('scl407Q');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n);}catch(e){}}}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#scl293Editor [data-k407]'):null;if(!b||!hq())return;e.preventDefault();e.stopPropagation();const a=b.dataset.k407;let focus=false;X.hint='';
  if(a==='mode'){X.mode=b.dataset.v;X.at=-1;X.pick=null;}
@@ -59399,6 +59399,236 @@ body.scl-hq #scl293Editor #scl407B .k407-in{border:0!important;border-left:1px s
 body.scl-hq #scl293Editor #scl407B .k407-back{border:0!important;background:none!important;padding:0!important;color:#0f766e!important;box-shadow:none!important}
 @media(max-width:820px){#scl293Editor .k407-seg{grid-template-columns:1fr}#scl293Editor .k407-w{flex-direction:column;align-items:stretch}#scl293Editor .k407-w .kp-unit{width:auto}}
 </style>
+
+<style id="scl409-style">
+/* v399 · κατασκευαστής θεματικής (Κεντρικά): χρώμα της θεματικής αντί για το μπλε της συμφωνίας */
+#scl293Editor .k409-b .scl3256-setup-fields>label:nth-child(2),#scl293Editor .k409-b>label.scl293-field,#scl293Editor .k409-b>.scl293-shelves{display:none!important}
+#scl293Editor .k409-tg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:rgba(118,118,128,.12);margin:2px 0 14px}
+#scl293Editor .k409-tg button{all:unset;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;color:#3a3a3c;min-height:18px}
+#scl293Editor .k409-tg button.on{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)!important;font-weight:650;color:#1d1d1f}
+#scl293Editor .k409-tg button:focus-visible{outline:2px solid var(--k409a,#0f766e);outline-offset:1px}
+#scl293Editor .k409{--k409a:#0f766e;--k409s:#e6f4f1;--k409i:#0f3d39;margin:14px 0 4px}
+#scl293Editor:has([name="scl327_template"] option[value="privileges"]:checked) :is(.k409,.k409-tgw){--k409a:#e4600f;--k409s:#fdeee3;--k409i:#6e2a06}
+#scl293Editor .k409-sec{margin-top:20px}
+#scl293Editor .k409 .k3c-lbl{display:block!important;margin:0 0 8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:#6e6e73}
+#scl293Editor .k409 .k3c-lbl small{text-transform:none;letter-spacing:0;font-weight:500}
+#scl293Editor .k409 .k3c-field{position:relative}
+#scl293Editor .k409 .k3c-pop{position:static;margin-top:8px}
+#scl293Editor .k409 .k3c-chip.on{background:var(--k409a)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+#scl293Editor .k409 .k7-ser.on{box-shadow:inset 0 0 0 2px var(--k409a)!important;background:var(--k409s)!important}
+#scl293Editor .k409 :is(.k7-ck.on,.k7-ck.part,.k3p-ck.on){background:var(--k409a)!important;border-color:var(--k409a)!important;color:#fff!important;box-shadow:none!important}
+#scl293Editor .k409 :is(.k7-nm em,.k6-sug.more,.k3p-all,.k409-ac,.kp-la){color:var(--k409a)!important}
+#scl293Editor .k409 .k7-free-b{color:var(--k409a)!important;box-shadow:inset 0 0 0 1.5px var(--k409a)!important;background:#fff!important}
+#scl293Editor .k409 .k7-picked{background:var(--k409s)!important}
+#scl293Editor .k409 .k6-chip{background:var(--k409a)!important;color:#fff!important}
+#scl293Editor .k409 .k6-chip :is(.k6-chip-b,.k6-chip-x){color:#fff!important;background:none!important}
+#scl293Editor .k409 .k6-sug.on{background:var(--k409a)!important;color:#fff!important}
+#scl293Editor .k409 .kp-lb{background:var(--k409a)!important;color:#fff!important}
+#scl293Editor .k409 .kp-lb.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--k409a)!important}
+#scl293Editor .k409 .kp-lr{background:#f5f5f7}
+#scl293Editor .k409 .kp-lr.drop{box-shadow:inset 0 0 0 2px var(--k409a)!important;background:var(--k409s)!important}
+#scl293Editor .k409 .k3c-mono.k409-lg{background:none!important;width:54px;padding:0 2px;box-sizing:border-box}
+#scl293Editor .k409 .k409-lg img{display:block;max-height:16px;max-width:50px;width:auto;margin:auto;filter:brightness(0)}
+#scl293Editor .k409 .k409-plus{background:#f2f2f5!important;color:var(--k409a)!important}
+#scl293Editor .k409 .k6-search.off{opacity:.55}
+#scl293Editor .k409-note{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#f5f5f7;font-size:13px;color:#636366}
+#scl293Editor .k409-none{font-size:13px;color:#8e8e93}
+#scl293Editor #scl407B .k409{margin-top:4px}
+body[data-scl324-theme="dark"] #scl293Editor .k409-tg button{color:#d1d1d6}body[data-scl324-theme="dark"] #scl293Editor .k409-tg button.on{background:#3a3a3c;color:#f5f5f7}
+body[data-scl324-theme="dark"] #scl293Editor .k409 .kp-lr,body[data-scl324-theme="dark"] #scl293Editor .k409-note{background:#2c2c2e;color:#d1d1d6}
+body[data-scl324-theme="dark"] #scl293Editor .k409 .k409-lg img{filter:brightness(0) invert(1)}
+</style>
+<script id="scl409-theme-builder">
+/* v399 — Κεντρικά · Βιβλιοθήκη · θεματική: κατασκευαστής ραφιών όπως η συμφωνία του φαρμακείου.
+   Σε κάθε στήσιμο (Μάρκας, Υβριδικό, Μικτό) και στο «Ένα στήσιμο»: Brand → σειρές και προϊόντα → αυτόματη διάταξη στα 4 ράφια,
+   μετακίνηση με σύρσιμο ή πάτημα. «Με το χέρι» δείχνει τα παλιά πεδία. Και τα δύο γράφουν στα ίδια πεδία «Ράφι 1–4» και «Προϊόντα»,
+   οπότε αποθήκευση, προεπισκόπηση και φαρμακείο δουλεύουν όπως πριν. Η επιλογή κρατιέται στο setup.k409 (η scl293_save κρατά ό,τι στέλνεται).
+   Ίδια σήμανση με τη φόρμα του φαρμακείου (k3c, k7, k3p, kp-lay)· τα στυλ που εκεί ισχύουν μόνο μέσα στη φόρμα αντιγράφονται για το .k409.
+   Χωρίς αλλαγή στη βάση. Η αναζήτηση προϊόντος σε όλο τον κατάλογο χρησιμοποιεί την scl409_hq_product_search όταν υπάρχει. */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hq=()=>typeof sclMode==='function'&&sclMode()==='hq',L=()=>root.SCL293,C=()=>root.SCL293Core,PL=()=>root.SCL380&&root.SCL380.plan,X7=()=>root.SCL407;
+const NS=4,MAXP=80,MAXB=4,norm=v=>String(v??'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9Α-Ω+]+/g,' ').trim();
+const rpc=async(n,a)=>{const r=await sb.rpc(n,{p_hq_key:SCL_ROUTING.hqKey,...a});if(r.error)throw Error(r.error.message);return r.data;};
+const B=root.SCL409={key:'',S:[null,null,null],logos:{},cat:{},noOther:false,timer:0,seq:0};
+const blank=()=>({mode:'b',brands:[],picks:{series:[],products:[]},bq:'',res:[],busy:false,adding:false,q:'',ser:'',more:false,all:false,hint:'',other:null,otherBusy:false,pick:null,drag:null,note:''});
+const editing=()=>{const l=L();return l&&l.editing&&l.editing.kind==='theme'?l.editing.data:null;};
+const form=()=>$('scl293Editor');
+const boxOf=si=>{const f=form();return f?f.querySelector('[data-setup="0-'+si+'"]'):null;};
+const one=()=>{const x=X7();return !!(x&&x.mode==='one');};
+const st=si=>B.S[si]||(B.S[si]=blank());
+
+/* ---------- κείμενο ραφιών ↔ επιλογή ---------- */
+function shelfText(si){const b=boxOf(si);return [0,1,2,3].map(i=>{const t=b&&b.querySelector('[data-shelf="'+i+'"]');return t?String(t.value||'').split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):'';});}
+const sigOf=a=>JSON.stringify(a);
+function fromText(s,tx){s.brands=[];s.picks={series:[],products:[]};s.q='';s.bq='';s.res=[];s.other=null;s.ser='';s.pick=null;const at={};
+ tx.forEach((t,i)=>t.split('\n').forEach(n=>{n=n.slice(0,120);if(n.length<2||s.picks.products.some(p=>p.name.toUpperCase()===n.toUpperCase()))return;s.picks.products.push({name:n,free:true});at['P:'+n]=i;}));
+ if(s.picks.products.length)s.picks.layout={n:NS,at};}
+const bname=s=>s.brands.map(b=>b.name).join(' + ');
+function items(s){const P=PL();if(!P)return [];const k=s.picks,own=new Set();
+ for(const p of k.products)if(p.b!=null)own.add(Number(p.b));
+ for(const sn of k.series){const r=rows(s).find(x=>x.s===sn);if(r)own.add(Number(r.b));}
+ const lone=s.brands.filter(b=>b.id==null?!k.products.some(p=>p.fb===b.name):!own.has(Number(b.id))).map(b=>({t:b.name,full:b.name,g:''}));
+ return lone.concat(P.items(k,'',bname(s))).slice(0,24);}
+function plan(s){const P=PL(),it=items(s);if(!P||!it.length)return {it,rows:null};const own=P.homes(it,NS,s.picks.layout),homes=own||P.auto(it,NS);return {it,homes,own:!!own,rows:own?P.fill(own):P.rows(it,NS)};}
+function write(si){const s=st(si),b=boxOf(si);if(!b)return;const d=plan(s),tx=[0,1,2,3].map(i=>d.rows?(d.rows[i]||[]).map(x=>x.t).join('\n'):'');
+ let last=null;tx.forEach((v,i)=>{const t=b.querySelector('[data-shelf="'+i+'"]');if(t&&t.value!==v){t.value=v;last=t;}});
+ const pr=b.querySelector('[data-field="products"]');if(pr){const v=[...new Set(d.it.map(x=>x.full||x.t))].join('\n');if(pr.value!==v){pr.value=v;last=last||pr;}}
+ s.sig=sigOf(tx.map(t=>t.trim()));if(last)last.dispatchEvent(new Event('input',{bubbles:true}));}
+
+/* ---------- κατάλογος, λογότυπα, αναζήτηση ---------- */
+function rows(s){let out=[];for(const b of s.brands){const c=b.id!=null&&B.cat[b.id];if(c&&c.rows)out=out.concat(c.rows);}return out;}
+function catState(s){const ids=s.brands.filter(b=>b.id!=null).map(b=>b.id);if(!ids.length)return 'none';if(ids.some(id=>!B.cat[id]||B.cat[id].state==='loading'))return 'loading';return rows(s).length?'ok':'empty';}
+function loadCat(id){if(id==null||B.cat[id])return;B.cat[id]={state:'loading',rows:[]};
+ rpc('scl405_hq_products',{p_brand_ids:[id]}).then(d=>{B.cat[id]={state:'ok',rows:(Array.isArray(d)?d:[]).map(a=>({c:String(a[0]),d:String(a[1]),b:a[2],s:a[4]||'',bc:Array.isArray(a[5])?a[5].map(String):[],k:norm(a[1]+' '+(a[4]||''))}))};paintAll();}).catch(()=>{B.cat[id]={state:'ok',rows:[]};paintAll();});}
+function logos(names){names=[...new Set(names)].filter(n=>n&&!(n in B.logos));if(!names.length)return;names.forEach(n=>B.logos[n]=undefined);
+ rpc('scl403_hq_logos_by_name',{p_names:names.slice(0,40)}).then(d=>{for(const n of names)B.logos[n]=(d&&d[n])||null;paintAll(true);}).catch(()=>{for(const n of names)B.logos[n]=null;});}
+const mono=n=>{const l=B.logos[n];return l&&(l.c||l.w)?'<span class="k3c-mono k409-lg"><img alt="" src="'+E(l.c||l.w)+'"></span>':'<span class="k3c-mono">'+E(String(n).slice(0,2))+'</span>';};
+const cats=x=>(x.scopes||[]).map(s=>s.category).filter(Boolean).slice(0,2).map(t=>t.charAt(0)+t.slice(1).toLowerCase()).join(', ');
+function brandSearch(si){const s=st(si),q=s.bq.trim();clearTimeout(B.timer);if(q.length<2){s.res=[];s.busy=false;paintBrandRes(si);return;}s.busy=true;paintBrandRes(si);const n=++B.seq;
+ B.timer=setTimeout(()=>{rpc('scl403_hq_brand_search',{p_q:q}).then(d=>{if(n!==B.seq)return;s.busy=false;s.res=(Array.isArray(d)?d:[]).filter(x=>!s.brands.some(b=>b.id===x.id)).slice(0,8);paintBrandRes(si);logos(s.res.map(x=>x.name));}).catch(()=>{if(n!==B.seq)return;s.busy=false;s.res=[];paintBrandRes(si);});},260);}
+function otherSearch(si){const s=st(si),q=s.q.trim();s.other=null;s.otherBusy=false;if(B.noOther||q.length<3)return;s.otherBusy=true;const n=++B.seq;
+ setTimeout(()=>{if(n!==B.seq||s.q.trim()!==q)return;rpc('scl409_hq_product_search',{p_q:q}).then(d=>{if(s.q.trim()!==q)return;s.otherBusy=false;s.other=(Array.isArray(d)?d:[]).map(r=>({c:String(r[0]),d:String(r[1]),b:r[2],bn:r[3]||'',s:r[4]||''}));paintProd(si);})
+  .catch(e=>{if(/Could not find|PGRST202|does not exist/.test(String(e&&e.message)))B.noOther=true;s.otherBusy=false;s.other=[];paintProd(si);});},350);}
+function search(s,q){const ts=norm(q).split(' ').filter(t=>t.length>=2);if(!ts.length)return [];return rows(s).filter(r=>ts.every(t=>r.k.indexOf(t)>=0||r.c===t||r.bc.some(x=>x===t||x.replace(/^0+/,'')===t.replace(/^0+/,''))));}
+const seriesList=s=>{const m=new Map();for(const r of rows(s)){if(!r.s)continue;m.set(r.s,(m.get(r.s)||0)+1);}return [...m].map(([name,n])=>({name,n,k:norm(name)})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));};
+
+/* ---------- εμφάνιση: ίδια σήμανση με τη φόρμα του φαρμακείου ---------- */
+function brandResHTML(si){const s=st(si),q=s.bq.trim();if(q.length<2&&!s.res.length)return '';
+ return '<div class="k3c-pop" role="listbox">'+(s.busy&&!s.res.length?'<div class="k3c-note" style="padding:10px">Αναζήτηση…</div>':'')+
+  s.res.map((x,i)=>{const sup=(x.suppliers||[]).filter(c=>!c.test).map(c=>c.name);return '<button type="button" class="k3c-opt" data-k409="b-pick" data-i="'+i+'">'+mono(x.name)+'<span><b>'+E(x.name)+'</b>'+(x.hit&&x.hit.word?' <i class="k3c-hit">προϊόντα '+E(x.hit.word)+(Number(x.hit.n)>1?' · '+Number(x.hit.n):'')+'</i>':'')+'<small>'+E([sup.length?sup.slice(0,2).join(' · ')+(sup.length>2?' · +'+(sup.length-2):''):'Χωρίς προμηθευτή στο μητρώο',cats(x)].filter(Boolean).join(' · '))+'</small></span></button>';}).join('')+
+  (!s.busy&&!s.res.length?'<div class="k3c-note" style="padding:10px">Δεν βρέθηκε στο μητρώο.</div>':'')+
+  (q.length>=2?'<div class="k3c-sep"></div><button type="button" class="k3c-opt" data-k409="b-free"><span class="k3c-mono k409-plus">+</span><span><b class="k409-ac">Δεν βρίσκω το Brand · «'+E(q)+'»</b><small>Μπαίνει όπως το έγραψες, χωρίς κατάλογο προϊόντων.</small></span></button>':'')+'</div>';}
+function brandHTML(si){const s=st(si),open=s.adding||!s.brands.length;
+ return '<span class="k3c-lbl" style="margin-top:0">Brand</span>'+
+  (s.brands.length?'<div class="k3c-chips">'+s.brands.map((b,i)=>'<button type="button" class="k3c-chip on" data-k409="b-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(b.name)+'">'+E(b.name)+' <span class="x" aria-hidden="true">✕</span></button>').join('')+(s.brands.length<MAXB&&!s.adding?'<button type="button" class="k3c-chip" data-k409="b-add">+ Άλλο Brand</button>':'')+'</div>':'')+
+  (open?'<div class="k3c-field" style="margin-top:'+(s.brands.length?'10px':'0')+'"><input class="k3c-search k409-bq" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(s.brands.length?'Γράψε το Brand που θέλεις να προσθέσεις':'Γράψε το Brand, π.χ. AVENE')+'" value="'+E(s.bq)+'" aria-label="Αναζήτηση Brand"><div class="k409-bres">'+brandResHTML(si)+'</div></div>':'');}
+function prodRow(r,s,other){const on=s.picks.products.some(p=>p.code===r.c);return '<button type="button" class="k3p-row" role="checkbox" aria-checked="'+on+'" data-k409="'+(other?'other':'prod')+'" data-c="'+E(r.c)+'"><span class="k3p-ck'+(on?' on':'')+'" aria-hidden="true">'+(on?'✓':'')+'</span><span class="k3p-d">'+E(r.d)+(other&&r.bn?'<small>'+E(r.bn)+'</small>':'')+'</span><span class="k3p-c">'+E(r.c)+'</span></button>';}
+function prodBoxHTML(si){const s=st(si),k=s.picks,q=s.q.trim(),bn=bname(s),cs=catState(s),hint=s.hint?'<div class="k3c-note"><b style="color:#b3261e">'+E(s.hint)+'</b></div>':'';
+ const free='<div class="k7-free"><span>Δεν το βρίσκεις; Γράψ\'το στο πεδίο και πρόσθεσέ το όπως είναι.</span><button type="button" class="k7-free-b" data-k409="free">'+(q?'Προσθήκη «'+E(q.slice(0,30))+'»':'Προσθήκη')+'</button></div>';
+ if(!s.brands.length)return hint+'<p class="k7-how">Διάλεξε Brand για να δεις σειρές και προϊόντα. Αν θέλεις μόνο το Brand στα ράφια, φτάνει αυτό. Μπορείς και να γράψεις κάτι όπως είναι.</p>'+free;
+ if(cs==='loading')return '<div class="k3c-note">Φορτώνω τα προϊόντα του Brand…</div>';
+ if(q){const list=search(s,q),shown=s.all?list:list.slice(0,40),ts=norm(q).split(' ').filter(t=>t.length>=2),ser=seriesList(s).filter(x=>ts.some(t=>x.k.indexOf(t)>=0)).slice(0,6);
+  let h=hint+'<div class="k3p-box">';
+  if(ser.length)h+='<div class="k3p-h">Σειρές που ταιριάζουν</div><div class="k3p-ser">'+ser.map(x=>{const on=k.series.includes(x.name);return '<button type="button" class="k6-sug'+(on?' on':'')+'" data-k409="'+(on?'ser-del':'ser')+'" data-v="'+E(x.name)+'" aria-pressed="'+on+'">'+E(x.name)+' <b>'+x.n+'</b></button>';}).join('')+'</div>';
+  if(shown.length)h+='<div class="k3p-list">'+shown.map(r=>prodRow(r,s,false)).join('')+(list.length>shown.length?'<button type="button" class="k3p-row k3p-all" data-k409="all">Δείξε και τα υπόλοιπα '+(list.length-shown.length)+'</button>':'')+'</div>';
+  if(!list.length){if(s.otherBusy)h+='<div class="k3p-empty">Δεν βρέθηκε στο '+E(bn)+'. Ψάχνω σε όλο τον κατάλογο…</div>';
+   else if(s.other&&s.other.length)h+='<div class="k3p-empty">Δεν βρέθηκε στο '+E(bn)+'. <b>Βρέθηκε σε άλλο Brand:</b></div><div class="k3p-list">'+s.other.map(r=>prodRow(r,s,true)).join('')+'</div>';
+   else h+='<div class="k3p-empty">Δεν βρέθηκε'+(s.other?' ούτε σε άλλο Brand':'')+'. Πάτα «Προσθήκη» για να μπει όπως το έγραψες.</div>';}
+  h+='<div class="k3p-foot"><span>'+(list.length>6?list.length+' αποτελέσματα · κύλισε για τα υπόλοιπα':list.length?list.length+' '+(list.length===1?'αποτέλεσμα':'αποτελέσματα'):'')+'</span></div></div>';return h+free;}
+ if(cs!=='ok')return hint+'<p class="k7-how">'+(cs==='none'?'Το Brand γράφτηκε με το χέρι και δεν έχει κατάλογο. Γράψε σειρά ή προϊόν στο πεδίο.':'Το Brand δεν έχει προϊόντα στον κατάλογο. Γράψε σειρά ή προϊόν στο πεδίο.')+'</p>'+free;
+ const all=seriesList(s),chosen=new Set(k.products.map(p=>p.code).filter(Boolean)),shown=s.more?all:all.slice(0,6);
+ return hint+'<p class="k7-how">Τσέκαρε το κουτάκι για όλη τη σειρά, ή πάτα «Διάλεξε προϊόντα» για μερικά. Μπορείς και να ψάξεις προϊόν με το όνομά του. Αν δεν διαλέξεις τίποτα, μπαίνει όλο το Brand.</p>'+
+  '<div class="k7-list" aria-label="Σειρές του '+E(bn)+'">'+shown.map(x=>{const rs=rows(s).filter(r=>r.s===x.name),sel=rs.filter(r=>chosen.has(r.c)).length,on=k.series.includes(x.name),open=s.ser===x.name,list=open?(s.all?rs:rs.slice(0,40)):[];
+   return '<div class="k7-ser'+(sel?' on':'')+'"><div class="k7-sh"><button type="button" class="k7-ck'+(sel?(sel===rs.length?' on':' part'):'')+'" role="checkbox" aria-checked="'+(sel?(sel===rs.length?'true':'mixed'):'false')+'" aria-label="'+E(x.name)+': όλη η σειρά" data-k409="'+(on?'ser-del':'ser')+'" data-v="'+E(x.name)+'">'+(sel?(sel===rs.length?'✓':'–'):'')+'</button><button type="button" class="k7-nm" data-k409="ser-open" data-v="'+E(x.name)+'" aria-expanded="'+open+'"><b>'+E(x.name)+'</b><span>'+(sel?sel+' από '+rs.length+' προϊόντα':rs.length+' '+(rs.length===1?'προϊόν':'προϊόντα'))+'</span><em>'+(open?'Κλείσιμο':'Διάλεξε προϊόντα')+'</em></button></div>'+
+    (open?'<div class="k3p-list k7-pr">'+list.map(r=>prodRow(r,s,false)).join('')+(rs.length>list.length?'<button type="button" class="k3p-row k3p-all" data-k409="all">Δείξε και τα υπόλοιπα '+(rs.length-list.length)+'</button>':'')+'</div>':'')+'</div>';}).join('')+
+  (all.length>shown.length?'<button type="button" class="k6-sug more" data-k409="ser-more">Όλες οι σειρές · '+all.length+'</button>':'')+
+  (!all.length?'<p class="k7-how">Ο κατάλογος του Brand δεν έχει σειρές. Γράψε στο πεδίο για να βρεις προϊόν.</p>':'')+'</div>'+free;}
+function selHTML(si){const s=st(si),k=s.picks,pr=k.products,ser=k.series;if(!pr.length&&!ser.length)return '<span class="k409-none">'+(s.brands.length?'Τίποτα ακόμα · μπαίνει όλο το Brand':'Τίποτα ακόμα')+'</span>';
+ return '<b class="k7-sum">'+(pr.length===1?'1 προϊόν':pr.length+' προϊόντα')+(ser.length?' · '+(ser.length===1?'1 σειρά':ser.length+' σειρές'):'')+'</b>'+
+  ser.map(x=>{const n=pr.filter(p=>p.s===x).length;return '<span class="k6-chip"><button type="button" class="k6-chip-b" data-k409="ser-open" data-v="'+E(x)+'" title="Δες και άλλαξε τα προϊόντα">'+E(x)+(n?' <span class="k3p-n">· '+n+'</span>':'')+'</button><button type="button" class="k6-chip-x" data-k409="ser-del" data-v="'+E(x)+'" aria-label="Αφαίρεση σειράς '+E(x)+'">✕</button></span>';}).join('')+
+  pr.map((p,i)=>(p.s&&ser.includes(p.s))?'':'<span class="k6-chip"><span class="k6-chip-b">'+E(p.name)+(p.free?' <span class="k3p-n">· με το χέρι</span>':'')+'</span><button type="button" class="k6-chip-x" data-k409="prod-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(p.name)+'">✕</button></span>').join('');}
+function posHTML(si){const s=st(si),d=plan(s);if(!d.rows)return '<div class="kp-p kp-ind">Διάλεξε Brand, σειρές ή προϊόντα από πάνω και θα μπουν στα ράφια.</div>';
+ const P=PL();
+ return '<div class="kp-lay">'+d.homes.map((h,i)=>{let src=-1;if(!h.length){for(let r=i-1;r>=0;r--)if(d.homes[r].length){src=r;break;}if(src<0)for(let r=i+1;r<NS;r++)if(d.homes[r].length){src=r;break;}}
+  return '<div class="kp-lr" data-row="'+i+'"><span class="kp-ll">Ράφι '+(i+1)+'</span><span class="kp-lc">'+(h.length?h.map(it=>{const key=P.key(it),sel=s.pick===key;return '<span class="kp-lw"><button type="button" class="kp-lb'+(sel?' sel':'')+'" draggable="true" data-k409="pick" data-key="'+E(key)+'" aria-expanded="'+sel+'" title="'+E(it.full||it.t)+'"><i aria-hidden="true"></i>'+E(it.t)+'</button>'+(sel?'<span class="kp-lm" role="group" aria-label="Μετακίνηση σε ράφι"><em>Ράφι</em>'+[0,1,2,3].map(r=>'<button type="button" data-k409="to" data-r="'+r+'"'+(r===i?' class="cur" aria-current="true"':'')+' aria-label="Ράφι '+(r+1)+'">'+(r+1)+'</button>').join('')+'</span>':'')+'</span>';}).join(''):'<span class="kp-le">'+(src>=0?'Συνεχίζει το ράφι '+(src+1):'')+'</span>')+'</span></div>';}).join('')+'</div>'+
+  '<div class="kp-lst">'+(d.own?'<b>Δική σου διάταξη</b><button type="button" class="kp-la" data-k409="auto">Επαναφορά στην αυτόματη</button>':'<span><b>Αυτόματη διάταξη</b> · σύρε ένα μπλοκ σε άλλο ράφι, ή πάτησέ το και διάλεξε ράφι.</span>')+'</div>';}
+function bodyHTML(si){const s=st(si);
+ return (s.note?'<p class="k409-note">'+E(s.note)+'</p>':'')+'<div class="k3c-block k409-id">'+brandHTML(si)+'</div>'+
+  '<div class="k409-sec"><span class="k3c-lbl">Σειρές και προϊόντα <small>· προαιρετικό</small></span><div class="k6-search"><input class="k6-q k409-pq" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(catState(s)==='ok'?'Γράψε προϊόν, σειρά ή barcode':'Γράψε σειρά ή προϊόν και Enter')+'" value="'+E(s.q)+'" aria-label="Σειρές ή προϊόντα: αναζήτηση"></div><div class="k409-pbox" aria-live="polite">'+prodBoxHTML(si)+'</div>'+
+  '<div class="k7-picked"><span class="k7-pl">Διάλεξες</span><span class="k6-sel k409-sel">'+selHTML(si)+'</span></div></div>'+
+  '<div class="k409-sec"><span class="k3c-lbl">Ράφια</span><div class="k409-pos">'+posHTML(si)+'</div></div>';}
+function toggleHTML(si){const s=st(si);return '<div class="k409-tg" role="radiogroup" aria-label="Πώς στήνεις τα ράφια"><button type="button" role="radio" data-k409="mode" data-v="b" aria-checked="'+(s.mode==='b')+'"'+(s.mode==='b'?' class="on"':'')+'>Με κατασκευαστή</button><button type="button" role="radio" data-k409="mode" data-v="m" aria-checked="'+(s.mode==='m')+'"'+(s.mode==='m'?' class="on"':'')+'>Με το χέρι</button></div>';}
+
+/* ---------- ζωγράφισμα ---------- */
+function hosts(si){return [...document.querySelectorAll('#scl293Editor .k409[data-si="'+si+'"]')];}
+function paint(si,focus){const s=st(si);for(const t of document.querySelectorAll('#scl293Editor .k409-tgw[data-si="'+si+'"]'))t.innerHTML=toggleHTML(si);
+ for(const h of hosts(si)){const b=h.querySelector('.k409-body');if(!b)continue;const on=s.mode==='b'||!!h.closest('#scl407B');b.hidden=!on;b.innerHTML=on?bodyHTML(si):'';}
+ const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',s.mode==='b'&&!one());
+ if(focus){const el=document.querySelector('#scl293Editor .k409[data-si="'+si+'"] .'+focus);if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}}}}
+function paintAll(soft){for(let si=0;si<3;si++)if(B.S[si]){if(soft){paintBrandRes(si);paintProd(si);}else paint(si);}}
+function paintBrandRes(si){for(const h of hosts(si)){const r=h.querySelector('.k409-bres');if(r)r.innerHTML=brandResHTML(si);}}
+function paintProd(si){for(const h of hosts(si)){const r=h.querySelector('.k409-pbox');if(r)r.innerHTML=prodBoxHTML(si);}}
+
+/* ---------- ενέργειες ---------- */
+function toggleProd(s,r,other){const k=s.picks,i=k.products.findIndex(p=>p.code===r.c);
+ if(i>=0){const sn=k.products[i].s;k.products.splice(i,1);if(sn&&!k.products.some(p=>p.s===sn)){const j=k.series.indexOf(sn);if(j>=0)k.series.splice(j,1);}return;}
+ if(k.products.length>=MAXP){s.hint='Έως '+MAXP+' προϊόντα σε ένα στήσιμο.';return;}
+ const p={code:r.c,name:r.d,b:r.b};if(!other&&r.s&&k.series.includes(r.s))p.s=r.s;else if(r.s)p.g=r.s;k.products.push(p);}
+function addFree(s){const v=s.q.trim().replace(/\s+/g,' ').slice(0,120);if(v.length<2){s.hint='Γράψε πρώτα το προϊόν στο πεδίο και ξαναπάτα.';return false;}
+ if(s.picks.products.length>=MAXP){s.hint='Έως '+MAXP+' προϊόντα σε ένα στήσιμο.';return false;}
+ if(!s.picks.products.some(p=>p.name.toUpperCase()===v.toUpperCase()))s.picks.products.push({name:v,free:true});s.q='';s.other=null;return true;}
+function moveKey(s,key,to){const P=PL(),d=plan(s);if(!d.rows||!(to>=0&&to<NS))return;const at={};d.homes.forEach((h,i)=>h.forEach(it=>{at[P.key(it)]=i;}));if(!(key in at)||at[key]===to)return;at[key]=to;s.picks.layout={n:NS,at};}
+function dropBrand(s,i){const b=s.brands[i];if(!b)return;s.brands.splice(i,1);
+ if(b.id!=null){const id=Number(b.id),gone=new Set(((B.cat[id]&&B.cat[id].rows)||[]).map(r=>r.s).filter(Boolean));s.picks.products=s.picks.products.filter(p=>Number(p.b)!==id);s.picks.series=s.picks.series.filter(x=>!gone.has(x)||s.picks.products.some(p=>p.s===x));}}
+const siOf=el=>{const h=el.closest('.k409,.k409-tgw');return h?Number(h.dataset.si):-1;};
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#scl293Editor :is(.k409,.k409-tgw) [data-k409]'):null;if(!b||!hq())return;e.preventDefault();e.stopPropagation();
+ const si=siOf(b);if(si<0)return;const s=st(si),k=s.picks,a=b.dataset.k409,v=b.dataset.v;let focus='',changed=true;s.hint='';
+ if(a==='mode'){if(s.mode===v)return;if(v==='b'){const tx=shelfText(si);if(sigOf(tx)!==s.sig){if(tx.some(Boolean)){fromText(s,tx);s.note='Τα ράφια γράφτηκαν με το χέρι· εδώ φαίνονται ως μπλοκ.';}else{s.brands=[];s.picks={series:[],products:[]};s.note='';}s.sig=sigOf(tx);}}s.mode=v;changed=false;}
+ else if(a==='b-add'){s.adding=true;s.bq='';s.res=[];focus='k409-bq';changed=false;}
+ else if(a==='b-del'){dropBrand(s,Number(b.dataset.i));s.adding=false;}
+ else if(a==='b-pick'){const x=s.res[Number(b.dataset.i)];if(x&&!s.brands.some(z=>z.id===x.id)){s.brands.push({id:x.id,name:x.name,code:x.code});loadCat(x.id);logos([x.name]);}s.bq='';s.res=[];s.adding=false;s.note='';}
+ else if(a==='b-free'){const n=s.bq.trim().replace(/\s+/g,' ').slice(0,60);if(n.length>=2&&!s.brands.some(z=>z.name.toUpperCase()===n.toUpperCase()))s.brands.push({id:null,name:n,free:true});s.bq='';s.res=[];s.adding=false;s.note='';}
+ else if(a==='ser'){if(!k.series.includes(v)){k.series.push(v);for(const r of rows(s)){if(r.s!==v)continue;const p=k.products.find(x=>x.code===r.c);if(p)p.s=v;else if(k.products.length<MAXP)k.products.push({code:r.c,name:r.d,b:r.b,s:v});}}s.q='';s.all=false;}
+ else if(a==='ser-del'){const i=k.series.indexOf(v);if(i>=0)k.series.splice(i,1);k.products=k.products.filter(p=>p.s!==v);if(s.ser===v)s.ser='';}
+ else if(a==='ser-open'){s.ser=s.ser===v&&!s.q?'':v;s.q='';s.all=false;changed=false;}
+ else if(a==='prod'){const r=rows(s).find(x=>x.c===b.dataset.c);if(r)toggleProd(s,r,false);}
+ else if(a==='other'){const r=(s.other||[]).find(x=>x.c===b.dataset.c);if(r){toggleProd(s,r,true);s.q='';s.other=null;}}
+ else if(a==='prod-del'){k.products.splice(Number(b.dataset.i),1);}
+ else if(a==='all'){s.all=true;changed=false;}
+ else if(a==='ser-more'){s.more=true;changed=false;}
+ else if(a==='free'){if(addFree(s))focus='k409-pq';else{focus='k409-pq';changed=false;}}
+ else if(a==='pick'){s.pick=s.pick===b.dataset.key?null:b.dataset.key;changed=false;}
+ else if(a==='to'){if(s.pick)moveKey(s,s.pick,Number(b.dataset.r));s.pick=null;}
+ else if(a==='auto'){delete k.layout;s.pick=null;}
+ if(changed){s.note='';write(si);}paint(si,focus);},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.closest||!t.closest('#scl293Editor .k409'))return;e.stopPropagation();const si=siOf(t),s=st(si);
+ if(t.classList.contains('k409-bq')){s.bq=t.value;brandSearch(si);}
+ else if(t.classList.contains('k409-pq')){s.q=t.value;s.all=false;s.hint='';s.other=null;if(s.q.trim()&&!search(s,s.q).length)otherSearch(si);paintProd(si);}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#scl293Editor .k409')||e.key!=='Enter')return;if(!t.classList.contains('k409-bq')&&!t.classList.contains('k409-pq'))return;e.preventDefault();e.stopPropagation();const si=siOf(t),s=st(si);
+ if(t.classList.contains('k409-pq')){const l=search(s,s.q);if(catState(s)!=='ok'||!l.length){if(addFree(s)){write(si);paint(si,'k409-pq');}else paintProd(si);return;}if(l.length===1&&!s.picks.products.some(p=>p.code===l[0].c)){toggleProd(s,l[0],false);s.q='';write(si);paint(si,'k409-pq');}}
+ else if(s.res.length===1){const x=s.res[0];s.brands.push({id:x.id,name:x.name,code:x.code});loadCat(x.id);logos([x.name]);s.bq='';s.res=[];s.adding=false;write(si);paint(si);}},true);
+let DRAG=null;
+document.addEventListener('dragstart',e=>{const b=e.target&&e.target.closest?e.target.closest('#scl293Editor .k409 .kp-lb'):null;if(!b||!hq())return;DRAG={si:siOf(b),key:b.dataset.key};try{e.dataTransfer.setData('text/plain','k409');e.dataTransfer.effectAllowed='move';}catch(x){}});
+document.addEventListener('dragover',e=>{if(!DRAG)return;const r=e.target.closest&&e.target.closest('#scl293Editor .k409 .kp-lr');if(!r)return;e.preventDefault();document.querySelectorAll('#scl293Editor .k409 .kp-lr.drop').forEach(x=>{if(x!==r)x.classList.remove('drop');});r.classList.add('drop');});
+document.addEventListener('drop',e=>{if(!DRAG)return;const d=DRAG,r=e.target.closest&&e.target.closest('#scl293Editor .k409 .kp-lr');DRAG=null;if(!r||siOf(r)!==d.si)return;e.preventDefault();const s=st(d.si);moveKey(s,d.key,Number(r.dataset.row));s.pick=null;write(d.si);paint(d.si);});
+document.addEventListener('dragend',()=>{DRAG=null;document.querySelectorAll('#scl293Editor .k409 .kp-lr.drop').forEach(x=>x.classList.remove('drop'));});
+
+/* ---------- αποθήκευση: η επιλογή μένει στο setup.k409 ---------- */
+function hook(){const l=L();if(!l||!l.readEditor||l.readEditor.k409)return;const orig=l.readEditor;
+ l.readEditor=function(){const d=orig.apply(this,arguments);try{if(l.editing&&l.editing.kind==='theme'&&Array.isArray(d.variants)&&d.variants.length===1&&C()){const v=d.variants[0];v.setups=v.setups||{};
+  C().styles.forEach((n,si)=>{const s=B.S[si],set=v.setups[n];if(!s||!set)return;const tx=shelfText(si);
+   if(s.sig&&sigOf(tx)===s.sig&&(s.brands.length||s.picks.products.length||s.picks.series.length)){set.k409={brands:s.brands.map(b=>({id:b.id,name:b.name,code:b.code||null,...(b.free?{free:true}:{})})),picks:{series:s.picks.series.slice(),products:s.picks.products.map(p=>({...p})),...(s.picks.layout?{layout:{n:NS,at:{...s.picks.layout.at}}}:{})},sig:s.sig};}
+   else delete set.k409;});}}catch(e){console.warn('scl409',e);}return d;};
+ l.readEditor.k409=true;}
+function load(d){const cr=C();if(!cr)return;B.S=[null,null,null];
+ cr.styles.forEach((n,si)=>{const s=st(si),set=d.variants&&d.variants[0]&&d.variants[0].setups&&d.variants[0].setups[n],k=set&&set.k409,tx=shelfText(si);s.sig=sigOf(tx);
+  if(k&&k.sig===s.sig){s.brands=(k.brands||[]).map(b=>({...b}));s.picks={series:(k.picks&&k.picks.series||[]).slice(),products:(k.picks&&k.picks.products||[]).map(p=>({...p}))};if(k.picks&&k.picks.layout&&k.picks.layout.at)s.picks.layout={n:NS,at:{...k.picks.layout.at}};s.brands.forEach(b=>{if(b.id!=null)loadCat(b.id);});logos(s.brands.map(b=>b.name));}
+  else if(tx.some(Boolean)){fromText(s,tx);s.note='Τα ράφια γράφτηκαν με το χέρι· εδώ φαίνονται ως μπλοκ. Αν αλλάξεις κάτι εδώ, γράφονται ξανά.';}});}
+
+/* ---------- τα στυλ της φόρμας του φαρμακείου ισχύουν και εδώ ---------- */
+function cloneCss(){if($('scl409-css'))return;const out=[],re=/:is\(#negotiationModal,\s*#sponsoredModal\)/g,want=/\.(k7-|k3p-|k6-|k3c-|kp-)/;
+ const walk=(rs,wrap)=>{for(const r of rs){if(r.cssRules&&r.media){walk(r.cssRules,'@media '+r.media.mediaText);continue;}const sel=r.selectorText;if(!sel||!want.test(sel))continue;
+   let ns=null;if(re.test(sel)){re.lastIndex=0;ns=sel.replace(re,'#scl293Editor .k409');}else if(/\.k6 #k3cIdentity/.test(sel)&&!/body/.test(sel))ns=sel.replace(/\.k6 #k3cIdentity/g,'#scl293Editor .k409 .k409-id');re.lastIndex=0;
+   if(ns){const txt=ns+'{'+r.style.cssText+'}';out.push(wrap?wrap+'{'+txt+'}':txt);}}};
+ for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(e){continue;}if(rs)walk(rs,'');}
+ const el=document.createElement('style');el.id='scl409-css';el.textContent=out.join('\n');const mine=$('scl409-style');if(mine)mine.before(el);else document.head.append(el);}
+
+/* ---------- στήσιμο στη φόρμα ---------- */
+setInterval(()=>{try{
+ if(!hq()||typeof sb==='undefined'||!sb)return;const d=editing(),f=form();if(!d||!f||!f.classList.contains('edit2'))return;hook();
+ if(!Array.isArray(d.variants)||d.variants.length!==1||!C()||!PL())return;cloneCss();
+ const key=String(d.id||'')+'|'+String(d.revision||0);if(key!==B.key){B.key=key;load(d);}
+ const btn=f.querySelector('[data-scl293="preview-editor"]');if(btn&&btn.textContent!=='Δες όπως το φαρμακείο')btn.textContent='Δες όπως το φαρμακείο';
+ for(let si=0;si<3;si++){const bx=boxOf(si);if(!bx)continue;let h=bx.querySelector(':scope>.k409');
+  if(!h){h=document.createElement('div');h.className='k409 k6v';h.dataset.si=si;h.innerHTML='<div class="k409-body"></div>';const fl=bx.querySelector(':scope>.scl3256-setup-fields');if(fl)fl.after(h);else bx.prepend(h);
+   const tg=document.createElement('div');tg.className='k409-tgw';tg.dataset.si=si;bx.prepend(tg);paint(si);}}
+ const one7=f.querySelector('#scl407B .k409:empty');if(one7){one7.innerHTML='<div class="k409-body"></div>';paint(0);}
+ for(let si=0;si<3;si++){const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',st(si).mode==='b'&&!one());}
+}catch(e){console.warn('scl409',e);}},400);
+})(window);
+</script>
 
 <script id="scl404-pp-pharmacy">
 /* v376 — Φαρμακείο · θέση Pharmaplus: ό,τι γράφουν τα Κεντρικά για την καμπάνια (σχόλια, παροχή, προϊόντα, ράφια).
