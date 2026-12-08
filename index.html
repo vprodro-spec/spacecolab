@@ -57257,9 +57257,9 @@ function tplVars(el,t){if(!el||!t)return;el.style.setProperty('--tpl-P','url("'+
  r.push('.kp-pg'+c+' .k6-pg-card.thm small,.kp-pg'+c+' .k6-pg-card.thm span,.kp-pg'+c+' .k6-pg-card.thm b{color:'+I+'!important}');
  r.push('.kp-pg'+c+' .kp-ls em.kp-thl{color:'+A+'}');
  r.push('.scl391-sh i.thm'+c+'.bl u,#scl392 .k392.pos .sh i.thm'+c+'.bl u{background:'+A+';color:#fff}');
- r.push('.kp-pg'+c+' .kp-dev.P .kp-ds{padding:'+(P.top??16)+'% '+(P.right??3)+'% 0 '+(P.left??4)+'%!important;align-items:'+(tx.align==='left'?'flex-start':'center')+'!important;text-align:'+(tx.align||'center')+'!important}');
- r.push('.kp-pg'+c+' .kp-dev.L .kp-ds{padding:'+(L.top??14)+'% '+(L.right??2)+'% '+(L.bottom??20)+'% '+(L.left??35)+'%!important;align-items:'+(tx.align==='left'?'flex-start':'center')+'!important;justify-content:center!important;text-align:'+(tx.align||'center')+'!important}');
- r.push('.kp-pg'+c+' .kp-ds b{'+(tx.weight?'font-weight:'+tx.weight+';':'')+(tx.family?'font-family:'+tx.family+';':'')+'font-size:19px;line-height:.95;letter-spacing:-.01em}');
+ r.push(':is(.kp-pg,.k409-kp)'+c+' .kp-dev.P .kp-ds{padding:'+(P.top??16)+'% '+(P.right??3)+'% 0 '+(P.left??4)+'%!important;align-items:'+(tx.align==='left'?'flex-start':'center')+'!important;text-align:'+(tx.align||'center')+'!important}');
+ r.push(':is(.kp-pg,.k409-kp)'+c+' .kp-dev.L .kp-ds{padding:'+(L.top??14)+'% '+(L.right??2)+'% '+(L.bottom??20)+'% '+(L.left??35)+'%!important;align-items:'+(tx.align==='left'?'flex-start':'center')+'!important;justify-content:center!important;text-align:'+(tx.align||'center')+'!important}');
+ r.push(':is(.kp-pg,.k409-kp)'+c+' .kp-ds b{'+(tx.weight?'font-weight:'+tx.weight+';':'')+(tx.family?'font-family:'+tx.family+';':'')+'font-size:19px;line-height:.95;letter-spacing:-.01em}');
  const ed='#scl293Editor:has([name="scl327_template"] option[value="'+t.id+'"]:checked)';
  r.push(ed+' .k407-w .kp-s.th{background:'+A+'!important}');
  r.push(ed+' .k407-ds{background:linear-gradient(180deg,'+S+',#fff)!important;color:'+I+'!important}');
@@ -59407,7 +59407,7 @@ body.scl-hq #scl293Editor #scl407B .k407-back{border:0!important;background:none
 #scl293Editor .k409-tg button{all:unset;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;color:#3a3a3c;min-height:18px}
 #scl293Editor .k409-tg button.on{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)!important;font-weight:650;color:#1d1d1f}
 #scl293Editor .k409-tg button:focus-visible{outline:2px solid var(--k409a,#0f766e);outline-offset:1px}
-#scl293Editor .k409{--k409a:#0f766e;--k409s:#e6f4f1;--k409i:#0f3d39;margin:14px 0 4px}
+#scl293Editor .k409{--accent:var(--k409a);--k409a:#0f766e;--k409s:#e6f4f1;--k409i:#0f3d39;margin:14px 0 4px}
 #scl293Editor:has([name="scl327_template"] option[value="privileges"]:checked) :is(.k409,.k409-tgw){--k409a:#e4600f;--k409s:#fdeee3;--k409i:#6e2a06}
 #scl293Editor .k409-sec{margin-top:20px}
 #scl293Editor .k409 .k3c-lbl{display:block!important;margin:0 0 8px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:#6e6e73}
@@ -59416,7 +59416,7 @@ body.scl-hq #scl293Editor #scl407B .k407-back{border:0!important;background:none
 #scl293Editor .k409 .k3c-pop{position:static;margin-top:8px}
 #scl293Editor .k409 .k3c-chip.on{background:var(--k409a)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
 #scl293Editor .k409 .k7-ser.on{box-shadow:inset 0 0 0 2px var(--k409a)!important;background:var(--k409s)!important}
-#scl293Editor .k409 :is(.k7-ck.on,.k7-ck.part,.k3p-ck.on){background:var(--k409a)!important;border-color:var(--k409a)!important;color:#fff!important;box-shadow:none!important}
+#scl293Editor .k409 .k3p-ck.on{background:var(--k409a)!important;color:#fff!important;box-shadow:none!important}
 #scl293Editor .k409 :is(.k7-nm em,.k6-sug.more,.k3p-all,.k409-ac,.kp-la){color:var(--k409a)!important}
 #scl293Editor .k409 .k7-free-b{color:var(--k409a)!important;box-shadow:inset 0 0 0 1.5px var(--k409a)!important;background:#fff!important}
 #scl293Editor .k409 .k7-picked{background:var(--k409s)!important}
@@ -59431,6 +59431,12 @@ body.scl-hq #scl293Editor #scl407B .k407-back{border:0!important;background:none
 #scl293Editor .k409 .k409-lg img{display:block;max-height:16px;max-width:50px;width:auto;margin:auto;filter:brightness(0)}
 #scl293Editor .k409 .k409-plus{background:#f2f2f5!important;color:var(--k409a)!important}
 #scl293Editor .k409 .k6-search.off{opacity:.55}
+#scl293Editor.edit2.k409-full{grid-template-columns:minmax(0,1fr)!important}#scl293Editor.edit2.k409-full>aside.ed-prev{display:none!important}
+#scl293Editor .k409>.k409-body:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;align-items:start}#scl293Editor .k409>.k409-body>*:not(.k409-possec){grid-column:1}#scl293Editor .k409 .k409-possec{grid-column:2;grid-row:1/span 6;position:sticky;top:84px;margin-top:0;align-self:start}#scl293Editor .k409 .k409-kp{display:flex;flex-direction:column;gap:14px}#scl293Editor .k409 .k409-kp>.kp-unit{width:100%;background:#f5f5f7;border-radius:20px;padding:16px;box-sizing:border-box}#scl293Editor .k409 .k409-kp>.kp-t{min-width:0}#scl293Editor .k409 .k409-kp .kp-lr{padding:6px 8px}#scl293Editor .k409 .k409-kp .kp-sh{max-width:210px;margin-left:auto;margin-right:auto}
+#scl293Editor .k409 .k409-kp .kp-dev.P{width:132px;height:224px;margin:0 auto}#scl293Editor .k409 .k409-kp .kp-sh{margin-top:12px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+#scl293Editor .k409 .kp-s.th{background:var(--k409a)!important;color:#fff!important;border-color:transparent!important}#scl293Editor .k409 .kp-s.th0{background:#f2f2f7!important;color:#aeaeb2!important;border-color:transparent!important;justify-content:center}
+#scl293Editor .k409 .kp-h{font-size:17px;font-weight:700;letter-spacing:-.01em;color:#1d1d1f;margin:0 0 4px}#scl293Editor .k409 .k409-kp .kp-p{font-size:14px;color:#636366;margin:0 0 14px}
+@media(max-width:1100px){#scl293Editor .k409>.k409-body:not([hidden]){display:block}#scl293Editor .k409 .k409-possec{position:static;margin-top:20px}}
 #scl293Editor .k409-note{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#f5f5f7;font-size:13px;color:#636366}
 #scl293Editor .k409-none{font-size:13px;color:#8e8e93}
 #scl293Editor #scl407B .k409{margin-top:4px}
@@ -59529,24 +59535,35 @@ function selHTML(si){const s=st(si),k=s.picks,pr=k.products,ser=k.series;if(!pr.
  return '<b class="k7-sum">'+(pr.length===1?'1 προϊόν':pr.length+' προϊόντα')+(ser.length?' · '+(ser.length===1?'1 σειρά':ser.length+' σειρές'):'')+'</b>'+
   ser.map(x=>{const n=pr.filter(p=>p.s===x).length;return '<span class="k6-chip"><button type="button" class="k6-chip-b" data-k409="ser-open" data-v="'+E(x)+'" title="Δες και άλλαξε τα προϊόντα">'+E(x)+(n?' <span class="k3p-n">· '+n+'</span>':'')+'</button><button type="button" class="k6-chip-x" data-k409="ser-del" data-v="'+E(x)+'" aria-label="Αφαίρεση σειράς '+E(x)+'">✕</button></span>';}).join('')+
   pr.map((p,i)=>(p.s&&ser.includes(p.s))?'':'<span class="k6-chip"><span class="k6-chip-b">'+E(p.name)+(p.free?' <span class="k3p-n">· με το χέρι</span>':'')+'</span><button type="button" class="k6-chip-x" data-k409="prod-del" data-i="'+i+'" aria-label="Αφαίρεση '+E(p.name)+'">✕</button></span>').join('');}
-function posHTML(si){const s=st(si),d=plan(s);if(!d.rows)return '<div class="kp-p kp-ind">Διάλεξε Brand, σειρές ή προϊόντα από πάνω και θα μπουν στα ράφια.</div>';
+function tplNow(){try{const v=(document.querySelector('#scl293Editor [name="scl327_template"]')||{}).value,T=(root.SCL327&&root.SCL327.templates)||[];const t=T.find(x=>x.id===v);return t&&t.id!=='basic'?t:null;}catch(e){return null;}}
+function unitHTML(si){const s=st(si),d=plan(s),t=tplNow(),title=((document.querySelector('#scl293Editor [name="title"]')||{}).value||'').trim()||'Θεματική',R=Array.from({length:NS},(_,i)=>d.rows?(d.rows[i]||[]):[]);
+ const cell=r=>{if(!r.length)return '<span class="kp-s fix th0">—</span>';const show=r.length>3?r.slice(0,2):r,more=r.length-show.length;return show.map(it=>'<span class="kp-s on fix th" title="'+E(it.full||it.t)+'">'+E(it.t)+'</span>').join('')+(more?'<span class="kp-s on fix th kp-more">+'+more+'</span>':'');};
+ const vars=t?' style="--tpl-P:url(&quot;'+E(t.portrait)+'&quot;);--tpl-L:url(&quot;'+E(t.landscape)+'&quot;);--tpl-title:'+E(t.color||'')+'"':'';
+ return '<div class="kp-unit"'+vars+'><div class="kp-dev P"><div class="kp-ds k409-ds"><b>'+E(title)+'</b></div></div><div class="kp-stand"></div><div class="kp-sh kp-plan" role="img" aria-label="'+E('Ενδεικτικό στήσιμο: '+R.map((r,i)=>'ράφι '+(i+1)+' '+(r.map(x=>x.t).join(', ')||'κενό')).join(' · '))+'">'+R.map(r=>'<span class="kp-r">'+cell(r)+'</span>').join('')+'</div></div>';}
+function posHTML(si){const s=st(si),d=plan(s),t=tplNow();
+ const head='<div class="kp-h">Οθόνη και τα 4 ράφια</div><div class="kp-p">Έτσι θα το βλέπει το φαρμακείο. Αλλάζει μόλις διαλέξεις κάτι.</div>';
+ if(!d.rows)return '<div class="kp k409-kp'+(t?' tpl-'+t.id:'')+'">'+unitHTML(si)+'<div class="kp-t"><div>'+head+'<div class="kp-p kp-ind">Διάλεξε Brand, σειρές ή προϊόντα από πάνω και θα μπουν στα ράφια.</div></div></div></div>';
  const P=PL();
- return '<div class="kp-lay">'+d.homes.map((h,i)=>{let src=-1;if(!h.length){for(let r=i-1;r>=0;r--)if(d.homes[r].length){src=r;break;}if(src<0)for(let r=i+1;r<NS;r++)if(d.homes[r].length){src=r;break;}}
+ return '<div class="kp k409-kp'+(t?' tpl-'+t.id:'')+'">'+unitHTML(si)+'<div class="kp-t"><div>'+head+'<div class="kp-lay">'+d.homes.map((h,i)=>{let src=-1;if(!h.length){for(let r=i-1;r>=0;r--)if(d.homes[r].length){src=r;break;}if(src<0)for(let r=i+1;r<NS;r++)if(d.homes[r].length){src=r;break;}}
   return '<div class="kp-lr" data-row="'+i+'"><span class="kp-ll">Ράφι '+(i+1)+'</span><span class="kp-lc">'+(h.length?h.map(it=>{const key=P.key(it),sel=s.pick===key;return '<span class="kp-lw"><button type="button" class="kp-lb'+(sel?' sel':'')+'" draggable="true" data-k409="pick" data-key="'+E(key)+'" aria-expanded="'+sel+'" title="'+E(it.full||it.t)+'"><i aria-hidden="true"></i>'+E(it.t)+'</button>'+(sel?'<span class="kp-lm" role="group" aria-label="Μετακίνηση σε ράφι"><em>Ράφι</em>'+[0,1,2,3].map(r=>'<button type="button" data-k409="to" data-r="'+r+'"'+(r===i?' class="cur" aria-current="true"':'')+' aria-label="Ράφι '+(r+1)+'">'+(r+1)+'</button>').join('')+'</span>':'')+'</span>';}).join(''):'<span class="kp-le">'+(src>=0?'Συνεχίζει το ράφι '+(src+1):'')+'</span>')+'</span></div>';}).join('')+'</div>'+
-  '<div class="kp-lst">'+(d.own?'<b>Δική σου διάταξη</b><button type="button" class="kp-la" data-k409="auto">Επαναφορά στην αυτόματη</button>':'<span><b>Αυτόματη διάταξη</b> · σύρε ένα μπλοκ σε άλλο ράφι, ή πάτησέ το και διάλεξε ράφι.</span>')+'</div>';}
+  '<div class="kp-lst">'+(d.own?'<b>Δική σου διάταξη</b><button type="button" class="kp-la" data-k409="auto">Επαναφορά στην αυτόματη</button>':'<span><b>Αυτόματη διάταξη</b> · σύρε ένα μπλοκ σε άλλο ράφι, ή πάτησέ το και διάλεξε ράφι.</span>')+'</div></div></div></div>';}
 function bodyHTML(si){const s=st(si);
  return (s.note?'<p class="k409-note">'+E(s.note)+'</p>':'')+'<div class="k3c-block k409-id">'+brandHTML(si)+'</div>'+
   '<div class="k409-sec"><span class="k3c-lbl">Σειρές και προϊόντα <small>· προαιρετικό</small></span><div class="k6-search"><input class="k6-q k409-pq" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+(catState(s)==='ok'?'Γράψε προϊόν, σειρά ή barcode':'Γράψε σειρά ή προϊόν και Enter')+'" value="'+E(s.q)+'" aria-label="Σειρές ή προϊόντα: αναζήτηση"></div><div class="k409-pbox" aria-live="polite">'+prodBoxHTML(si)+'</div>'+
   '<div class="k7-picked"><span class="k7-pl">Διάλεξες</span><span class="k6-sel k409-sel">'+selHTML(si)+'</span></div></div>'+
-  '<div class="k409-sec"><span class="k3c-lbl">Ράφια</span><div class="k409-pos">'+posHTML(si)+'</div></div>';}
+  '<div class="k409-sec k409-possec"><div class="k409-pos">'+posHTML(si)+'</div></div>';}
 function toggleHTML(si){const s=st(si);return '<div class="k409-tg" role="radiogroup" aria-label="Πώς στήνεις τα ράφια"><button type="button" role="radio" data-k409="mode" data-v="b" aria-checked="'+(s.mode==='b')+'"'+(s.mode==='b'?' class="on"':'')+'>Με κατασκευαστή</button><button type="button" role="radio" data-k409="mode" data-v="m" aria-checked="'+(s.mode==='m')+'"'+(s.mode==='m'?' class="on"':'')+'>Με το χέρι</button></div>';}
 
 /* ---------- ζωγράφισμα ---------- */
 function hosts(si){return [...document.querySelectorAll('#scl293Editor .k409[data-si="'+si+'"]')];}
 function paint(si,focus){const s=st(si);for(const t of document.querySelectorAll('#scl293Editor .k409-tgw[data-si="'+si+'"]'))t.innerHTML=toggleHTML(si);
  for(const h of hosts(si)){const b=h.querySelector('.k409-body');if(!b)continue;const on=s.mode==='b'||!!h.closest('#scl407B');b.hidden=!on;b.innerHTML=on?bodyHTML(si):'';}
- const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',s.mode==='b'&&!one());
+ const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',s.mode==='b'&&!one());full();
  if(focus){const el=document.querySelector('#scl293Editor .k409[data-si="'+si+'"] .'+focus);if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}}}}
+function full(){const f=form();if(!f)return;const on=!!(f.querySelector('#scl407B .k409')&&one())||[...f.querySelectorAll('[data-setup].k409-b')].some(b=>{const d=b.closest('details');return !(d&&d.hidden)&&!(d&&d.classList.contains('k407-hide'));});f.classList.toggle('k409-full',on);}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#scl293Editor [data-scl3256-setup],#scl407Seg'))setTimeout(full,0);},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('#scl293Editor [name="title"]'))document.querySelectorAll('#scl293Editor .k409-ds b').forEach(b=>{b.textContent=e.target.value.trim()||'Θεματική';});});
+document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('#scl293Editor [name="scl327_template"]'))for(let si=0;si<3;si++)if(B.S[si])paint(si);});
 function paintAll(soft){for(let si=0;si<3;si++)if(B.S[si]){if(soft){paintBrandRes(si);paintProd(si);}else paint(si);}}
 function paintBrandRes(si){for(const h of hosts(si)){const r=h.querySelector('.k409-bres');if(r)r.innerHTML=brandResHTML(si);}}
 function paintProd(si){for(const h of hosts(si)){const r=h.querySelector('.k409-pbox');if(r)r.innerHTML=prodBoxHTML(si);}}
@@ -59625,7 +59642,7 @@ setInterval(()=>{try{
   if(!h){h=document.createElement('div');h.className='k409 k6v';h.dataset.si=si;h.innerHTML='<div class="k409-body"></div>';const fl=bx.querySelector(':scope>.scl3256-setup-fields');if(fl)fl.after(h);else bx.prepend(h);
    const tg=document.createElement('div');tg.className='k409-tgw';tg.dataset.si=si;bx.prepend(tg);paint(si);}}
  const one7=f.querySelector('#scl407B .k409:empty');if(one7){one7.innerHTML='<div class="k409-body"></div>';paint(0);}
- for(let si=0;si<3;si++){const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',st(si).mode==='b'&&!one());}
+ for(let si=0;si<3;si++){const bx=boxOf(si);if(bx)bx.classList.toggle('k409-b',st(si).mode==='b'&&!one());}full();
 }catch(e){console.warn('scl409',e);}},400);
 })(window);
 </script>
