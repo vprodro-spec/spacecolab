@@ -58897,6 +58897,144 @@ if(!wrap()){let n=0;const t=setInterval(()=>{if(wrap()||++n>60)clearInterval(t);
 setInterval(()=>{if(hq()&&$('scl303Changes')&&!document.hidden)load(false);},5*60e3);
 })(window);
 </script>
+<script id="scl411-changes-auto">
+/* v402 — Αλλαγές χωρίς χειροκίνητο «Έγινε η αλλαγή» (SCL411).
+   Κάθε γραμμή δείχνει μόνη της αν μπαίνει στο αυτόματο αρχείο του Product Me και αν το πήρε το Product Me,
+   ή ότι λείπει όνομα αρχείου. Φίλτρο «Όλες / Θέλουν ενέργεια». «Υλικό του μήνα» αντί για «Υλικά συμφωνιών».
+   Δεν γράφει τίποτα στη βάση· διαβάζει scl411_pm_months και τα ονόματα αρχείων του Market (scl380_hq_materials). */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hq=()=>typeof sclMode==='function'&&sclMode()==='hq';
+const MN=['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const S=root.SCL411={pm:new Map(),at:0,busy:false,files:null,filesAt:0,mode:'all',badge:null};
+async function rpc(n,a){const c=typeof sb!=='undefined'?sb:null;if(!c)throw Error('Δεν υπάρχει σύνδεση με τη βάση.');const r=await c.rpc(n,{p_hq_key:SCL_ROUTING.hqKey,...a});if(r.error)throw Error(r.error.message);return r.data;}
+function now(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Athens'}));return {y:d.getFullYear(),m:d.getMonth()+1};}
+function when(v){if(!v)return '';const d=new Date(v),n=new Date(),t=d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Athens'});
+ const day=x=>x.toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}),y=new Date(n.getTime()-864e5);
+ if(day(d)===day(n))return 'σήμερα '+t;if(day(d)===day(y))return 'χθες '+t;return d.toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'Europe/Athens'})+' '+t;}
+async function load(force){if(!hq()||S.busy)return;if(!force&&Date.now()-S.at<60e3)return;S.busy=true;
+ try{const d=await rpc('scl411_pm_months',{});S.pm=new Map((Array.isArray(d)?d:[]).map(x=>[x.year+'-'+x.month,x]));}catch(e){}finally{S.at=Date.now();S.busy=false;}
+ paint();}
+/* key = v292|pid|pos|year|month0|… (μήνας από 0) */
+function rowYM(tr){const p=String(tr.dataset.scl303Row||'').split('|');const y=Number(p[3]),m=Number(p[4])+1;return y&&m?{y,m}:null;}
+const BC=new Map();
+function built(y,m){const k=y+'-'+m;if(!BC.has(k)){let b=null;try{b=root.SCL400&&root.SCL400.build?root.SCL400.build(y,m-1):null;}catch(e){b=null;}BC.set(k,b);}return BC.get(k);}
+function hit(tr){const ym=rowYM(tr),d=tr.querySelector('.c-dev [data-copy]'),code=d&&d.dataset.copy;if(!ym||!code)return null;const b=built(ym.y,ym.m);if(!b)return null;
+ const h=b.rows.find(x=>!x.ins&&x.cells[3]===code);return h?{file:h.cells[7]||'',folder:h.cells[6]||'',kind:h.cells[10]||''}:null;}
+function fileCell(tr,h){const c=tr.querySelector('.c-file');if(!c||!h||!h.file||c.querySelector('.fname'))return;if(c.dataset.k411f===h.file)return;c.dataset.k411f=h.file;
+ c.querySelectorAll('.scl304-missing').forEach(b=>b.style.display='none');
+ const w=document.createElement('div');w.className='scl303-copy k411-f';w.innerHTML='<button type="button" class="scl303-btn btn sm line fname" data-scl304="copy" data-copy="'+E(h.file)+'" aria-label="Αντιγραφή ονόματος αρχείου: '+E(h.file)+'"><code>'+E(h.file)+'</code></button>';
+ const ttl=c.querySelector('.ttl');(ttl||c.firstChild)?(ttl?ttl.after(w):c.prepend(w)):c.append(w);}
+function rowState(tr){
+ const h=hit(tr);if(h)fileCell(tr,h);
+ if(h&&h.kind==='Προσεχώς')return {act:true,html:'<span class="k411 bad">Δεν έχει οριστεί τι παίζει</span><span class="k411s">Η θέση Pharmaplus δεν έχει καμπάνια ούτε θεματική αυτόν τον μήνα.</span>'};
+ const hasFile=h?!!h.file:!!tr.querySelector('.c-file .fname,.c-file [data-scl304="copy"]');
+ if(!hasFile)return {act:true,html:'<span class="k411 bad">Λείπει όνομα αρχείου</span><span class="k411s">Δεν μπαίνει στο αρχείο του Product Me μέχρι να οριστεί.</span>'};
+ const ym=rowYM(tr),n=now();if(!ym)return {act:false,html:'<span class="k411 ok">Έτοιμο</span>'};
+ const idx=ym.y*12+ym.m,cur=n.y*12+n.m;
+ if(idx<cur)return {act:false,html:'<span class="k411 mute">Ιστορικό</span>'};
+ const v=S.pm.get(ym.y+'-'+ym.m);
+ if(v)return {act:false,html:'<span class="k411 ok">✓ Στο αρχείο του μήνα</span><span class="k411s">'+(v.pulled_at?'Το πήρε το Product Me · '+E(when(v.pulled_at)):'Το Product Me δεν το έχει πάρει ακόμα')+'</span>'};
+ if(idx<=cur+1)return {act:false,html:'<span class="k411 ok">✓ Έτοιμο</span><span class="k411s">Μπαίνει στο αρχείο με την επόμενη ωριαία ενημέρωση.</span>'};
+ return {act:false,html:'<span class="k411 ok">✓ Έτοιμο</span><span class="k411s">Μπαίνει στο αρχείο του '+E(MN[ym.m-1])+' από 1/'+String(ym.m===1?12:ym.m-1).padStart(2,'0')+'.</span>'};}
+let painting=false;
+function paint(){const h=$('scl303Changes');if(!h||!hq()||painting)return;painting=true;try{
+ const mb=h.querySelector('[data-scl304="materials"]');if(mb&&!mb.dataset.k411){mb.dataset.k411='1';const t=[...mb.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Υλικό του μήνα';}
+ const rows=[...h.querySelectorAll('tr.chrow')];let act=0;
+ rows.forEach(tr=>{const c=tr.querySelector('.scl303-completion');if(!c)return;const s=rowState(tr);if(s.act)act++;tr.classList.toggle('k411-act',s.act);
+  if(c.dataset.k411!==s.html){const hist=c.querySelector('[data-scl304="task-history"]');c.dataset.k411=s.html;c.innerHTML='<div class="k411w">'+s.html+'</div>';if(hist)c.append(hist);}});
+ const th=h.querySelector('th.c-st');if(th&&th.textContent!=='Product Me')th.textContent='Product Me';
+ let sum=h.querySelector('.k411-sum');const filters=h.querySelector('.scl303-filters');
+ if(filters){if(!sum){sum=document.createElement('section');sum.className='k411-sum panel tight';filters.before(sum);}
+  const total=rows.length,ready=total-act,pct=total?Math.round(ready*100/total):0;
+  const html='<div class="k411-big"><b>'+total+'</b><span>'+(total===1?'αλλαγή':'αλλαγές')+' στην περίοδο</span></div><div class="k411-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div><div class="k411-note">'+(act?'<b>'+act+' '+(act===1?'θέλει':'θέλουν')+' ενέργεια</b> · ':'')+ready+' '+(ready===1?'έτοιμη':'έτοιμες')+'</div>';
+  if(sum.dataset.h!==html){sum.dataset.h=html;sum.innerHTML=html;}
+  let seg=h.querySelector('.k411-seg');if(!seg){seg=document.createElement('div');seg.className='seg sm k411-seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Προβολή');const p=h.querySelector('[data-scl3252-proxy="status"]');(p?p:filters.firstElementChild).after(seg);}
+  const sh='<button type="button" data-k411="all" aria-pressed="'+(S.mode==='all')+'">Όλες</button><button type="button" data-k411="act" aria-pressed="'+(S.mode==='act')+'">Θέλουν ενέργεια · '+act+'</button>';
+  if(seg.dataset.h!==sh){seg.dataset.h=sh;seg.innerHTML=sh;}}
+ h.classList.toggle('k411-only',S.mode==='act');
+ const rc=h.querySelector('.scl303-result-count');if(rc){const t=rows.length+' '+(rows.length===1?'αλλαγή':'αλλαγές')+' · '+act+' θέλουν ενέργεια';if(rc.textContent!==t)rc.textContent=t;}
+ }finally{painting=false;}badge();}
+function badge(force){const b=$('scl325Badge');if(!b)return;
+ try{const P=root.SCL400;if(P&&P.build&&root.SCL290&&root.SCL290.hq&&(force||S.badge===null||Date.now()-(S.badgeAt||0)>30e3)){S.badgeAt=Date.now();const n=now(),nx=n.m===12?{y:n.y+1,m:1}:{y:n.y,m:n.m+1};const set=new Set();
+  for(const x of [n,nx]){try{const r=P.build(x.y,x.m-1);[...(r.warn&&r.warn.noFile||[]),...(r.warn&&r.warn.empty||[])].forEach(t=>set.add(x.y+'-'+x.m+'|'+t));}catch(e){}}
+  S.badge=set.size;}}catch(e){}
+ const v=S.badge?String(S.badge):'';if(S.badge!==null&&b.textContent!==v)b.textContent=v;}
+function fixStatus(){const U=root.SCL303;if(U&&U.changes&&U.changes.status){U.changes.status='';return true;}return false;}
+function wrap(){const U=root.SCL303;if(!U||!U.renderChanges)return false;
+ if(!U.renderChanges.__scl411){const o=U.renderChanges;U.renderChanges=function(){fixStatus();BC.clear();const r=o.apply(this,arguments);try{S.badgeAt=0;paint();load(false);}catch(e){}return r;};U.renderChanges.__scl411=true;}
+ if(fixStatus()&&$('scl303Changes'))U.renderChanges();else paint();return true;}
+/* Υλικό του μήνα */
+async function files(){if(S.files&&Date.now()-S.filesAt<120e3)return S.files;const K=root.SCL370&&root.SCL370.k3&&root.SCL370.k3.files;
+ if(Array.isArray(K)&&K.length){S.files=K;S.filesAt=Date.now();return K;}
+ const n=now();try{const bs=await Promise.all([n.y,n.y+1].map(y=>rpc('scl380_hq_materials',{p_year:y})));S.files=bs.flatMap(x=>Array.isArray(x)?x:[]);}catch(e){S.files=[];}S.filesAt=Date.now();return S.files;}
+function selMonth(){const U=root.SCL303,ms=U&&U.common&&U.common.months,y=typeof scl212Year==='function'?Number(scl212Year()):now().y;
+ const n=now();const m=Array.isArray(ms)&&ms.length?Math.min(...ms)+1:(y===n.y?n.m:1);return {y,m};}
+async function openMaterial(){const ym=selMonth();let d=$('k411Dlg');if(!d){d=document.createElement('dialog');d.id='k411Dlg';d.className='k411-dlg';document.body.append(d);
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-k411="close"]'))d.close();});}
+ d.innerHTML='<header><h2>Υλικό του μήνα · '+E(MN[ym.m-1]+' '+ym.y)+'</h2><button type="button" class="scl303-btn" data-k411="close" aria-label="Κλείσιμο">×</button></header><div class="k411-db"><p class="k411s">Φόρτωση…</p></div>';
+ if(!d.open)d.showModal();
+ let r;try{r=root.SCL400.build(ym.y,ym.m-1);}catch(e){d.querySelector('.k411-db').innerHTML='<p class="k411s">'+E(e.message)+'</p>';return;}
+ const F=await files(),fb=new Map(F.map(x=>[String(x.base||''),x]));const how={email:'με email',pdf:'με PDF',other:'αλλιώς'};
+ const deals=new Map(),own=new Map();
+ for(const row of r.rows){const c=row.cells,folder=c[6],file=c[7],title=c[5]||'—',kind=c[10];
+  const isDeal=/^SYMFONIES/.test(folder)||/Συμφωνία/i.test(kind||'');
+  if(isDeal){const base=String(file||'').replace(/_(PORTRAIT|LANDSCAPE)\.(mp4|jpg|jpeg)$/i,'');const k=base||('?'+title);const o=deals.get(k)||{base,title,ph:new Set(),file};o.ph.add(c[1]);deals.set(k,o);}
+  else if(kind!=='Προσεχώς'){const k=(file||'?'+title)+'|'+kind;const o=own.get(k)||{title,kind,file,folder,n:0};o.n++;own.set(k,o);}}
+ const chip=(cls,t)=>'<span class="k411 '+cls+'">'+E(t)+'</span>';
+ const dl=[...deals.values()].map(o=>{const x=fb.get(o.base);let st;
+  if(!o.base)st=chip('bad','Λείπει όνομα αρχείου');
+  else if(x&&x.kind==='market')st=chip('mute','Market · το παίρνει ο προμηθευτής από το Market');
+  else if(x&&x.sent)st=chip('ok','Το φαρμακείο το έστειλε στον προμηθευτή '+(how[x.sent.how]||''));
+  else st=chip('warn','Το φαρμακείο δεν το έχει στείλει στον προμηθευτή');
+  return '<div class="k411-r"><div><strong>'+E(o.title)+'</strong><span class="k411s">'+E([...o.ph].join(' · '))+'</span></div><code>'+E(o.base||'—')+'</code>'+st+'</div>';}).join('');
+ const ol=[...own.values()].map(o=>'<div class="k411-r"><div><strong>'+E(o.title)+'</strong><span class="k411s">'+E(o.kind)+' · '+o.n+' '+(o.n===1?'οθόνη':'οθόνες')+(o.folder?' · '+E(o.folder):'')+'</span></div><code>'+E(o.file||'—')+'</code>'+(o.file?chip('ok','✓ Έχει όνομα'):chip('bad','Λείπει όνομα'))+'</div>').join('');
+ const miss=[...deals.values()].filter(o=>!o.base).length+[...own.values()].filter(o=>!o.file).length;
+ d.querySelector('.k411-db').innerHTML=(miss?'<p class="k411-lead bad">'+miss+' χωρίς όνομα αρχείου</p>':'<p class="k411-lead ok">Όλα έχουν όνομα αρχείου</p>')+
+  '<h3>Συμφωνίες προμηθευτών · φάκελος SYMFONIES</h3>'+(dl||'<p class="k411s">Καμία συμφωνία αυτόν τον μήνα.</p>')+
+  '<h3>Βιβλιοθήκη και Pharmaplus · φάκελοι LIBRARY / PHARMAPLUS</h3>'+(ol||'<p class="k411s">Τίποτα αυτόν τον μήνα.</p>')+
+  '<p class="k411s k411-foot">Το εργαλείο δεν βλέπει αν το αρχείο βρίσκεται ήδη στον φάκελο του Product Me· δείχνει ότι έχει όνομα και, για τις συμφωνίες, αν το φαρμακείο έστειλε το όνομα στον προμηθευτή (ίδια στοιχεία με Market › Ονόματα αρχείων).</p>';}
+window.addEventListener('click',e=>{if(!hq())return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+ const m=t.closest('#scl303Changes [data-scl304="materials"]');if(m){e.preventDefault();e.stopImmediatePropagation();openMaterial();return;}
+ const k=t.closest('#scl303Changes [data-k411]');if(k&&(k.dataset.k411==='all'||k.dataset.k411==='act')){e.preventDefault();S.mode=k.dataset.k411;paint();}},true);
+const css=document.createElement('style');css.id='scl411-style';css.textContent=`
+#scl303Changes .scl3252-progress,#scl303Changes [data-scl3252-proxy="status"],#scl303Changes label:has(>select[data-scl303-filter="status"]){display:none!important}
+#scl303Changes.k411-only tr.chrow:not(.k411-act){display:none}
+body.scl-hq #scl325Badge:empty{display:none!important}
+#scl303Changes .k411w{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.k411{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.4}
+.k411.ok{background:#e8f6ee;color:#167a3e}.k411.bad{background:#fff1e2;color:#a65300}.k411.warn{background:#fdecec;color:#b42318}.k411.mute{background:#f1f2f4;color:#5f6670}
+.k411s{display:block;color:#6e6e73;font-size:12px;line-height:1.4}
+#scl303Changes .k411-sum{display:flex;align-items:center;gap:22px;margin:0 0 18px;padding:18px 24px}
+.k411-big{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.k411-big b{font-size:28px;line-height:1}.k411-big span{color:#6e6e73}
+.k411-bar{flex:1;height:6px;border-radius:9px;background:#eef0f3;overflow:hidden}.k411-bar i{display:block;height:100%;background:#1f9d55;border-radius:9px}
+.k411-note{white-space:nowrap;font-size:14px;color:#6e6e73}.k411-note b{color:#a65300}
+.k411-dlg{border:0;border-radius:20px;padding:0;width:min(880px,94vw);max-height:88vh;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.k411-dlg::backdrop{background:rgba(20,22,26,.35);backdrop-filter:blur(6px)}
+.k411-dlg header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #eceef1;position:sticky;top:0;background:inherit}
+.k411-dlg h2{margin:0;font-size:19px}.k411-dlg h3{margin:20px 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#6e6e73}
+.k411-db{padding:12px 24px 22px;overflow:auto;max-height:calc(88vh - 70px)}
+.k411-r{display:grid;grid-template-columns:1.3fr 1.6fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #f0f1f3}
+.k411-r strong{font-size:14px}.k411-r code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f4f5f7;padding:4px 8px;border-radius:6px;justify-self:start;word-break:break-all}
+.k411-lead{display:inline-block;margin:6px 0 0;padding:4px 10px;border-radius:999px;font-weight:600;font-size:13px}.k411-lead.ok{background:#e8f6ee;color:#167a3e}.k411-lead.bad{background:#fff1e2;color:#a65300}
+.k411-foot{margin-top:16px}
+@media(max-width:700px){.k411-r{grid-template-columns:1fr}#scl303Changes .k411-sum{flex-wrap:wrap}}
+body[data-scl324-theme="dark"] .k411.ok{background:#0f2a1a;color:#7ee2a1}body[data-scl324-theme="dark"] .k411.bad{background:#3a2610;color:#ffc58a}
+body[data-scl324-theme="dark"] .k411.warn{background:#3a1311;color:#ff9b92}body[data-scl324-theme="dark"] .k411.mute{background:#22262c;color:#c2c8d0}
+body[data-scl324-theme="dark"] .k411-dlg{background:#1c1f26;color:#e8eaed}body[data-scl324-theme="dark"] .k411-dlg header{border-color:#2b2f37}
+body[data-scl324-theme="dark"] .k411-r{border-color:#2b2f37}body[data-scl324-theme="dark"] .k411-r code{background:#0f131c;color:#e8eaed}
+body[data-scl324-theme="dark"] .k411-bar{background:#2b2f37}`;
+document.head.append(css);
+if(!wrap()){let n=0;const t=setInterval(()=>{if(wrap()||++n>60)clearInterval(t);},500);}
+const mo=new MutationObserver(()=>{if(painting)return;cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(paint);});
+let n2=0;const t2=setInterval(()=>{const h=$('scl303Changes');if(h){mo.observe(h,{childList:true,subtree:true});clearInterval(t2);}else if(++n2>120)clearInterval(t2);},500);
+const bo=new MutationObserver(()=>{const b=$('scl325Badge');if(b&&S.badge!==null&&b.textContent!==(S.badge?String(S.badge):''))badge();});
+let n3=0;const t3=setInterval(()=>{const b=$('scl325Badge');if(b){bo.observe(b,{childList:true,characterData:true,subtree:true});badge();clearInterval(t3);}else if(++n3>120)clearInterval(t3);},500);
+setInterval(()=>{if(hq()&&!document.hidden)load(false);},5*60e3);
+})(window);
+</script>
+
 <style id="scl400-pm-file-css">
 #scl400Dialog section{max-width:640px}
 .scl400-f{display:grid;gap:6px;margin:0 0 18px;max-width:280px}

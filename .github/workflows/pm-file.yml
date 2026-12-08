@@ -4,7 +4,7 @@ name: Product Me monthly file
 
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
