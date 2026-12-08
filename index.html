@@ -58918,6 +58918,7 @@ function when(v){if(!v)return '';const d=new Date(v),n=new Date(),t=d.toLocaleTi
  if(day(d)===day(n))return 'σήμερα '+t;if(day(d)===day(y))return 'χθες '+t;return d.toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'Europe/Athens'})+' '+t;}
 async function load(force){if(!hq()||S.busy)return;if(!force&&Date.now()-S.at<60e3)return;S.busy=true;
  try{const d=await rpc('scl411_pm_months',{});S.pm=new Map((Array.isArray(d)?d:[]).map(x=>[x.year+'-'+x.month,x]));}catch(e){}
+ try{const d=await rpc('scl413_pm_items',{});const K=a=>new Set((a||[]).map(x=>x[0]+'\u0000'+x[1]));S.items=new Map((Array.isArray(d)?d:[]).map(x=>{const L=K(x.latest);return [x.year+'-'+x.month,{latestAt:x.latest_at,pulledAt:x.pulled_at,latest:L,pulled:x.pulled?K(x.pulled):(x.pulled_id?L:new Set())}];}));S.anyPull=(Array.isArray(d)?d:[]).some(x=>x.pulled_at);S.itemsOk=true;}catch(e){S.itemsOk=false;}
  try{const u=await rpc('scl412_pm_uploaded',{});S.up=u&&typeof u==='object'?u:{};S.upOk=true;}catch(e){S.upOk=false;}finally{S.at=Date.now();S.busy=false;S.badgeAt=0;}
  paint();}
 /* key = v292|pid|pos|year|month0|… (μήνας από 0) */
@@ -58932,6 +58933,7 @@ function fileCell(tr,h){const c=tr.querySelector('.c-file');if(!c||!h||!h.file||
  const ttl=c.querySelector('.ttl');(ttl||c.firstChild)?(ttl?ttl.after(w):c.prepend(w)):c.append(w);}
 const MG=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
 const MA=['Ιανουάριο','Φεβρουάριο','Μάρτιο','Απρίλιο','Μάιο','Ιούνιο','Ιούλιο','Αύγουστο','Σεπτέμβριο','Οκτώβριο','Νοέμβριο','Δεκέμβριο'];
+const tm=v=>{try{return new Date(v).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Athens'});}catch(e){return '';}};
 const dd=v=>{try{return new Date(v).toLocaleDateString('el-GR',{day:'numeric',month:'numeric',timeZone:'Europe/Athens'});}catch(e){return '';}};
 function dealOf(tr){try{const p=String(tr.dataset.scl303Row||'').split('|'),pid=p[1],pos=p[2],y=Number(p[3]),m=Number(p[4]);
  const snap=root.SCL302Core&&root.SCL302Core.snapshots(root.SCL290.hq||{}).get(pid+'|'+y),card=snap&&snap.state_json&&(snap.state_json.cards||[]).find(c=>c.id===pos);
@@ -58946,27 +58948,41 @@ function rowState(tr){
  const file=h?h.file:((tr.querySelector('.c-file .fname')||{}).dataset||{}).copy||'';
  const v=ym&&S.pm.get(ym.y+'-'+ym.m),up=file&&S.up[file];
  const s1=file?['y','Όνομα αρχείου']:['n','Όνομα αρχείου'];
- const s2=v&&v.pulled_at?['y','Λίστα μήνα · την πήρε '+dd(v.pulled_at)]:v?['n','Λίστα μήνα · δεν την πήρε ακόμα']:ym&&idx<=cur+1?['n','Λίστα μήνα · την επόμενη ώρα']:['n','Λίστα μήνα · από 1/'+(ym?(ym.m===1?12:ym.m-1):'')];
- const s3=!S.upOk?null:up?['y','Ανέβηκε · '+[up.by,dd(up.at)].filter(Boolean).join(' ')]:['n','Ανέβηκε στο Product Me'];
- const steps=[s1,s2,s3].filter(Boolean);
- if(past)return {act:false,cat:'ready',head:['mute','Ιστορικό',''],steps:null,file};
- if(!file)return {act:true,cat:'miss',head:['bad','Λείπει το όνομα του αρχείου','Χωρίς όνομα το Product Me δεν ξέρει τι να παίξει.'],steps,file};
- if(S.upOk&&!up)return {act:true,cat:'wait',head:['bad','Περιμένει το αρχείο','Δεν έχουμε ελέγξει ότι το αρχείο ανέβηκε στο Product Me.'],steps,file,ask:true,contact:contactOf(tr)};
- if(v&&v.pulled_at)return {act:false,cat:'ready',head:['ok','Όλα έτοιμα · το Product Me το έχει',''],steps,file,up};
- if(ym&&idx<=cur+1)return {act:false,cat:'ready',head:['ok','Όλα έτοιμα · το Product Me δεν πήρε ακόμα τη λίστα',''],steps,file,up};
- return {act:false,cat:'ready',head:['wait','Όλα έτοιμα · θα σταλεί για τον '+(ym?MA[ym.m-1]:''),''],steps,file,up};}
-function stateHTML(s,tr){const [c,t,sub]=s.head;let h='<span class="k411d '+c+'"><i aria-hidden="true"></i>'+E(t)+'</span>'+(sub?'<span class="k411s">'+E(sub)+'</span>':'');
- if(s.steps)h+='<ul class="k412-steps">'+s.steps.map(x=>'<li class="'+x[0]+'">'+E(x[1])+'</li>').join('')+'</ul>';
+ const MG=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'],mg=ym?MG[ym.m-1]:'';
+ const det=[];
+ if(file)det.push('Όνομα: '+file);
+ if(v&&v.pulled_at)det.push('Το Product Me πήρε τη λίστα του '+mg+' '+dd(v.pulled_at)+' '+tm(v.pulled_at));
+ else if(v)det.push('Η λίστα του '+mg+' είναι έτοιμη '+tm(v.version_at)+' · το Product Me δεν την πήρε ακόμα');
+ else if(ym&&idx>cur+1)det.push('Η λίστα του '+mg+' στέλνεται από 1/'+(ym.m===1?12:ym.m-1));
+ if(S.upOk&&up)det.push('Ανέβηκε στο Product Me · '+[up.by,dd(up.at)].filter(Boolean).join(' '));
+ const dev=((tr.querySelector('.c-dev [data-copy]')||{}).dataset||{}).copy||'',it=S.itemsOk&&ym&&S.items.get(ym.y+'-'+ym.m),pk=dev+'\u0000'+file;
+ const inP=!!(it&&it.pulled.has(pk)),inL=!!(it&&it.latest.has(pk));
+ const late=!!(v&&v.version_at&&(!v.pulled_at||new Date(v.pulled_at)<new Date(v.version_at))&&Date.now()-new Date(v.version_at).getTime()>2*36e5);
+ if(past)return {act:false,cat:'ready',head:['mute','Ιστορικό'],det,file};
+ if(!file)return {act:true,cat:'miss',head:['bad','Λείπει το όνομα'],det,file,setName:true};
+ if(S.upOk&&!up)return {act:true,cat:'wait',head:['bad','Περιμένει το αρχείο'],det,file,ask:true,contact:contactOf(tr)};
+ if(it&&file&&dev){
+  if(inP)return {act:false,cat:'ready',head:['ok','Έτοιμο'],det,file,up};
+  if(!S.anyPull)return {act:false,cat:'ready',head:['wait',inL?'Στη λίστα · το Product Me δεν τη διαβάζει ακόμα':'Μπαίνει στη λίστα μέσα στην ώρα'],det,file,up};
+  if(inL&&Date.now()-new Date(it.latestAt).getTime()>2*36e5)return {act:true,cat:'wait',head:['red','Το Product Me δεν το έχει ακόμα'],det,file,up,pano:true};
+  return {act:false,cat:'ready',head:['wait',inL?'Στη λίστα · περιμένουμε να την πάρει το Product Me':'Μπαίνει στη λίστα μέσα στην ώρα'],det,file,up};}
+ if(late&&S.anyPull!==false)return {act:true,cat:'wait',head:['red','Το Product Me δεν το έχει ακόμα'],det,file,up,pano:true};
+ return {act:false,cat:'ready',head:['ok','Έτοιμο'],det,file,up};}
+function stateHTML(s,tr){const [c,t]=s.head,key=tr.dataset.scl303Row||'',open=S.open&&S.open.has(key);
+ let st='<button type="button" class="k411d k413-h '+c+'" data-k413="t" aria-expanded="'+(open?'true':'false')+'"'+(s.det&&s.det.length?'':' disabled')+'><i aria-hidden="true"></i>'+E(t)+'</button>';
+ if(open&&s.det&&s.det.length)st+='<div class="k413-d">'+s.det.map(x=>'<div>'+E(x)+'</div>').join('')+(!s.ask&&s.up&&S.upOk?'<button type="button" class="k412-u" data-k412="undo" data-file="'+E(s.file)+'">Αναίρεση «Ανέβηκε»</button>':'')+'</div>';
+ let a='';
+ if(s.setName&&tr.querySelector('.c-file .k411-set'))a='<button type="button" class="k413-l" data-k413="name">Όρισε όνομα →</button>';
+ if(s.pano)a='<span class="k413-n">Ειδοποίησε τον Πάνο</span>';
  if(s.ask&&s.file){
-  if(S.askName&&S.askName===tr.dataset.scl303Row)h+='<div class="k412-name"><input type="text" maxlength="60" placeholder="Το όνομά σου" data-k412="who" aria-label="Το όνομά σου"><button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">Αποθήκευση</button></div><span class="k411s">Μία φορά· θα το θυμάται αυτός ο υπολογιστής.</span>';
-  else h+='<button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">Ανέβηκε ✓</button>';
-  const ct=s.contact;if(ct&&!ct.pending){const who=[ct.name,ct.company].filter(Boolean).join(' · ');
+  if(S.askName&&S.askName===key)a='<div class="k412-name"><input type="text" maxlength="60" placeholder="Το όνομά σου" data-k412="who" aria-label="Το όνομά σου"><button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">OK</button></div><span class="k413-n">Μία φορά σε αυτόν τον υπολογιστή.</span>';
+  else a='<button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">Ανέβηκε ✓</button>';
+  const ct=s.contact;if(ct&&!ct.pending){
    if(ct.name||ct.email||ct.phone){const fo=(rowYM(tr)||{}),dl=fo.m?'15/'+(fo.m===1?12:fo.m-1):'';const ph=(tr.querySelector('.c-ph strong')||{}).textContent||'';
     const mail=ct.email?'mailto:'+encodeURIComponent(ct.email)+'?subject='+encodeURIComponent('Υλικό οθόνης · '+s.file)+'&body='+encodeURIComponent('Καλησπέρα'+(ct.name?' '+ct.name:'')+',\n\nγια το φαρμακείο '+ph+' χρειαζόμαστε το αρχείο:\n'+s.file+'\nστον φάκελο του Product Me'+(dl?' έως '+dl:'')+'.\n\nΑν το έχετε ήδη ανεβάσει, αγνοήστε αυτό το μήνυμα.\n\nΕυχαριστούμε,\nPharmaplus'):'';
-    h+='<div class="k412-ct"><span>Υπεύθυνος: <b>'+E(who||'—')+'</b></span><span class="k412-cl">'+(mail?'<a href="'+mail+'">Email</a>':'')+(ct.phone?'<a href="tel:'+E(String(ct.phone).replace(/[^0-9+]/g,''))+'">Κλήση '+E(ct.phone)+'</a>':'')+'</span></div>';}
-   else h+='<div class="k412-ct"><span>Χωρίς στοιχεία επαφής προμηθευτή · ρώτησε το φαρμακείο</span></div>';}}
- if(!s.ask&&s.up&&S.upOk)h+='<button type="button" class="k412-u" data-k412="undo" data-file="'+E(s.file)+'">Αναίρεση «Ανέβηκε»</button>';
- return h;}
+    a+='<div class="k413-who" title="'+E([ct.name,ct.company,ct.email,ct.phone].filter(Boolean).join(' · '))+'">'+E(ct.name||ct.company||'')+'</div><div class="k413-ic">'+(mail?'<a href="'+mail+'">Email</a>':'')+(ct.phone?'<a href="tel:'+E(String(ct.phone).replace(/[^0-9+]/g,''))+'">Κλήση</a>':'')+'</div>';}
+   else a+='<div class="k413-n">Χωρίς επαφή · ρώτησε το φαρμακείο</div>';}}
+ return '<div class="k413"><div class="k413-s">'+st+'</div><div class="k413-a">'+a+'</div></div>';}
 function tidyFile(tr,miss){const c=tr.querySelector('.c-file');if(!c)return;
  const cp=c.querySelector('.scl303-copy');if(cp&&c.firstElementChild!==cp)c.prepend(cp);
  let m=c.querySelector('.k411-miss');if(miss&&!cp){if(!m){m=document.createElement('span');m.className='k411-miss';m.textContent='χωρίς όνομα αρχείου';c.prepend(m);}}else if(m)m.remove();
@@ -58991,7 +59007,7 @@ function paint(){const h=$('scl303Changes');if(!h||!hq()||painting)return;painti
   if(s.contact&&s.contact.pending)need.push(s.contact.pending);
   const html=stateHTML(s,tr);if(c.dataset.k411!==html){const hist=c.querySelector('[data-scl304="task-history"]');const keep=S.askName&&c.querySelector('[data-k412="who"]');const val=keep?keep.value:'';c.dataset.k411=html;c.innerHTML='<div class="k411w">'+html+'</div>';if(hist)c.append(hist);if(keep){const n=c.querySelector('[data-k412="who"]');if(n){n.value=val;n.focus();}}}});
  if(need.length)fetchContacts(need);
- const th=h.querySelector('th.c-st');if(th&&th.textContent!=='Κατάσταση')th.textContent='Κατάσταση';
+ const th=h.querySelector('th.c-st');if(th&&!th.querySelector('.k413-th'))th.innerHTML='<span class="k413-th"><span>Κατάσταση</span><span>Ενέργεια</span></span>';
  const tf=h.querySelector('th.c-file');if(tf&&tf.textContent!=='Αρχείο')tf.textContent='Αρχείο';
  const sp=h.querySelector('.scl303-heading>div:first-child>p');if(sp&&sp.textContent!=='Ποιο αρχείο παίζει σε ποια οθόνη, και αν είναι έτοιμο.')sp.textContent='Ποιο αρχείο παίζει σε ποια οθόνη, και αν είναι έτοιμο.';
  for(const [sel,txt] of [['[data-scl400="open"]','Λίστα μήνα'],['[data-scl303="export-changes"]','Εξαγωγή για εμάς']]){const b=h.querySelector(sel);if(b){const t=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t&&t.textContent!==txt)t.textContent=txt;}}
@@ -59054,10 +59070,11 @@ window.addEventListener('click',e=>{if(!hq())return;const t=e.target&&e.target.c
  const m=t.closest('#scl303Changes [data-scl304="materials"]');if(m){e.preventDefault();e.stopImmediatePropagation();openMaterial();return;}
  const ln=t.closest('#scl303Changes .c-file .ttl.k411-link,#scl303Changes .c-file .k411-set');if(ln){const c=ln.closest('.c-file'),b=c&&[...c.querySelectorAll(':scope > button[data-scl304="file"]')][0];if(b){e.preventDefault();e.stopImmediatePropagation();b.click();}return;}
  const k=t.closest('#scl303Changes [data-k411]');if(k&&['all','miss','wait','ready'].includes(k.dataset.k411)){e.preventDefault();S.mode=k.dataset.k411;paint();return;}
+ const z=t.closest('#scl303Changes [data-k413]');if(z){e.preventDefault();const tr=z.closest('tr');if(z.dataset.k413==='t'&&tr){S.open=S.open||new Set();const k=tr.dataset.scl303Row;S.open.has(k)?S.open.delete(k):S.open.add(k);paint();}else if(z.dataset.k413==='name'&&tr){const l=tr.querySelector('.c-file .k411-set');if(l)l.click();}return;}
  const q=t.closest('#scl303Changes [data-k412]');if(!q)return;const a=q.dataset.k412;
  if(a==='help-close'){LS('scl412.help','0');paint();return;}if(a==='help-open'){LS('scl412.help',null);paint();return;}
  if(a==='undo'){e.preventDefault();setUp([q.dataset.file],false);return;}
- if(a==='up'){e.preventDefault();const box=q.closest('.k411w'),inp=box&&box.querySelector('[data-k412="who"]');
+ if(a==='up'){e.preventDefault();const box=q.closest('.k413-a')||q.closest('.k411w'),inp=box&&box.querySelector('[data-k412="who"]');
   if(inp){const v=inp.value.trim();if(!v){inp.focus();return;}LS('scl412.by',v.slice(0,60));}
   if(!LS('scl412.by')){const row=q.closest('tr');S.askName=row?row.dataset.scl303Row:null;paint();const n=document.querySelector('#scl303Changes [data-k412="who"]');if(n)n.focus();return;}
   setUp([q.dataset.file],true);}},true);
@@ -59082,8 +59099,25 @@ const css=document.createElement('style');css.id='scl411-style';css.textContent=
 body[data-scl324-theme="dark"] #scl303Changes .k412-help:not(.min){background:#161c2a;border-color:#2b3a5c}body[data-scl324-theme="dark"] .k412-hs p,body[data-scl324-theme="dark"] .k412-ct{color:#c9ccd1}
 body[data-scl324-theme="dark"] #scl303Changes .k412-b{background:#1d2333!important}
 body.scl-hq #scl325Badge:empty{display:none!important}
+body #scl303Changes td.c-file .k411-set{display:none!important}
+#scl303Changes .k413{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:start;width:100%}
+#scl303Changes .k413-th{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;width:calc(100% - 34px)}
+#scl303Changes .k413-h{font-size:13.5px!important;font-weight:600!important;border:0!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;text-align:left;cursor:pointer;font-family:inherit}
+#scl303Changes .k413-h:disabled{cursor:default}
+#scl303Changes .k413-h:not(:disabled):hover{text-decoration:underline}
+.k411d.red{color:#c4202b}.k411d.red i{background:#e5484d}
+#scl303Changes .k413-d{margin:6px 0 0 16px;font-size:12px;line-height:1.45;color:#6e6e73;display:flex;flex-direction:column;gap:2px;word-break:break-word}
+#scl303Changes .k413-d .k412-u{margin:4px 0 0 0;align-self:flex-start}
+#scl303Changes .k413-a{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#scl303Changes .k413-a .k412-b{margin:0;width:100%}
+#scl303Changes .k413-a .k412-name{margin:0;flex-direction:column}#scl303Changes .k413-a .k412-name input{width:100%}
+#scl303Changes .k413-l{border:0!important;background:none!important;padding:0!important;height:auto!important;min-height:0!important;color:#2459e0!important;font-weight:600;font-size:12.5px;cursor:pointer;text-align:left}
+#scl303Changes .k413-n{font-size:11.5px;color:#8e8e93;line-height:1.3}
+#scl303Changes .k413-who{font-size:11.5px;color:#6e6e73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scl303Changes .k413-ic{display:flex;gap:5px}#scl303Changes .k413-ic a{flex:1;text-align:center;font-size:12px;font-weight:600;padding:4px 0;border-radius:8px;background:#eef3ff;color:#2459e0;text-decoration:none}
+body[data-scl324-theme="dark"] #scl303Changes .k413-ic a{background:#1d2a45;color:#8fb2ff}body[data-scl324-theme="dark"] .k411d.red{color:#ff8a8a}
 #scl303Changes .k411w{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
-body.scl-hq #scl303Changes :is(.chhead,.chrow){grid-template-columns:minmax(0,1.1fr) minmax(200px,.95fr) minmax(0,1.5fr) minmax(0,1.25fr) 250px!important;grid-template-areas:'ph dev file why st'!important}
+body.scl-hq #scl303Changes :is(.chhead,.chrow){grid-template-columns:minmax(0,1.1fr) minmax(200px,.95fr) minmax(0,1.5fr) minmax(0,1.25fr) 330px!important;grid-template-areas:'ph dev file why st'!important}
 #scl303Changes .scl303-completion{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start;justify-content:space-between;gap:10px}
 #scl303Changes .scl303-completion [data-scl304="task-history"]{flex:none}
 #scl303Changes .c-file .ttl .tag,#scl303Changes .c-file > button[data-scl304="file"],#scl303Changes .c-file .scl304-missing{display:none!important}
