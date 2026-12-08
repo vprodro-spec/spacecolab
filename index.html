@@ -58926,23 +58926,32 @@ function fileCell(tr,h){const c=tr.querySelector('.c-file');if(!c||!h||!h.file||
  c.querySelectorAll('.scl304-missing').forEach(b=>b.style.display='none');
  const w=document.createElement('div');w.className='scl303-copy k411-f';w.innerHTML='<button type="button" class="scl303-btn btn sm line fname" data-scl304="copy" data-copy="'+E(h.file)+'" aria-label="Αντιγραφή ονόματος αρχείου: '+E(h.file)+'"><code>'+E(h.file)+'</code></button>';
  const ttl=c.querySelector('.ttl');(ttl||c.firstChild)?(ttl?ttl.after(w):c.prepend(w)):c.append(w);}
+const MG=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+const st=(c,t,sub)=>'<span class="k411d '+c+'"><i aria-hidden="true"></i>'+E(t)+'</span>'+(sub?'<span class="k411s">'+E(sub)+'</span>':'');
 function rowState(tr){
  const h=hit(tr);if(h)fileCell(tr,h);
- if(h&&h.kind==='Προσεχώς')return {act:true,html:'<span class="k411 bad">Δεν έχει οριστεί τι παίζει</span><span class="k411s">Η θέση Pharmaplus δεν έχει καμπάνια ούτε θεματική αυτόν τον μήνα.</span>'};
- const hasFile=h?!!h.file:!!tr.querySelector('.c-file .fname,.c-file [data-scl304="copy"]');
- if(!hasFile)return {act:true,html:'<span class="k411 bad">Λείπει όνομα αρχείου</span><span class="k411s">Δεν μπαίνει στο αρχείο του Product Me μέχρι να οριστεί.</span>'};
- const ym=rowYM(tr),n=now();if(!ym)return {act:false,html:'<span class="k411 ok">Έτοιμο</span>'};
+ if(h&&h.kind==='Προσεχώς')return {act:true,miss:true,html:st('bad','Δεν έχει οριστεί τι παίζει','Η θέση Pharmaplus δεν έχει καμπάνια ούτε θεματική')};
+ const hasFile=h?!!h.file:!!tr.querySelector('.c-file .fname');
+ if(!hasFile)return {act:true,miss:true,html:st('bad','Λείπει όνομα αρχείου','Δεν μπαίνει στο αρχείο')};
+ const ym=rowYM(tr),n=now();if(!ym)return {act:false,html:st('wait','Έτοιμο','')};
  const idx=ym.y*12+ym.m,cur=n.y*12+n.m;
- if(idx<cur)return {act:false,html:'<span class="k411 mute">Ιστορικό</span>'};
+ if(idx<cur)return {act:false,html:st('mute','Ιστορικό','')};
  const v=S.pm.get(ym.y+'-'+ym.m);
- if(v)return {act:false,html:'<span class="k411 ok">✓ Στο αρχείο του μήνα</span><span class="k411s">'+(v.pulled_at?'Το πήρε το Product Me · '+E(when(v.pulled_at)):'Το Product Me δεν το έχει πάρει ακόμα')+'</span>'};
- if(idx<=cur+1)return {act:false,html:'<span class="k411 ok">✓ Έτοιμο</span><span class="k411s">Μπαίνει στο αρχείο με την επόμενη ωριαία ενημέρωση.</span>'};
- return {act:false,html:'<span class="k411 ok">✓ Έτοιμο</span><span class="k411s">Μπαίνει στο αρχείο του '+E(MN[ym.m-1])+' από 1/'+String(ym.m===1?12:ym.m-1).padStart(2,'0')+'.</span>'};}
+ if(v)return {act:false,html:st('ok','Στο αρχείο',v.pulled_at?'Το πήρε το Product Me '+when(v.pulled_at):'Το Product Me δεν το έχει πάρει ακόμα')};
+ if(idx<=cur+1)return {act:false,html:st('ok','Στο αρχείο','Με την επόμενη ωριαία ενημέρωση')};
+ return {act:false,html:st('wait','Έτοιμο','Για το αρχείο του '+MG[ym.m-1])};}
+function tidyFile(tr,miss){const c=tr.querySelector('.c-file');if(!c)return;
+ const cp=c.querySelector('.scl303-copy');if(cp&&c.firstElementChild!==cp)c.prepend(cp);
+ let m=c.querySelector('.k411-miss');if(miss&&!cp){if(!m){m=document.createElement('span');m.className='k411-miss';m.textContent='χωρίς όνομα αρχείου';c.prepend(m);}}else if(m)m.remove();
+ const ttl=c.querySelector('.ttl'),tag=ttl&&ttl.querySelector('.tag');if(tag&&!ttl.querySelector('.k411k')){const k=document.createElement('span');k.className='k411k';k.textContent=tag.textContent;ttl.append(k);}
+ const ed=[...c.querySelectorAll(':scope > button[data-scl304="file"]')],lib=ed.find(b=>/Επεξεργασία αρχείου|Καταχώριση/.test(b.textContent));
+ if(ttl)ttl.classList.toggle('k411-link',!!lib&&!miss);
+ let l=c.querySelector('.k411-set');if(miss&&ed.length){if(!l){l=document.createElement('button');l.type='button';l.className='k411-set';l.textContent='Όρισε όνομα αρχείου →';c.append(l);}}else if(l)l.remove();}
 let painting=false;
 function paint(){const h=$('scl303Changes');if(!h||!hq()||painting)return;painting=true;try{
  const mb=h.querySelector('[data-scl304="materials"]');if(mb&&!mb.dataset.k411){mb.dataset.k411='1';const t=[...mb.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Υλικό του μήνα';}
  const rows=[...h.querySelectorAll('tr.chrow')];let act=0;
- rows.forEach(tr=>{const c=tr.querySelector('.scl303-completion');if(!c)return;const s=rowState(tr);if(s.act)act++;tr.classList.toggle('k411-act',s.act);
+ rows.forEach(tr=>{const c=tr.querySelector('.scl303-completion');if(!c)return;const s=rowState(tr);tidyFile(tr,!!s.miss);if(s.act)act++;tr.classList.toggle('k411-act',s.act);
   if(c.dataset.k411!==s.html){const hist=c.querySelector('[data-scl304="task-history"]');c.dataset.k411=s.html;c.innerHTML='<div class="k411w">'+s.html+'</div>';if(hist)c.append(hist);}});
  const th=h.querySelector('th.c-st');if(th&&th.textContent!=='Product Me')th.textContent='Product Me';
  let sum=h.querySelector('.k411-sum');const filters=h.querySelector('.scl303-filters');
@@ -58997,12 +59006,29 @@ async function openMaterial(){const ym=selMonth();let d=$('k411Dlg');if(!d){d=do
   '<p class="k411s k411-foot">Το εργαλείο δεν βλέπει αν το αρχείο βρίσκεται ήδη στον φάκελο του Product Me· δείχνει ότι έχει όνομα και, για τις συμφωνίες, αν το φαρμακείο έστειλε το όνομα στον προμηθευτή (ίδια στοιχεία με Market › Ονόματα αρχείων).</p>';}
 window.addEventListener('click',e=>{if(!hq())return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
  const m=t.closest('#scl303Changes [data-scl304="materials"]');if(m){e.preventDefault();e.stopImmediatePropagation();openMaterial();return;}
+ const ln=t.closest('#scl303Changes .c-file .ttl.k411-link,#scl303Changes .c-file .k411-set');if(ln){const c=ln.closest('.c-file'),b=c&&[...c.querySelectorAll(':scope > button[data-scl304="file"]')][0];if(b){e.preventDefault();e.stopImmediatePropagation();b.click();}return;}
  const k=t.closest('#scl303Changes [data-k411]');if(k&&(k.dataset.k411==='all'||k.dataset.k411==='act')){e.preventDefault();S.mode=k.dataset.k411;paint();}},true);
 const css=document.createElement('style');css.id='scl411-style';css.textContent=`
 #scl303Changes .scl3252-progress,#scl303Changes [data-scl3252-proxy="status"],#scl303Changes label:has(>select[data-scl303-filter="status"]){display:none!important}
 #scl303Changes.k411-only tr.chrow:not(.k411-act){display:none}
 body.scl-hq #scl325Badge:empty{display:none!important}
-#scl303Changes .k411w{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#scl303Changes .k411w{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+body.scl-hq #scl303Changes :is(.chhead,.chrow){grid-template-columns:minmax(0,1.1fr) minmax(200px,.95fr) minmax(0,1.5fr) minmax(0,1.25fr) 210px!important;grid-template-areas:'ph dev file why st'!important}
+#scl303Changes .scl303-completion{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start;justify-content:space-between;gap:10px}
+#scl303Changes .scl303-completion [data-scl304="task-history"]{flex:none}
+#scl303Changes .c-file .ttl .tag,#scl303Changes .c-file > button[data-scl304="file"],#scl303Changes .c-file .scl304-missing{display:none!important}
+#scl303Changes .c-file .ttl{display:block}#scl303Changes .c-file .ttl strong{display:block}
+#scl303Changes .c-file .ttl.k411-link{cursor:pointer}#scl303Changes .c-file .ttl.k411-link:hover strong{color:#2459e0;text-decoration:underline}
+#scl303Changes .c-file .scl303-copy .fname{max-width:100%}#scl303Changes .c-file .scl303-copy .fname code{white-space:normal;word-break:break-all}
+.k411k{display:block;font-size:12.5px;color:#6e6e73;margin-top:2px}
+.k411-miss{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;margin:0 0 6px;border-radius:7px;background:#fff1e2;color:#a65300;font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+#scl303Changes .c-file .k411-set{display:inline-block!important;margin-top:6px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:auto!important;min-height:0!important;font-size:13px!important;font-weight:600!important;color:#2459e0!important;cursor:pointer}.k411-set:hover{text-decoration:underline}
+.k411d{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;line-height:1.35}.k411d i{width:8px;height:8px;border-radius:50%;flex:none}
+.k411d.ok{color:#167a3e}.k411d.ok i{background:#22a35a}.k411d.wait{color:#3a3a3c}.k411d.wait i{background:#c4c8ce}.k411d.bad{color:#a65300}.k411d.bad i{background:#f08c1a}.k411d.mute{color:#6e6e73}.k411d.mute i{background:#d8dbe0}
+#scl303Changes .k411w .k411s{margin-left:16px}
+.k411-menu{flex-basis:100%;font-size:12px;color:#8e8e93;margin-top:-10px}
+#scl303Changes .k411-sum{flex-wrap:wrap}
+body[data-scl324-theme="dark"] .k411d.ok{color:#7ee2a1}body[data-scl324-theme="dark"] .k411d.wait{color:#e8eaed}body[data-scl324-theme="dark"] .k411d.bad{color:#ffc58a}body[data-scl324-theme="dark"] .k411-miss{background:#3a2610;color:#ffc58a}
 .k411{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.4}
 .k411.ok{background:#e8f6ee;color:#167a3e}.k411.bad{background:#fff1e2;color:#a65300}.k411.warn{background:#fdecec;color:#b42318}.k411.mute{background:#f1f2f4;color:#5f6670}
 .k411s{display:block;color:#6e6e73;font-size:12px;line-height:1.4}
