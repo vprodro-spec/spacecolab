@@ -1,0 +1,36 @@
+# SCL410 · Μηνιαίο αρχείο για το Product Me: κάθε ώρα, μόνο του.
+# Ξεχωριστό από το publish-v292.yml. Δεν αλλάζει τίποτα στο repo.
+name: Product Me monthly file
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pm-file
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/pm-file
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/pm-file
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --silent
+      - run: npx playwright install --with-deps chromium > /dev/null
+      - run: node run.mjs
+        env:
+          SCL_HQ_KEY: ${{ secrets.SCL_HQ_KEY }}
+          PM_UPLOAD_KEY: ${{ secrets.PM_UPLOAD_KEY }}

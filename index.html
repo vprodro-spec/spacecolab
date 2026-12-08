@@ -58803,6 +58803,99 @@ function wrap(){const U=root.SCL303;if(!U||!U.renderChanges||U.renderChanges.__s
 if(!wrap()){document.addEventListener('DOMContentLoaded',wrap);let n=0;const t=setInterval(()=>{if(wrap()||++n>40)clearInterval(t);},500);}
 })(window);
 </script>
+<script id="scl410-pm-status">
+/* v400 — Αυτόματο μηνιαίο αρχείο για το Product Me (SCL410).
+   Ένδειξη στις Αλλαγές των Κεντρικών και ενότητα στο παράθυρο «Αρχείο μήνα για Product Me».
+   Το αρχείο το φτιάχνει κάθε ώρα το GitHub με την ίδια λογική (SCL400.build). Εδώ μόνο διαβάζεται η κατάσταση
+   και φτιάχνονται νέα κλειδιά· το κλειδί εμφανίζεται μία φορά και δεν κρατιέται πουθενά στη σελίδα. */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hq=()=>typeof sclMode==='function'&&sclMode()==='hq';
+const MN=['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const STALE=3*3600e3;
+const S=root.SCL410={st:null,at:0,busy:false,err:'',ask:null,key:null,keyKind:null};
+async function rpc(n,a){const c=typeof sb!=='undefined'?sb:null;if(!c)throw Error('Δεν υπάρχει σύνδεση με τη βάση.');const r=await c.rpc(n,{p_hq_key:SCL_ROUTING.hqKey,...a});if(r.error)throw Error(r.error.message);return r.data;}
+function when(v){if(!v)return '';const d=new Date(v),n=new Date(),t=d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Athens'});
+ const day=x=>x.toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}),y=new Date(n.getTime()-864e5);
+ if(day(d)===day(n))return 'σήμερα '+t;if(day(d)===day(y))return 'χθες '+t;return d.toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'Europe/Athens'})+' '+t;}
+function months(s){return String(s||'').split(',').filter(Boolean).map(x=>{const [y,m]=x.split('-').map(Number);return MN[m-1]+' '+y;}).join(' & ');}
+function state(){const st=S.st;if(!st)return S.err?{cls:'bad',text:'Product Me · δεν φαίνεται η κατάσταση',sub:'δοκίμασε «Ανανέωση»'}:null;
+ const ok=st.last_ok?new Date(st.last_ok).getTime():0,run=st.last_run;
+ if(!run)return {cls:'off',text:'Product Me · η αυτόματη ενημέρωση δεν έχει ξεκινήσει',sub:''};
+ if(!ok||Date.now()-ok>STALE)return {cls:'bad',text:'Product Me · χωρίς ενημέρωση '+(ok?'από '+when(ok):'ακόμα'),sub:'η αυτόματη ενημέρωση σταμάτησε'};
+ return {cls:'ok',text:'Product Me · ενημερώθηκε '+when(ok),sub:months(run.ok?run.months:'')};}
+async function load(force){if(!hq()||S.busy)return;if(!force&&Date.now()-S.at<60e3)return;S.busy=true;
+ try{S.st=await rpc('scl410_pm_status',{});S.err='';}catch(e){S.err=e.message;}finally{S.at=Date.now();S.busy=false;}
+ pill();section();}
+function pill(){const h=$('scl303Changes');if(!h||!hq())return;const p=h.querySelector('.scl303-heading>div:first-child>p');if(!p)return;
+ let el=h.querySelector('.pm410');const s=state();if(!s){if(el)el.remove();return;}
+ if(!el){el=document.createElement('button');el.type='button';el.className='pm410';el.dataset.scl410='open';p.after(el);}
+ el.className='pm410 '+s.cls;el.setAttribute('aria-label',s.text+(s.sub?' · '+s.sub:'')+'. Άνοιγμα λεπτομερειών.');
+ el.innerHTML='<i aria-hidden="true"></i><span>'+E(s.text)+'</span>'+(s.sub?'<small>· '+E(s.sub)+'</small>':'');}
+function keyRow(kind,label,help){
+ if(S.key&&S.keyKind===kind)return '<div class="pm410-key"><div class="pm410-kl"><b>'+E(label)+'</b><span>Νέο κλειδί. Εμφανίζεται μόνο τώρα: αντέγραψέ το και φύλαξέ το. Αν χαθεί, φτιάχνεις νέο.</span></div><div class="pm410-kv"><code>'+E(S.key)+'</code><button type="button" class="scl303-btn primary" data-scl410="copy">Αντιγραφή</button></div></div>';
+ if(S.ask===kind)return '<div class="pm410-key ask"><div class="pm410-kl"><b>'+E(label)+'</b><span>Το τωρινό κλειδί σταματά αμέσως να δουλεύει. '+E(help)+'</span></div><div class="pm410-ka"><button type="button" class="scl303-btn" data-scl410="cancel">Ακύρωση</button><button type="button" class="scl303-btn primary" data-scl410="make" data-kind="'+kind+'">Ναι, νέο κλειδί</button></div></div>';
+ return '<div class="pm410-key"><div class="pm410-kl"><b>'+E(label)+'</b><span>'+E(help)+'</span></div><div class="pm410-ka"><button type="button" class="scl303-btn" data-scl410="ask" data-kind="'+kind+'">Νέο κλειδί</button></div></div>';}
+function section(){const d=$('scl400Dialog');if(!d||!hq())return;const sec=d.querySelector('section[role="dialog"]');if(!sec)return;
+ let x=sec.querySelector('.pm410-sec');if(!x){x=document.createElement('div');x.className='pm410-sec';sec.querySelector('header').after(x);}
+ const wasOpen=!!(x.querySelector('.pm410-keys')||{}).open;
+ const st=S.st||{},s=state()||{cls:'off',text:'',sub:''},ch=st.last_change,pull=st.last_pull;
+ const dot='<i class="pm410-dot '+s.cls+'" aria-hidden="true"></i>';
+ x.innerHTML='<div class="pm410-t">'+dot+'Αυτόματη ενημέρωση για το Product Me</div>'+
+  '<p>Το αρχείο του τρέχοντα και του επόμενου μήνα ενημερώνεται μόνο του κάθε ώρα. Το Product Me το παίρνει από τη σταθερή διεύθυνση όποτε θέλει.</p>'+
+  (S.err?'<p class="pm410-err" role="alert">'+E(S.err)+'</p>':'')+
+  '<dl><dt>Τελευταία ενημέρωση</dt><dd>'+(st.last_ok?E(when(st.last_ok)):'—')+(s.cls==='bad'&&st.last_run&&!st.last_run.ok?' <em>· ο τελευταίος έλεγχος απέτυχε '+E(when(st.last_run.at))+'</em>':'')+'</dd>'+
+  '<dt>Τελευταία αλλαγή στο περιεχόμενο</dt><dd>'+(ch?E(when(ch.at))+' · '+E(MN[ch.month-1]+' '+ch.year)+' · '+E(ch.rows)+' οθόνες':'—')+'</dd>'+
+  '<dt>Το τράβηξε το Product Me</dt><dd>'+(pull?E(when(pull.at))+' · '+E(MN[pull.month-1]+' '+pull.year):'όχι ακόμα')+'</dd></dl>'+
+  '<p class="pm410-n">Η «Λήψη» παρακάτω βγάζει ακριβώς το ίδιο αρχείο, για έλεγχο.</p>'+
+  '<details class="pm410-keys"'+(S.ask||S.key||wasOpen?' open':'')+'><summary>Κλειδιά πρόσβασης</summary>'+
+  keyRow('reader','Product Me · ανάγνωση','Το στέλνεις στο Product Me ξεχωριστά από το έγγραφο.')+
+  keyRow('uploader','GitHub · ανέβασμα','Το περνάς στα κρυφά στοιχεία του GitHub ως PM_UPLOAD_KEY.')+
+  '</details>';}
+function wrap(){const P=root.SCL400,U=root.SCL303;if(!P||!P.open||!U||!U.renderChanges)return false;
+ if(!P.open.__scl410){const o=P.open;P.open=async function(){const r=await o.apply(this,arguments);S.ask=null;S.key=null;section();load(true);return r;};P.open.__scl410=true;}
+ if(!U.renderChanges.__scl410){const o=U.renderChanges;U.renderChanges=function(){const r=o.apply(this,arguments);try{pill();load(false);}catch(e){}return r;};U.renderChanges.__scl410=true;}
+ pill();return true;}
+document.addEventListener('click',async e=>{const b=e.target&&e.target.closest?e.target.closest('[data-scl410],[data-scl400="close"]'):null;if(!b||!hq())return;
+ if(b.dataset.scl400==='close'){S.ask=null;S.key=null;S.keyKind=null;return;}
+ const a=b.dataset.scl410;e.preventDefault();
+ if(a==='open'){root.SCL400&&root.SCL400.open();return;}
+ if(a==='ask'){S.ask=b.dataset.kind;S.key=null;section();return;}
+ if(a==='cancel'){S.ask=null;section();return;}
+ if(a==='make'){b.disabled=true;b.textContent='Δημιουργία…';try{S.key=await rpc('scl410_pm_new_key',{p_kind:b.dataset.kind});S.keyKind=b.dataset.kind;S.ask=null;S.err='';}catch(err){S.err='Δεν φτιάχτηκε νέο κλειδί: '+err.message;S.ask=null;}section();return;}
+ if(a==='copy'){try{await navigator.clipboard.writeText(S.key||'');b.textContent='Αντιγράφηκε';}catch(err){b.textContent='Επίλεξε και αντέγραψε';}return;}
+},true);
+const css=document.createElement('style');css.id='scl410-style';css.textContent=`
+#scl303Changes .pm410{display:inline-flex;align-items:center;gap:8px;min-height:32px;margin-top:12px;padding:0 13px;border-radius:999px;border:1px solid;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;cursor:pointer;width:max-content;max-width:100%;text-align:left}
+#scl303Changes .pm410 i,.pm410-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+#scl303Changes .pm410 small{font-weight:500;opacity:.78;font-size:11.5px}
+#scl303Changes .pm410.ok{background:#eefaf2;color:#16703a;border-color:#bfe8cd}#scl303Changes .pm410.ok i,.pm410-dot.ok{background:#22a559;box-shadow:0 0 0 3px #d4f3df}
+#scl303Changes .pm410.bad{background:#fff1f0;color:#b42318;border-color:#fbcfcb}#scl303Changes .pm410.bad i,.pm410-dot.bad{background:#e5372b;box-shadow:0 0 0 3px #fde0dd}
+#scl303Changes .pm410.off{background:#f4f5f7;color:#4b5563;border-color:#dfe3e8}#scl303Changes .pm410.off i,.pm410-dot.off{background:#9aa3ae}
+#scl303Changes .pm410:focus-visible{outline:2px solid #2459e0;outline-offset:2px}
+.pm410-sec{margin:14px 20px 0;padding:14px 16px;border-radius:14px;background:#f5f8ff;border:1px solid #d6e2ff;font-size:14px;line-height:1.45;color:#1d1d1f}
+.pm410-t{display:flex;align-items:center;gap:8px;font-weight:700}
+.pm410-sec p{margin:6px 0 0;color:#3a3a3c}.pm410-sec .pm410-n{font-size:12.5px;color:#6e6e73}.pm410-sec .pm410-err{color:#b42318}
+.pm410-sec dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.pm410-sec dt{color:#6e6e73}.pm410-sec dd{margin:0;font-weight:600}.pm410-sec dd em{font-weight:500;color:#b42318;font-style:normal}
+.pm410-keys{margin-top:10px;border-top:1px solid #d6e2ff;padding-top:8px}.pm410-keys summary{cursor:pointer;font-weight:600;font-size:13px;color:#2459e0}
+.pm410-key{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e3e9f5}
+.pm410-key.ask{border-color:#f5c26b;background:#fffaf0}
+.pm410-kl{display:flex;flex-direction:column;gap:2px;font-size:13px}.pm410-kl span{color:#6e6e73;font-size:12px}
+.pm410-ka{display:flex;gap:6px;flex:none}.pm410-kv{display:flex;gap:8px;align-items:center;min-width:0}
+.pm410-kv code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f4f5f7;padding:6px 8px;border-radius:6px;user-select:all;word-break:break-all;max-width:330px}
+@media(max-width:640px){.pm410-key{flex-direction:column;align-items:stretch}.pm410-sec dl{grid-template-columns:1fr}}
+body[data-scl324-theme="dark"] #scl303Changes .pm410.ok{background:#0f2a1a;color:#7ee2a1;border-color:#1f5a35}
+body[data-scl324-theme="dark"] #scl303Changes .pm410.bad{background:#3a1311;color:#ff9b92;border-color:#7a2a24}
+body[data-scl324-theme="dark"] #scl303Changes .pm410.off{background:#22262c;color:#c2c8d0;border-color:#3a4049}
+body[data-scl324-theme="dark"] .pm410-sec{background:#161c2a;border-color:#2b3a5c;color:#e8eaed}
+body[data-scl324-theme="dark"] .pm410-sec p{color:#c9ccd1}body[data-scl324-theme="dark"] .pm410-key{background:#1d2333;border-color:#2b3a5c}
+body[data-scl324-theme="dark"] .pm410-kv code{background:#0f131c;color:#e8eaed}`;
+document.head.append(css);
+if(!wrap()){let n=0;const t=setInterval(()=>{if(wrap()||++n>60)clearInterval(t);},500);}
+setInterval(()=>{if(hq()&&$('scl303Changes')&&!document.hidden)load(false);},5*60e3);
+})(window);
+</script>
 <style id="scl400-pm-file-css">
 #scl400Dialog section{max-width:640px}
 .scl400-f{display:grid;gap:6px;margin:0 0 18px;max-width:280px}
