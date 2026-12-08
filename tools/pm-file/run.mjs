@@ -20,7 +20,7 @@ async function send(body) {
 }
 
 async function main() {
-  if (!HQ || !UP) throw Error('Λείπουν τα κρυφά στοιχεία SCL_HQ_KEY / PM_UPLOAD_KEY.');
+  if (!HQ || !UP) { console.log('Δεν έχουν οριστεί τα κρυφά στοιχεία SCL_HQ_KEY / PM_UPLOAD_KEY. Τίποτα δεν έγινε.'); return; }
   const c = athens(), n = c.m === 12 ? { y: c.y + 1, m: 1 } : { y: c.y, m: c.m + 1 };
   const byYear = new Map();
   for (const t of [c, n]) byYear.set(t.y, [...(byYear.get(t.y) || []), t.m]);
@@ -40,7 +40,7 @@ async function main() {
   } finally { await browser.close(); }
   const res = await send({ ok: true, months: files.map(({ year, month, rows, csv }) => ({ year, month, rows, csv })) });
   for (const f of files) console.log(`${f.year}-${String(f.month).padStart(2, '0')}: ${f.rows} οθόνες, ${f.inserts} εμβόλιμα`);
-  console.log('Απάντηση:', res.status, JSON.stringify((res.j.months || []).map((x) => ({ m: `${x.year}-${x.month}`, changed: x.changed }))));
+  console.log('Απάντηση:', res.status, JSON.stringify((res.j.months || []).map((x) => ({ m: `${x.year}-${x.month}`, changed: x.changed, skipped: x.skipped }))));
   if (res.status !== 200) throw Error('Το pm-publish απάντησε ' + res.status + '.');
 }
 
