@@ -58919,6 +58919,7 @@ function when(v){if(!v)return '';const d=new Date(v),n=new Date(),t=d.toLocaleTi
 async function load(force){if(!hq()||S.busy)return;if(!force&&Date.now()-S.at<60e3)return;S.busy=true;
  try{const d=await rpc('scl411_pm_months',{});S.pm=new Map((Array.isArray(d)?d:[]).map(x=>[x.year+'-'+x.month,x]));}catch(e){}
  try{const d=await rpc('scl413_pm_items',{});const K=a=>new Set((a||[]).map(x=>x[0]+'\u0000'+x[1]));S.items=new Map((Array.isArray(d)?d:[]).map(x=>{const L=K(x.latest);return [x.year+'-'+x.month,{latestAt:x.latest_at,pulledAt:x.pulled_at,latest:L,pulled:x.pulled?K(x.pulled):(x.pulled_id?L:new Set())}];}));S.anyPull=(Array.isArray(d)?d:[]).some(x=>x.pulled_at);S.itemsOk=true;}catch(e){S.itemsOk=false;}
+ try{const d=await rpc('scl415_pm_manual',{});S.man={};(Array.isArray(d)?d:[]).forEach(x=>{S.man[x.year+'-'+x.month+'|'+x.device+'|'+x.file]={by:x.by,at:x.at};});S.manOk=true;}catch(e){S.manOk=false;}
  try{const u=await rpc('scl412_pm_uploaded',{});S.up=u&&typeof u==='object'?u:{};S.upOk=true;}catch(e){S.upOk=false;}finally{S.at=Date.now();S.busy=false;S.badgeAt=0;}
  paint();}
 /* key = v292|pid|pos|year|month0|… (μήνας από 0) */
@@ -58962,18 +58963,26 @@ function rowState(tr){
  if(!file)return {act:true,cat:'miss',head:['bad','Λείπει το όνομα'],det,file,setName:true};
  if(S.upOk&&!up)return {act:true,cat:'wait',head:['bad','Περιμένει το αρχείο'],det,file,ask:true,contact:contactOf(tr)};
  if(it&&file&&dev){
+  /* Το Product Me παίρνει τη λίστα μία φορά, στην αρχή του μήνα. */
   if(inP)return {act:false,cat:'ready',head:['ok','Έτοιμο'],det,file,up};
-  if(!S.anyPull)return {act:false,cat:'ready',head:['wait',inL?'Στη λίστα · το Product Me δεν τη διαβάζει ακόμα':'Μπαίνει στη λίστα μέσα στην ώρα'],det,file,up};
-  if(inL&&Date.now()-new Date(it.latestAt).getTime()>2*36e5)return {act:true,cat:'wait',head:['red','Το Product Me δεν το έχει ακόμα'],det,file,up,pano:true};
-  return {act:false,cat:'ready',head:['wait',inL?'Στη λίστα · περιμένουμε να την πάρει το Product Me':'Μπαίνει στη λίστα μέσα στην ώρα'],det,file,up};}
+  if(!S.anyPull)return {act:false,cat:'ready',head:['wait','Στη λίστα · το Product Me δεν τη διαβάζει ακόμα'],det,file,up};
+  if(idx>cur)return {act:false,cat:'ready',head:['wait','Το Product Me θα το πάρει την 1/'+ym.m],det,file,up};
+  const day=Number(new Date().toLocaleString('en-GB',{day:'numeric',timeZone:'Europe/Athens'}));
+  const mk=ym.y+'-'+ym.m+'|'+dev+'|'+file,man=S.man&&S.man[mk];
+  if(man){det.push('Μπήκε χειροκίνητα στο Product Me · '+[man.by,dd(man.at)].filter(Boolean).join(' '));return {act:false,cat:'ready',head:['ok','Έτοιμο · χειροκίνητα'],det,file,up,manUndo:{dev,y:ym.y,m:ym.m}};}
+  if(!it.pulledAt&&day<2)return {act:false,cat:'ready',head:['wait','Το Product Me παίρνει τη λίστα σήμερα'],det,file,up};
+  return {act:true,cat:'wait',head:['red',it.pulledAt?'Δεν πήγε στο Product Me · βάλ\'το χειροκίνητα':'Το Product Me δεν πήρε τη λίστα του μήνα'],det,file,up,man:{dev,y:ym.y,m:ym.m}};}
  if(late&&S.anyPull!==false)return {act:true,cat:'wait',head:['red','Το Product Me δεν το έχει ακόμα'],det,file,up,pano:true};
  return {act:false,cat:'ready',head:['ok','Έτοιμο'],det,file,up};}
 function stateHTML(s,tr){const [c,t]=s.head,key=tr.dataset.scl303Row||'',open=S.open&&S.open.has(key);
  let st='<button type="button" class="k411d k413-h '+c+'" data-k413="t" aria-expanded="'+(open?'true':'false')+'"'+(s.det&&s.det.length?'':' disabled')+'><i aria-hidden="true"></i>'+E(t)+'</button>';
- if(open&&s.det&&s.det.length)st+='<div class="k413-d">'+s.det.map(x=>'<div>'+E(x)+'</div>').join('')+(!s.ask&&s.up&&S.upOk?'<button type="button" class="k412-u" data-k412="undo" data-file="'+E(s.file)+'">Αναίρεση «Ανέβηκε»</button>':'')+'</div>';
+ if(open&&s.det&&s.det.length)st+='<div class="k413-d">'+s.det.map(x=>'<div>'+E(x)+'</div>').join('')+(s.manUndo&&S.manOk?'<button type="button" class="k412-u" data-k413="manundo" data-file="'+E(s.file)+'" data-dev="'+E(s.manUndo.dev)+'" data-y="'+s.manUndo.y+'" data-m="'+s.manUndo.m+'">Αναίρεση «Το έβαλα»</button>':'')+(!s.ask&&s.up&&S.upOk?'<button type="button" class="k412-u" data-k412="undo" data-file="'+E(s.file)+'">Αναίρεση «Ανέβηκε»</button>':'')+'</div>';
  let a='';
  if(s.setName&&tr.querySelector('.c-file .k411-set'))a='<button type="button" class="k413-l" data-k413="name">Όρισε όνομα →</button>';
- if(s.pano)a='<span class="k413-n">Ειδοποίησε τον Πάνο</span>';
+ if(s.man){const at='data-file="'+E(s.file)+'" data-dev="'+E(s.man.dev)+'" data-y="'+s.man.y+'" data-m="'+s.man.m+'"';
+  if(!S.manOk)a='<span class="k413-n">Βάλ\'το χειροκίνητα στο Product Me</span>';
+  else if(S.askName&&S.askName===key&&S.askKind==='man')a='<div class="k412-name"><input type="text" maxlength="60" placeholder="Το όνομά σου" data-k412="who" aria-label="Το όνομά σου"><button type="button" class="k412-b" data-k413="man" '+at+'>OK</button></div><span class="k413-n">Μία φορά σε αυτόν τον υπολογιστή.</span>';
+  else a='<button type="button" class="k412-b" data-k413="man" '+at+'>Το έβαλα ✓</button><span class="k413-n">Αρχείο στον φάκελο και αντιστοίχιση με τη συσκευή</span>';}
  if(s.ask&&s.file){
   if(S.askName&&S.askName===key)a='<div class="k412-name"><input type="text" maxlength="60" placeholder="Το όνομά σου" data-k412="who" aria-label="Το όνομά σου"><button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">OK</button></div><span class="k413-n">Μία φορά σε αυτόν τον υπολογιστή.</span>';
   else a='<button type="button" class="k412-b" data-k412="up" data-file="'+E(s.file)+'">Ανέβηκε ✓</button>';
@@ -58993,6 +59002,9 @@ function tidyFile(tr,miss){const c=tr.querySelector('.c-file');if(!c)return;
 const HELP='<div class="k412-hs"><span class="k412-n">1</span><div><b>Όνομα αρχείου</b><p>Συμφωνίες προμηθευτών: το SpaceCoLLab δίνει όνομα μόνο του όταν κλείνει η συμφωνία (π.χ. <code>01_2027_LABORATOIRE_LIERAC_03_LANDSCAPE.mp4</code>) και το φαρμακείο το στέλνει στον προμηθευτή με την Επιβεβαίωση. Καμπάνιες και εμβόλιμα Pharmaplus: μόνο του, με την αποθήκευση. Θεματικές Βιβλιοθήκης: το γράφετε εσείς μία φορά στη θεματική. Το όνομα δεν αλλάζει ποτέ.</p></div></div>'+
  '<div class="k412-hs"><span class="k412-n">2</span><div><b>Το Product Me ξέρει πού να το παίξει</b><p>Γίνεται μόνο του: κάθε ώρα στέλνουμε τη λίστα του μήνα (από την 1η του προηγούμενου μήνα) και φαίνεται πότε την πήρε.</p></div></div>'+
  '<div class="k412-hs"><span class="k412-n">3</span><div><b>Το αρχείο ανέβηκε στο Product Me</b><p>Κάποιος ελέγχει στον φάκελο του Product Me ότι το αρχείο είναι εκεί και πατά «Ανέβηκε ✓». Αν λείπει, στη γραμμή φαίνεται ο υπεύθυνος του προμηθευτή για email ή κλήση.</p></div></div>';
+async function setMan(dev,file,y,m,on){if(S.busyUp)return;S.busyUp=true;S.err='';
+ try{await rpc('scl415_pm_manual_set',{p_device:dev,p_file:file,p_year:y,p_month:m,p_on:on,p_by:LS('scl412.by')||''});const k=y+'-'+m+'|'+dev+'|'+file;if(on)S.man[k]={by:LS('scl412.by')||'',at:new Date().toISOString()};else delete S.man[k];S.askName=null;}
+ catch(e){S.err='Δεν αποθηκεύτηκε: '+e.message;}finally{S.busyUp=false;}paint();}
 async function setUp(files,on){if(S.busyUp)return;S.busyUp=true;S.err='';
  try{const u=await rpc('scl412_pm_uploaded_set',{p_files:files,p_on:on,p_by:LS('scl412.by')||''});S.up=u&&typeof u==='object'?u:S.up;S.askName=null;}
  catch(e){S.err='Δεν αποθηκεύτηκε: '+e.message;}finally{S.busyUp=false;S.badgeAt=0;}paint();}
@@ -59030,10 +59042,13 @@ function badge(force){const b=$('scl325Badge');if(!b)return;
  try{const P=root.SCL400;if(P&&P.build&&root.SCL290&&root.SCL290.hq&&(force||S.badge===null||Date.now()-(S.badgeAt||0)>30e3)){S.badgeAt=Date.now();const n=now(),nx=n.m===12?{y:n.y+1,m:1}:{y:n.y,m:n.m+1};const set=new Set();
   for(const x of [n,nx]){try{const r=P.build(x.y,x.m-1);[...(r.warn&&r.warn.noFile||[]),...(r.warn&&r.warn.empty||[])].forEach(t=>set.add(x.y+'-'+x.m+'|'+t));if(S.upOk)r.rows.forEach(w=>{const f=w.cells[7];if(f&&!S.up[f])set.add(x.y+'-'+x.m+'|'+w.cells[3]+'|'+f);});}catch(e){}}
   S.badge=set.size;}}catch(e){}
- const v=S.badge?String(S.badge):'';if(S.badge!==null&&b.textContent!==v)b.textContent=v;}
+ const v=S.badge?String(S.badge):'';if(S.badge!==null){const s=$('scl212Badge');if(s&&s.textContent!==v)s.textContent=v;if(b.textContent!==v)b.textContent=v;}}
 function fixStatus(){const U=root.SCL303;if(U&&U.changes&&U.changes.status){U.changes.status='';return true;}return false;}
 function wrap(){const U=root.SCL303;if(!U||!U.renderChanges)return false;
- if(!U.renderChanges.__scl411){const o=U.renderChanges;U.renderChanges=function(){fixStatus();BC.clear();const r=o.apply(this,arguments);try{S.badgeAt=0;paint();load(false);}catch(e){}return r;};U.renderChanges.__scl411=true;}
+ /* v406 · όλες οι αλλαγές της περιόδου, όχι μόνο οι πρώτες 50 (οι μετρητές και τα φίλτρα μετράνε ό,τι φαίνεται) */
+ const ALL=()=>{try{if(U.limits&&U.limits.changes<1e6)U.limits.changes=1e6;}catch(e){}};
+ if(U.renderChangesResult&&!U.renderChangesResult.__scl406){const r0=U.renderChangesResult;U.renderChangesResult=function(){ALL();return r0.apply(this,arguments);};U.renderChangesResult.__scl406=true;}
+if(!U.renderChanges.__scl411){const o=U.renderChanges;U.renderChanges=function(){fixStatus();ALL();BC.clear();const r=o.apply(this,arguments);try{S.badgeAt=0;paint();load(false);}catch(e){}return r;};U.renderChanges.__scl411=true;}
  if(fixStatus()&&$('scl303Changes'))U.renderChanges();else paint();return true;}
 /* Υλικό του μήνα */
 async function files(){if(S.files&&Date.now()-S.filesAt<120e3)return S.files;const K=root.SCL370&&root.SCL370.k3&&root.SCL370.k3.files;
@@ -59070,15 +59085,20 @@ window.addEventListener('click',e=>{if(!hq())return;const t=e.target&&e.target.c
  const m=t.closest('#scl303Changes [data-scl304="materials"]');if(m){e.preventDefault();e.stopImmediatePropagation();openMaterial();return;}
  const ln=t.closest('#scl303Changes .c-file .ttl.k411-link,#scl303Changes .c-file .k411-set');if(ln){const c=ln.closest('.c-file'),b=c&&[...c.querySelectorAll(':scope > button[data-scl304="file"]')][0];if(b){e.preventDefault();e.stopImmediatePropagation();b.click();}return;}
  const k=t.closest('#scl303Changes [data-k411]');if(k&&['all','miss','wait','ready'].includes(k.dataset.k411)){e.preventDefault();S.mode=k.dataset.k411;paint();return;}
- const z=t.closest('#scl303Changes [data-k413]');if(z){e.preventDefault();const tr=z.closest('tr');if(z.dataset.k413==='t'&&tr){S.open=S.open||new Set();const k=tr.dataset.scl303Row;S.open.has(k)?S.open.delete(k):S.open.add(k);paint();}else if(z.dataset.k413==='name'&&tr){const l=tr.querySelector('.c-file .k411-set');if(l)l.click();}return;}
+ const z=t.closest('#scl303Changes [data-k413]');if(z){e.preventDefault();const tr=z.closest('tr');if(z.dataset.k413==='t'&&tr){S.open=S.open||new Set();const k=tr.dataset.scl303Row;S.open.has(k)?S.open.delete(k):S.open.add(k);paint();}else if(z.dataset.k413==='name'&&tr){const l=tr.querySelector('.c-file .k411-set');if(l)l.click();}
+  else if(z.dataset.k413==='man'||z.dataset.k413==='manundo'){const on=z.dataset.k413==='man';
+   if(on){const box=z.closest('.k413-a'),inp=box&&box.querySelector('[data-k412="who"]');if(inp){const v=inp.value.trim();if(!v){inp.focus();return;}LS('scl412.by',v.slice(0,60));}
+    if(!LS('scl412.by')){S.askName=tr?tr.dataset.scl303Row:null;S.askKind='man';paint();const n=document.querySelector('#scl303Changes [data-k412="who"]');if(n)n.focus();return;}}
+   setMan(z.dataset.dev,z.dataset.file,Number(z.dataset.y),Number(z.dataset.m),on);}
+  return;}
  const q=t.closest('#scl303Changes [data-k412]');if(!q)return;const a=q.dataset.k412;
  if(a==='help-close'){LS('scl412.help','0');paint();return;}if(a==='help-open'){LS('scl412.help',null);paint();return;}
  if(a==='undo'){e.preventDefault();setUp([q.dataset.file],false);return;}
  if(a==='up'){e.preventDefault();const box=q.closest('.k413-a')||q.closest('.k411w'),inp=box&&box.querySelector('[data-k412="who"]');
   if(inp){const v=inp.value.trim();if(!v){inp.focus();return;}LS('scl412.by',v.slice(0,60));}
-  if(!LS('scl412.by')){const row=q.closest('tr');S.askName=row?row.dataset.scl303Row:null;paint();const n=document.querySelector('#scl303Changes [data-k412="who"]');if(n)n.focus();return;}
+  if(!LS('scl412.by')){const row=q.closest('tr');S.askName=row?row.dataset.scl303Row:null;S.askKind='up';paint();const n=document.querySelector('#scl303Changes [data-k412="who"]');if(n)n.focus();return;}
   setUp([q.dataset.file],true);}},true);
-document.addEventListener('keydown',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.k412==='who'&&e.key==='Enter'){e.preventDefault();const b=i.parentElement.querySelector('[data-k412="up"]');if(b)b.click();}});
+document.addEventListener('keydown',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.k412==='who'&&e.key==='Enter'){e.preventDefault();const b=i.parentElement.querySelector('[data-k412="up"],[data-k413="man"]');if(b)b.click();}});
 const css=document.createElement('style');css.id='scl411-style';css.textContent=`
 #scl303Changes .scl3252-progress,#scl303Changes [data-scl3252-proxy="status"],#scl303Changes label:has(>select[data-scl303-filter="status"]){display:none!important}
 #scl303Changes.k412-only-miss tr.chrow:not([data-k412="miss"]),#scl303Changes.k412-only-wait tr.chrow:not([data-k412="wait"]),#scl303Changes.k412-only-ready tr.chrow:not([data-k412="ready"]){display:none}
@@ -59099,6 +59119,7 @@ const css=document.createElement('style');css.id='scl411-style';css.textContent=
 body[data-scl324-theme="dark"] #scl303Changes .k412-help:not(.min){background:#161c2a;border-color:#2b3a5c}body[data-scl324-theme="dark"] .k412-hs p,body[data-scl324-theme="dark"] .k412-ct{color:#c9ccd1}
 body[data-scl324-theme="dark"] #scl303Changes .k412-b{background:#1d2333!important}
 body.scl-hq #scl325Badge:empty{display:none!important}
+#scl303Changes.k413-calm #scl303ChangesResult{opacity:0}#scl303Changes #scl303ChangesResult{transition:opacity .18s ease}
 body #scl303Changes td.c-file .k411-set{display:none!important}
 #scl303Changes .k413{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:start;width:100%}
 #scl303Changes .k413-th{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;width:calc(100% - 34px)}
@@ -59158,7 +59179,11 @@ body[data-scl324-theme="dark"] .k411-r{border-color:#2b2f37}body[data-scl324-the
 body[data-scl324-theme="dark"] .k411-bar{background:#2b2f37}`;
 document.head.append(css);
 if(!wrap()){let n=0;const t=setInterval(()=>{if(wrap()||++n>60)clearInterval(t);},500);}
-const mo=new MutationObserver(()=>{if(painting)return;cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(paint);});
+/* Ήρεμη είσοδος: όσο οι Αλλαγές ξαναχτίζονται από πολλά κομμάτια, ο πίνακας μένει κρυφός και εμφανίζεται μία φορά (το πολύ σε 1,5″). */
+let calmT=0,calmMax=0;const calmEnd=()=>{clearTimeout(calmT);clearTimeout(calmMax);const h=$('scl303Changes');if(h)h.classList.remove('k413-calm');};
+const calmPoke=()=>{const h=$('scl303Changes');if(!h||!h.classList.contains('k413-calm'))return;clearTimeout(calmT);calmT=setTimeout(calmEnd,250);};
+document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-scl325-tab="changes"],.scl212-tabs [data-tab="changes"]');if(!n)return;const h=$('scl303Changes');if(!h||h.offsetParent)return;h.classList.add('k413-calm');clearTimeout(calmT);clearTimeout(calmMax);calmT=setTimeout(calmEnd,250);calmMax=setTimeout(calmEnd,1500);},true);
+const mo=new MutationObserver(()=>{calmPoke();if(painting)return;cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(paint);});
 let n2=0;const t2=setInterval(()=>{const h=$('scl303Changes');if(h){mo.observe(h,{childList:true,subtree:true});clearInterval(t2);}else if(++n2>120)clearInterval(t2);},500);
 const bo=new MutationObserver(()=>{const b=$('scl325Badge');if(b&&S.badge!==null&&b.textContent!==(S.badge?String(S.badge):''))badge();});
 let n3=0;const t3=setInterval(()=>{const b=$('scl325Badge');if(b){bo.observe(b,{childList:true,characterData:true,subtree:true});badge();clearInterval(t3);}else if(++n3>120)clearInterval(t3);},500);
