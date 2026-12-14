@@ -59888,6 +59888,7 @@ if(!hook()){let n=0;const iv=setInterval(()=>{if(hook()||++n>50)clearInterval(iv
 </script>
 <style id="scl420-css">
 .k420-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+body.k420-on.scl-hq #scl212Page-pharmaplus .scl231-head .scl300-actions:not([data-k420]){visibility:hidden}
 body #scl212Page-pharmaplus .scl231-head .scl300-actions .k420-add.k420-add.k420-add,html body .k420-add{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px!important;border-radius:14px!important;border:1px solid #e5e5ea!important;background:#fff!important;color:#1d1d1f!important;font-weight:600!important;font-size:14px!important;line-height:1.2!important;font-family:inherit!important;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;min-height:0!important}
 body #scl212Page-pharmaplus .scl231-head .scl300-actions .k420-add.k420-add.k420-add:hover{border-color:#c7c7cc!important}
 #scl212Page-pharmaplus .k420-add i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px;font-weight:500;flex:none}
@@ -59980,10 +59981,11 @@ const v420=()=>!!(G()&&G().v420);
 const today=()=>(P()&&P().data&&P().data.today)||new Date().toISOString().slice(0,10);
 
 /* ---------- 1 · κεφαλίδα προγράμματος ---------- */
-function head(){if(!ok())return;const pg=document.getElementById('scl212Page-pharmaplus');if(!pg)return;const h=pg.querySelector('.scl231-head .scl300-actions');if(!h||h.dataset.k420==='1')return;
+function nextM(){const t=today();const y=Number(t.slice(0,4)),m=Number(t.slice(5,7));return m===12?(y+1)+'-01-01':y+'-'+String(m+1).padStart(2,'0')+'-01';}
+function head(){if(!isHQ()||!G())return;const pg=document.getElementById('scl212Page-pharmaplus');if(!pg)return;const h=pg.querySelector('.scl231-head .scl300-actions');if(!h||h.dataset.k420==='1')return;
  h.dataset.k420='1';h.classList.add('k420-acts');
  h.innerHTML='<button type="button" class="k420-add" data-scl300="new"><i style="background:#0f766e">+</i><span>Καμπάνια<small>με εταιρία ή Brand</small></span></button>'+
-  '<button type="button" class="k420-add" data-scl300="theme"><i style="background:#14b8a6">+</i><span>Θεματική<small>όπου δεν έχει καμπάνια</small></span></button>'+
+  '<button type="button" class="k420-add" data-scl300="theme" data-month-on="'+nextM()+'"><i style="background:#14b8a6">+</i><span>Θεματική<small>όπου δεν έχει καμπάνια</small></span></button>'+
   '<button type="button" class="k420-add" data-scl401="new"><i style="background:#7c3aed">+</i><span>Εμβόλιμο<small>σύντομο βίντεο εναλλάξ</small></span></button>'+
   '<span class="k420-sep"></span><button type="button" class="scl231-btn" data-k416="open">Αρχεία Pharmaplus</button><button type="button" class="scl231-btn" data-scl300="reload">Ανανέωση</button>';}
 
@@ -60050,6 +60052,8 @@ root.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.k420m==='q')search(e.target.value);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('k420M')&&!document.querySelector('#planogramModal.open')){closeM();}});
 
+document.body.classList.add('k420-on');
+(function hook(){const p=root.SCL300;if(!p||typeof p.render!=='function'){setTimeout(hook,100);return;}if(p.render.k420)return;const r=p.render;p.render=function(){const x=r.apply(this,arguments);try{head();}catch(e){}return x;};p.render.k420=true;})();
 function run(){if(!isHQ())return;try{head();}catch(e){}try{aud();}catch(e){}try{badges();}catch(e){}}
 if(root.SCL3234Presentation&&root.SCL3234Presentation.register)root.SCL3234Presentation.register('scl420',run);
 setInterval(run,700);
