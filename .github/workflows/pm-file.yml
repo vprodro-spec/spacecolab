@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: tools/pm-file
@@ -29,8 +29,21 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund --silent
-      - run: npx playwright install --with-deps chromium > /dev/null
-      - run: node run.mjs
+      # Δεύτερη (και τρίτη) προσπάθεια όταν η πηγή πακέτων του GitHub ή η σελίδα αργούν.
+      - name: Install browser (retry)
+        run: |
+          for i in 1 2 3; do
+            if npx playwright install --with-deps chromium > /dev/null 2>&1; then exit 0; fi
+            echo "install attempt $i failed"; sleep $((i*30))
+          done
+          exit 1
+      - name: Build and publish file (retry)
+        run: |
+          for i in 1 2; do
+            if node run.mjs; then exit 0; fi
+            echo "run attempt $i failed"; sleep 90
+          done
+          exit 1
         env:
           SCL_HQ_KEY: ${{ secrets.SCL_HQ_KEY }}
           PM_UPLOAD_KEY: ${{ secrets.PM_UPLOAD_KEY }}
