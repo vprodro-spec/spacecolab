@@ -32669,6 +32669,8 @@ setTimeout(scl231Boot,900);setTimeout(scl231Boot,2200);
   async function loadHQ(force=false){
     if(R.hqPromise)return R.hqPromise;
     if(!force&&R.hq&&Date.now()-R.hqAt<1800)return R.hq;
+    /* v413.1 · ό,τι χρειάζεται η Επισκόπηση ζητείται μαζί με τα στοιχεία των φαρμακείων, όχι μετά. */
+    try{if(!force&&SCL_ROUTING.hqKey){if(root.SCL302&&root.SCL302.load&&!root.SCL302.meta)root.SCL302.load().catch(()=>{});if(root.SCL300&&root.SCL300.load&&!root.SCL300.data)root.SCL300.load().catch(()=>{});if(root.SCL411&&root.SCL411.load&&!root.SCL411.at)Promise.resolve(root.SCL411.load(false)).catch(()=>{});}}catch(e){}
     R.hqPromise=api('scl290_hq_data',{p_hq_key:SCL_ROUTING.hqKey}).then(d=>{if(d?.api_version!==290)throw Error('Μη συμβατή ενημέρωση βάσης');R.hq=d;R.hqAt=Date.now();R.available=true;if(root.SCL285){root.SCL285.stateData=d.base;root.SCL285.lastLoad=Date.now();}renderRegistry();if(R.noticeSource==='hq-load')notice('');R.hqLoadError=null;return d;}).catch(e=>{R.hqLoadError=e;failure(e);throw e;}).finally(()=>{R.hqPromise=null;});
     return R.hqPromise;
   }
@@ -36393,7 +36395,7 @@ const b=(text,action,attrs='')=>'<button type="button" class="scl231-btn" data-s
 const api=async(fn,args={})=>{const r=await sb.rpc(fn,{p_hq_key:SCL_ROUTING.hqKey,...args});if(r.error)throw Error(r.error.message);return r.data;};
 const persist=()=>{try{localStorage.setItem('scl302.period',JSON.stringify({year:y(),month:O.month}));localStorage.setItem('scl292.hqYear',y());}catch(e){}};
 O.load=async function(){if(!hq()||!SCL_ROUTING.hqKey)return;if(O.pending)return O.pending;
- O.pending=api('scl302_overview').then(d=>{if(!d||!Array.isArray(d.deadlines)||!Array.isArray(d.requests))throw Error('Δεν φορτώθηκαν οι προθεσμίες και τα αιτήματα.');O.meta=d;O.error='';return d;}).catch(e=>{O.error=e.message;throw e;}).finally(()=>{O.pending=null;O.render();});return O.pending;
+ O.pending=api('scl302_overview').then(d=>{if(!d||!Array.isArray(d.deadlines)||!Array.isArray(d.requests))throw Error('Δεν φορτώθηκαν οι προθεσμίες και τα αιτήματα.');O.meta=d;O.metaAt=Date.now();O.error='';return d;}).catch(e=>{O.error=e.message;throw e;}).finally(()=>{O.pending=null;O.render();});return O.pending;
 };
 function model(){
  const data=SCL290.hq;if(!data||!SCL300.data||!O.meta)return null;
@@ -36427,6 +36429,10 @@ function pmPanel(full){if(!O.pmReady||!full)return '';const P=root.SCL411,ctx=ro
   const line=pulled?'✓ Το Product Me πήρε τη λίστα '+tm(pulled):i===0?(P.anyPull?'Το Product Me δεν πήρε ακόμα τη λίστα του μήνα':'Το Product Me δεν διαβάζει ακόμα τη λίστα'):'Η λίστα στέλνεται κάθε ώρα · το Product Me την παίρνει 1/'+(mm+1)+(day<=15?' · υλικό προμηθευτών έως 15/'+(mm===0?12:mm):'');
   return '<div class="k42-m"><div class="k42-mh"><b>'+E(MG[mm])+(yy!==ty?' '+yy:'')+' · '+(i?'επόμενος':'τρέχων')+'</b><span>'+(tot?tot+(tot===1?' αλλαγή':' αλλαγές')+' · '+n.ready+(n.ready===1?' έτοιμη':' έτοιμες'):'Καμία αλλαγή')+'</span></div><div class="k42-bar k42-'+tone+'" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Έτοιμες '+pct+'%"><i style="width:'+pct+'%"></i></div>'+
    '<div class="k42-chips">'+chip('ok','ready','Έτοιμες',n.ready)+chip('wait','wait','Περιμένει το αρχείο',n.wait)+chip('red','wait','Δεν πήγε στο Product Me',n.red)+chip('mute','miss','Χωρίς όνομα',n.miss)+(tot?'':'<span class="k42-none">Δεν αλλάζει τίποτα στις οθόνες</span>')+'</div><div class="k42-l">'+E(line)+'</div></div>';};
+O.tail=function(m,openLocal,openPP,overdue){
+ const badge=$('scl212Badge');if(badge){badge.textContent=String(openLocal+openPP);badge.style.display=openLocal+openPP?'inline-block':'none';}
+ if($('scl212Notif'))$('scl212Notif').innerHTML='<span class="scl212-nb-title">Εκκρεμότητες:</span><span>'+m.open.length+' εργασίες · '+overdue.length+(overdue.length===1?' εκπρόθεσμη':' εκπρόθεσμες')+' · '+m.pending+(m.pending===1?' φαρμακείο':' φαρμακεία')+' με εκκρεμείς θέσεις</span>';
+};
  const d0=PP.add(base,0);return '<section class="k42" aria-label="Product Me"><div class="k42-h"><div><h3>Product Me</h3><p>Αν κάθε αλλαγή έχει αρχείο και αν το πήρε το Product Me. Ίδια κατάσταση με τις Αλλαγές.</p></div><button type="button" class="k42-go" data-scl302="pmgo" data-y="'+Number(d0.slice(0,4))+'" data-m="'+(Number(d0.slice(5,7))-1)+'" data-mode="all">Άνοιγμα Αλλαγών →</button></div><div class="k42-cols">'+col(0)+col(1)+'</div></section>';}
 function metric(title,value,note,filter,status='open'){return '<button type="button" class="scl250-card scl302-metric" data-scl302="filter" data-filter="'+filter+'" data-status="'+status+'"><span class="k">'+E(title)+'</span><strong class="v">'+value+'</strong><span class="s">'+E(note)+'</span></button>';}
 O.render=function(){
@@ -36434,7 +36440,12 @@ O.render=function(){
  let host=$('scl302Overview');if(!host){host=document.createElement('div');host.id='scl302Overview';page.prepend(host);}
  if($('scl212Title'))$('scl212Title').textContent='Κεντρικά · '+y();
  const full=O.model=model(),m=root.SCL304?.scopeOverview&&full?SCL304.scopeOverview(full):full;if(!m){host.innerHTML='<p role="status">'+E(O.error||'Φόρτωση επισκόπησης…')+'</p>'+b('Ανανέωση','reload');return;}
+ /* v413.1 · στο πρώτο άνοιγμα περιμένουμε την κατάσταση των αλλαγών (έως 3″), ώστε να μη φανούν για λίγο παλιοί αριθμοί. */
+ if(!O.pmReady&&root.SCL411&&root.SCL411.stateOf&&!O.pmGiveUp&&!host.querySelector('.scl250-room')){if(!O.pmTimer)O.pmTimer=setTimeout(()=>{O.pmGiveUp=true;O.render();},3000);host.innerHTML='<p role="status">Φόρτωση επισκόπησης…</p>';return;}
  const local=m.changes.filter(t=>t.kind==='local'),pp=m.changes.filter(t=>t.kind==='pharmaplus'),openLocal=local.filter(t=>!t.complete).length,openPP=pp.filter(t=>!t.complete).length;
+ /* v414 · ταχύτητα: όταν η Επισκόπηση δεν φαίνεται, ενημερώνονται μόνο ο μετρητής και οι εκκρεμότητες· η σελίδα σχεδιάζεται όταν ανοίξει. */
+ if(!page.classList.contains('active')&&host.childElementCount&&!O.dialogTask){O.stale=true;O.tail(m,openLocal,openPP,m.overdue);return;}
+ O.stale=false;
  const chosen=root.SCL303?SCL303.common.months:[O.month], ppData={...SCL300.data,pharmacies:(SCL300.data?.pharmacies||[]).filter(p=>!root.SCL303||SCL303.common.pharmacies===null||SCL303.common.pharmacies.includes(p.id))};
  const summaries=(chosen===null?MONTHS.map((_,i)=>i):chosen).map(month=>{
   const slot=PP.slot(SCL300.data,C.month(y(),month)+'-01'),count=PP.counts(ppData,slot);
@@ -36445,8 +36456,7 @@ O.render=function(){
  host.innerHTML='<section class="scl250-room">'+header+(O.error?'<p role="alert">'+E(O.error)+'</p>':'')+'<div class="scl250-card-grid">'+metric('Ενεργά φαρμακεία',m.pharmacies.length,m.completed+' με ολοκληρωμένα αρχικά προγράμματα','pharmacies')+metric('Αλλαγές τοπικών θέσεων',openLocal,(O.pmReady?'Θέλουν ενέργεια · '+(local.length-openLocal)+' έτοιμες':'Εκκρεμείς · '+(local.length-openLocal)+' έγιναν'),'local')+metric('Αλλαγές Pharmaplus',openPP,(O.pmReady?'Θέλουν ενέργεια · '+(pp.length-openPP)+' έτοιμες':'Εκκρεμείς · '+(pp.length-openPP)+' έγιναν'),'pharmaplus')+metric('Εκκρεμότητες κεντρικών',m.open.length,'Επιλεγμένη περίοδος · '+overdue.length+(overdue.length===1?' εκπρόθεσμη':' εκπρόθεσμες'),'all')+'</div>'+pmPanel(full)+'<div class="scl302-shortcuts">'+b(m.pending+(m.pending===1?' φαρμακείο':' φαρμακεία')+' με εκκρεμείς θέσεις','filter','data-filter="initial"')+b(m.installation+' σε αναμονή εγκατάστασης','pharmacies','data-mode="installation"')+b(m.open.filter(t=>t.material).length+' σε αναμονή υλικού','filter','data-filter="material"')+b(m.open.filter(t=>t.kind==='reset').length+' αιτήματα επαναφοράς','filter','data-filter="reset"')+'</div>'+summaries+'</section>'+
  '<section class="scl250-panel scl302-work"><div class="scl302-list-head"><h3>'+E(titles[O.filter]||titles.month)+' <span>('+list.length+')</span></h3><div><label>Προβολή<select id="scl302Filter">'+Object.entries(titles).map(([k,v])=>'<option value="'+k+'" '+(k===O.filter?'selected':'')+'>'+E(v)+'</option>').join('')+'</select></label><label>Κατάσταση<select id="scl302Status">'+(O.pmReady?[['open','Θέλουν ενέργεια'],['done','Έτοιμες'],['all','Όλες']]:[['open','Εκκρεμείς'],['done','Έγινε η αλλαγή'],['all','Όλες']]).map(([k,v])=>'<option value="'+k+'" '+(k===O.status?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div>'+taskRows(list.slice(0,O.limit))+(list.length>O.limit?b('Περισσότερες εργασίες','more'):'')+'</section>'+
  (overdue.length?'<section class="scl250-panel scl302-overdue"><h3>Εκπρόθεσμα · '+overdue.length+'</h3><p class="scl302-help">Ανεξάρτητα από τον επιλεγμένο μήνα και έτος. Οι ίδιες εργασίες μετρούν μία φορά στα σύνολα.</p>'+taskRows(overdue.slice(0,5))+(overdue.length>5?b('Όλα τα εκπρόθεσμα','filter','data-filter="overdue"'):'')+'</section>':'');
- const badge=$('scl212Badge');if(badge){badge.textContent=String(openLocal+openPP);badge.style.display=openLocal+openPP?'inline-block':'none';}
- if($('scl212Notif'))$('scl212Notif').innerHTML='<span class="scl212-nb-title">Εκκρεμότητες:</span><span>'+m.open.length+' εργασίες · '+overdue.length+(overdue.length===1?' εκπρόθεσμη':' εκπρόθεσμες')+' · '+m.pending+(m.pending===1?' φαρμακείο':' φαρμακεία')+' με εκκρεμείς θέσεις</span>';
+ O.tail(m,openLocal,openPP,overdue);
 };
 function dialog(title,body){let el=$('scl302Dialog');if(!el){el=document.createElement('div');el.id='scl302Dialog';el.className='scl300-overlay';document.body.append(el);}el.innerHTML='<section role="dialog" aria-modal="true" aria-label="'+E(title)+'"><header class="scl300-dialog-head"><h2>'+E(title)+'</h2>'+b('Κλείσιμο','close')+'</header><div class="scl300-dialog-body">'+body+'</div><p id="scl302Error" role="alert"></p></section>';}
 O.showTask=function(id){
@@ -36489,7 +36499,10 @@ O.install=function(){if(!hq()||O.installed)return;O.installed=true;
  const oldChanges=scl212RenderChanges;scl212RenderChanges=function(){const r=oldChanges.apply(this,arguments);O.render();return r;};
  O.render();
 };
-const oldLoad=scl212Load;scl212Load=async function(){O.install();const r=await oldLoad.apply(this,arguments);if(hq()){await O.load().catch(()=>{});O.render();}return r;};
+const oldLoad=scl212Load;scl212Load=async function(){O.install();
+ /* v413.1 · η Επισκόπηση χρειάζεται τα στοιχεία της και το πρόγραμμα Pharmaplus: ζητούνται αμέσως, μαζί με τα υπόλοιπα, όχι στο τέλος. */
+ const fresh=()=>O.meta&&Date.now()-(O.metaAt||0)<10000;let pre=null;try{if(hq()&&SCL_ROUTING.hqKey){pre=O.pending||(fresh()?null:O.load());pre&&pre.catch(()=>{});if(root.SCL300&&SCL300.load)SCL300.load().catch(()=>{});}}catch(e){}
+ const r=await oldLoad.apply(this,arguments);if(hq()){await (pre||(fresh()?Promise.resolve():O.load())).catch(()=>{});O.render();}return r;};
 O.install();document.addEventListener('DOMContentLoaded',O.install);
 const css=document.createElement('style');css.textContent=`
 #scl302Overview .k42{margin:18px 0 6px;background:var(--surface,#fff);border:1px solid var(--hair,rgba(15,23,42,.08));border-radius:22px;padding:22px 24px;box-shadow:var(--sh1,0 1px 2px rgba(15,23,42,.04))}
@@ -58992,17 +59005,23 @@ function when(v){if(!v)return '';const d=new Date(v),n=new Date(),t=d.toLocaleTi
  const day=x=>x.toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}),y=new Date(n.getTime()-864e5);
  if(day(d)===day(n))return 'σήμερα '+t;if(day(d)===day(y))return 'χθες '+t;return d.toLocaleDateString('el-GR',{day:'numeric',month:'short',timeZone:'Europe/Athens'})+' '+t;}
 async function load(force){if(!hq()||S.busy)return;if(!force&&Date.now()-S.at<60e3)return;S.busy=true;
- try{const d=await rpc('scl411_pm_months',{});S.pm=new Map((Array.isArray(d)?d:[]).map(x=>[x.year+'-'+x.month,x]));}catch(e){}
- try{const d=await rpc('scl413_pm_items',{});const K=a=>new Set((a||[]).map(x=>x[0]+'\u0000'+x[1]));S.items=new Map((Array.isArray(d)?d:[]).map(x=>{const L=K(x.latest);return [x.year+'-'+x.month,{latestAt:x.latest_at,pulledAt:x.pulled_at,latest:L,pulled:x.pulled?K(x.pulled):(x.pulled_id?L:new Set())}];}));S.anyPull=(Array.isArray(d)?d:[]).some(x=>x.pulled_at);S.itemsOk=true;}catch(e){S.itemsOk=false;}
- try{const d=await rpc('scl415_pm_manual',{});S.man={};(Array.isArray(d)?d:[]).forEach(x=>{S.man[x.year+'-'+x.month+'|'+x.device+'|'+x.file]={by:x.by,at:x.at};});S.manOk=true;}catch(e){S.manOk=false;}
- try{const u=await rpc('scl412_pm_uploaded',{});S.up=u&&typeof u==='object'?u:{};S.upOk=true;}catch(e){S.upOk=false;}finally{S.at=Date.now();S.busy=false;S.badgeAt=0;}
+ /* v413.1 · τα τέσσερα ερωτήματα μαζί, όχι το ένα μετά το άλλο */
+ try{await Promise.all([
+ (async()=>{try{const d=await rpc('scl411_pm_months',{});S.pm=new Map((Array.isArray(d)?d:[]).map(x=>[x.year+'-'+x.month,x]));}catch(e){}})(),
+ (async()=>{try{const d=await rpc('scl413_pm_items',{});const K=a=>new Set((a||[]).map(x=>x[0]+'\u0000'+x[1]));S.items=new Map((Array.isArray(d)?d:[]).map(x=>{const L=K(x.latest);return [x.year+'-'+x.month,{latestAt:x.latest_at,pulledAt:x.pulled_at,latest:L,pulled:x.pulled?K(x.pulled):(x.pulled_id?L:new Set())}];}));S.anyPull=(Array.isArray(d)?d:[]).some(x=>x.pulled_at);S.itemsOk=true;}catch(e){S.itemsOk=false;}})(),
+ (async()=>{try{const d=await rpc('scl415_pm_manual',{});S.man={};(Array.isArray(d)?d:[]).forEach(x=>{S.man[x.year+'-'+x.month+'|'+x.device+'|'+x.file]={by:x.by,at:x.at};});S.manOk=true;}catch(e){S.manOk=false;}})(),
+ (async()=>{try{const u=await rpc('scl412_pm_uploaded',{});S.up=u&&typeof u==='object'?u:{};S.upOk=true;}catch(e){S.upOk=false;}})()]);}finally{S.at=Date.now();S.busy=false;S.badgeAt=0;}
  paint();
  try{if(root.SCL302&&$('scl302Overview')&&$('scl302Overview').offsetParent){bcClear(true);root.SCL302.render();}}catch(e){}}
 /* key = v292|pid|pos|year|month0|… (μήνας από 0) */
 function rowYM(tr){const p=String(tr.dataset.scl303Row||'').split('|');const y=Number(p[3]),m=Number(p[4])+1;return y&&m?{y,m}:null;}
 const BC=new Map();let BCt=0;
 /* v413 · ταχύτητα: το μηνιαίο αρχείο ξαναφτιάχνεται μία φορά ανά πέρασμα, όχι σε κάθε επανασχεδίαση. */
-let BCs=null;function bcClear(force){const sg=[root.SCL290&&root.SCL290.hq,root.SCL300&&root.SCL300.data,root.SCL293&&root.SCL293.data];if(BCt&&!force&&BCs&&sg.every((x,i)=>x===BCs[i]))return;BCs=sg;BC.clear();if(typeof BI!=='undefined')BI.clear();BCt=1;setTimeout(()=>{BCt=0;},0);}
+let BCs=null,BCat=0;
+/* v414 · το μηνιαίο αρχείο ξαναφτιάχνεται μόνο όταν αλλάξουν τα δεδομένα του (ή το πολύ κάθε 20″), όχι σε κάθε σχεδίαση των Αλλαγών. */
+function bcSig(){const M=root.SCL304&&root.SCL304.materials,yy=now().y;let ms=null;try{ms=M&&[M.size,M.get(yy),M.get(yy+1)];}catch(e){}
+ return [root.SCL290&&root.SCL290.hq,root.SCL300&&root.SCL300.data,root.SCL293&&root.SCL293.data,root.SCL401&&root.SCL401.data,root.SCL416&&root.SCL416.data,root.SCL297Core&&root.SCL297Core.at,root.SCL292&&root.SCL292.doneMeta,...(ms||[])];}
+function bcClear(force){const sg=bcSig();if(!force&&BCs&&sg.length===BCs.length&&sg.every((x,i)=>x===BCs[i])&&Date.now()-BCat<20000)return;BCs=sg;BCat=Date.now();BC.clear();if(typeof BI!=='undefined')BI.clear();BCt=1;setTimeout(()=>{BCt=0;},0);}
 function built(y,m){const k=y+'-'+m;if(!BC.has(k)){let b=null;try{b=root.SCL400&&root.SCL400.build?root.SCL400.build(y,m-1):null;}catch(e){b=null;}BC.set(k,b);}return BC.get(k);}
 function hit(tr){const ym=rowYM(tr),d=tr.querySelector('.c-dev [data-copy]'),code=d&&d.dataset.copy;if(!ym||!code)return null;const b=built(ym.y,ym.m);if(!b)return null;
  const h=b.rows.find(x=>!x.ins&&x.cells[3]===code);return h?{file:h.cells[7]||'',folder:h.cells[6]||'',kind:h.cells[10]||''}:null;}
