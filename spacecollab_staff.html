@@ -197,6 +197,10 @@ function news(){const out=[],pn=id=>{const p=POS.find(x=>x.id===id);return p?p.n
  Object.keys(D.years||{}).forEach(y=>((D.years[y].deals)||[]).forEach(d=>{const t=ts(d.confirmedAt);if(!t)return;out.push({t,k:'deal',pos:d.position_id,h:'Κλείστηκε συμφωνία'+(txt(d.brand)?' · '+txt(d.brand):''),p:pn(d.position_id)+(d.start_month!=null?' · '+MS[d.start_month]+(d.end_month!==d.start_month?' έως '+MS[d.end_month]:'')+' '+y:''),m:null});}));
  (D.done||[]).forEach(d=>{const t=ts(d.at);if(t&&d.photo)out.push({t,k:'done',pos:d.position_id,h:'Στήθηκε · '+pn(d.position_id),p:d.name+' · '+MN[d.month-1]});});
  return out.sort((a,b)=>b.t-a.t).slice(0,40);}
+// v420: τα «Νέα» που έχει δει αυτό το πρόσωπο ακολουθούν τον σύνδεσμό του σε κάθε συσκευή (scl424). Αν η βάση δεν απαντήσει, μένει η μνήμη της συσκευής.
+function newsSync(){rpc('scl424_staff_news',{p_link:LINK,p_seen:false}).then(r=>{const t=r&&r.seen_at?Date.parse(r.seen_at):0;
+ if(t>S.seen){S.seen=t;try{localStorage.setItem('scl375-news-seen',String(S.seen));}catch(e){}if(D&&S.tab!=='news')keep(render);}
+}).catch(()=>{});}
 const newsNew=()=>news().filter(n=>n.t>S.seen&&n.k==='deal').length;
 function newsHTML(){const N=news(),old=S.seen;return N.length?'<div class="card">'+N.map(n=>{const d=new Date(n.t);return '<button class="row2" data-pos="'+E(n.pos)+'" data-m="0"><span class="sw '+(n.k==='deal'?'deal':'ok')+'"></span><span class="tx"><b>'+(n.t>old&&n.k==='deal'?'<i class="dot"></i>':'')+E(n.h)+'</b><span>'+E(n.p)+' · '+d.getDate()+' '+MS[d.getMonth()]+'</span></span><span class="chev">›</span></button>';}).join('')+'</div>':'<div class="card"><div class="empty">Δεν υπάρχει ακόμα κάτι νέο. Εδώ θα βλέπεις κάθε συμφωνία που κλείνει και κάθε στήσιμο που δηλώνεται.</div></div>';}
 function mapSVG(sel){const P=D.plan;if(!P||!P.room||!(P.room.pts||[]).length)return '';const pts=P.room.pts,its=P.items||[];
@@ -299,7 +303,7 @@ document.addEventListener('click',e=>{const th=e.target.closest('[data-theme-set
  const t=e.target.closest('[data-tab],[data-pos],[data-done],[data-undo],[data-close],[data-sm],[data-setup],[data-view],[data-delphoto]');if(!t||!D)return;
  if(t.dataset.view){viewPhoto(t.dataset.view,+t.dataset.dm);return;}
  if(t.dataset.delphoto){delPhoto(t.dataset.delphoto);return;}
- if(t.dataset.tab){const was=S.seen;S.tab=t.dataset.tab;S.sheet=null;render();window.scrollTo(0,0);if(S.tab==='news'){S.seen=Date.now();try{localStorage.setItem('scl375-news-seen',String(S.seen));}catch(e){}}return;}
+ if(t.dataset.tab){const was=S.seen;S.tab=t.dataset.tab;S.sheet=null;render();window.scrollTo(0,0);if(S.tab==='news'){S.seen=Date.now();try{localStorage.setItem('scl375-news-seen',String(S.seen));}catch(e){}rpc('scl424_staff_news',{p_link:LINK,p_seen:true}).catch(()=>{});}return;}
  if(t.dataset.done){setDone(t.dataset.done,+t.dataset.dm,true);return;}
  if(t.dataset.undo){setDone(t.dataset.undo,+t.dataset.dm,false);return;}
  if(t.dataset.sm){S.sm=+t.dataset.sm;S.err=null;keep(render);const a=document.querySelector('.mtabs [aria-selected=true]');if(a)a.scrollIntoView({inline:'center',block:'nearest'});return;}
@@ -310,6 +314,6 @@ document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.view){S.view=null;keep(render);return;}if(e.key==='Escape'&&S.sheet){S.sheet=null;render();}});
 (async()=>{if(!LINK){screenMsg('Χρειάζεται σύνδεσμος','Άνοιξε τη σελίδα από τον σύνδεσμο που σου έστειλε το φαρμακείο.');return;}
  screenMsg('Φορτώνει…','');
- try{D=await rpc('scl375_staff_get',{p_link:LINK});build();render();}
+ try{D=await rpc('scl375_staff_get',{p_link:LINK});build();render();newsSync();}
  catch(e){D=null;if(e.code==='P0002')screenMsg('Ο σύνδεσμος δεν ισχύει','Μπορεί να έχει ανακληθεί. Ζήτησε νέο σύνδεσμο από το φαρμακείο.');else screenMsg('Δεν φόρτωσε','Έλεγξε τη σύνδεσή σου και άνοιξε ξανά τον σύνδεσμο.');}})();
 </script></body></html>

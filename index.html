@@ -55484,8 +55484,8 @@ S.statusHTML=function(r){
 };
 /* Αρχική: ειδοποίηση όταν τα Κεντρικά ακυρώνουν συμφωνία που είχες δεχτεί */
 const seenKey=id=>'scl379-seen-'+id;
-const seen=id=>{try{return localStorage.getItem(seenKey(id))==='1';}catch(e){return false;}};
-S.markSeen=id=>{try{localStorage.setItem(seenKey(id),'1');}catch(e){}};
+const seen=id=>{try{if(root.SCL424&&root.SCL424.seen.has(String(id)))return true;}catch(e){}try{return localStorage.getItem(seenKey(id))==='1';}catch(e){return false;}};
+S.markSeen=id=>{try{localStorage.setItem(seenKey(id),'1');}catch(e){}try{root.SCL424&&root.SCL424.mark('seen',String(id));}catch(e){}};
 S.tasksHTML=function(){
  const H=(root.SCL374&&root.SCL374.data&&root.SCL374.data.history)||[];
  return H.filter(r=>(r.cancelled_months||[]).length&&!seen(r.id)&&Date.now()-new Date(r.closed_at||0).getTime()<60*864e5).map(r=>{
@@ -56542,9 +56542,9 @@ document.addEventListener('click',e=>{
 .kds-set .r:not(.w){flex-wrap:nowrap}
 @media (max-width:480px){.kds-set .b{padding:14px 12px}.kds-set .r{gap:6px}.kds-set .r:not(.w) input[type=number]{width:54px;padding:0 6px}#scl295Profile .kds-set button.x{width:36px!important}}
 `;document.head.appendChild(st);})();
-// Υπενθύμιση στην αρχική: δύο εβδομάδες πριν από την προθεσμία κάθε μήνα που «συνεχίζει». Το «Δεν αλλάζει» τη σβήνει σε αυτή τη συσκευή.
+// Υπενθύμιση στην αρχική: δύο εβδομάδες πριν από την προθεσμία κάθε μήνα που «συνεχίζει». Το «Δεν αλλάζει» τη σβήνει για όλο το φαρμακείο (v420: γράφεται και στη βάση).
 const KEEP='scl390.keep';
-function keepGet(){try{return JSON.parse(localStorage.getItem(KEEP)||'{}')||{};}catch(e){return {};}}
+function keepGet(){let k={};try{k=JSON.parse(localStorage.getItem(KEEP)||'{}')||{};}catch(e){k={};}try{const M=root.SCL424;if(M)M.keep.forEach(x=>{k[x]=1;});}catch(e){}return k;}
 K3.cutTasks=function(year,btn){
  const out=[];try{const A=A2();if(!A||!PH()||Number(year)!==yearNow())return out;const today=A.today(),keep=keepGet();
   for(const c of (state.cards||[])){if(c.type==='hq')continue;for(let m=1;m<12;m++){const q=K3.cutInfo(c.id,m);if(!q)continue;
@@ -56554,7 +56554,7 @@ K3.cutTasks=function(year,btn){
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-k390]');if(!b||!PH())return;e.preventDefault();
- if(b.dataset.k390==='keep'){e.stopPropagation();const k=keepGet();k[b.dataset.key]=1;try{localStorage.setItem(KEEP,JSON.stringify(k));}catch(err){}const t=b.closest('.scl311-task');if(t)t.remove();return;}
+ if(b.dataset.k390==='keep'){e.stopPropagation();const k=keepGet();k[b.dataset.key]=1;try{localStorage.setItem(KEEP,JSON.stringify(k));}catch(err){}try{root.SCL424&&root.SCL424.mark('keep',b.dataset.key);}catch(err){}const t=b.closest('.scl311-task');if(t)t.remove();return;}
  if(b.dataset.k390==='cut'){const card=b.dataset.card,m=Number(b.dataset.m);setTimeout(()=>{const ok=K3.openCut(card,m);if(!ok)fail('Δεν άνοιξε η φόρμα. Ανανέωσε τη σελίδα και δοκίμασε ξανά.');},0);}
 },true);
 
@@ -57660,6 +57660,45 @@ if(prevDoc){const wrapped=function(id,deal,type){
 K3.reserveMarket=async function(card,deal,year,request){if(!deal.market)return;deal.market.codes=deal.market.codes||request.codes||{};await K3.reserve(card,deal,year,'market',{request_id:request.id});};
 })(window);
 </script>
+
+<script id="scl424-marks">
+/* v420 · scl424 · Σημάδια που ακολουθούν παντού (φαρμακείο).
+   «Δεν αλλάζει» και «το είδα» γράφονται στη βάση ανά φαρμακείο, ώστε να ισχύουν σε κάθε συσκευή.
+   Αν η βάση δεν απαντήσει, μένει η μνήμη της συσκευής όπως πριν. */
+(function(root){
+'use strict';
+const M=root.SCL424={keep:new Set(),seen:new Set(),ready:false};
+const PH=()=>document.body.classList.contains('scl295-pharmacy');
+const RT=()=>typeof SCL_ROUTING!=='undefined'?SCL_ROUTING:null;
+const token=()=>RT()&&RT().pharmacyToken;
+async function rpc(n,a){if(typeof sb==='undefined'||!sb)throw Error('no sb');const r=await sb.rpc(n,a);if(r.error)throw Error(r.error.message||'err');return r.data;}
+M.mark=function(kind,key){key=String(key||'');if(!key||!M[kind])return;M[kind].add(key);if(!token())return;rpc('scl424_ph_mark',{p_token:token(),p_kind:kind,p_keys:[key]}).catch(()=>{});};
+// Ό,τι έχει ήδη σημειωθεί από άλλη συσκευή φεύγει από την Αρχική χωρίς ανανέωση.
+function sweep(){
+ try{document.querySelectorAll('.scl311-task [data-k390="keep"]').forEach(b=>{if(M.keep.has(b.dataset.key)){const t=b.closest('.scl311-task');if(t)t.remove();}});
+  document.querySelectorAll('.scl311-task [data-scl374="open"][data-id]').forEach(b=>{if(M.seen.has(String(b.dataset.id))){const t=b.closest('.scl311-task');if(t)t.remove();}});}catch(e){}
+}
+// Τα σημάδια αυτής της συσκευής που δεν ξέρει ακόμα η βάση. (Η μνήμη της συσκευής έχει πρόθεμα ανά φαρμακείο, γι' αυτό ψάχνουμε το όνομα μέσα στο κλειδί.)
+function local(){
+ const keep=[],seen=[];
+ try{const k=JSON.parse(localStorage.getItem('scl390.keep')||'{}')||{};Object.keys(k).forEach(x=>{if(k[x]&&x.length<=120)keep.push(x);});}catch(e){}
+ try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i),j=n?n.indexOf('scl379-seen-'):-1;if(j>=0){const id=n.slice(j+12);if(id&&id.length<=120&&localStorage.getItem('scl379-seen-'+id)==='1'&&seen.indexOf(id)<0)seen.push(id);}}}catch(e){}
+ return {keep,seen};
+}
+M.load=async function(){
+ if(!token())return;
+ const r=await rpc('scl424_ph_marks',{p_token:token()});
+ (r&&Array.isArray(r.keep)?r.keep:[]).forEach(x=>M.keep.add(String(x)));(r&&Array.isArray(r.seen)?r.seen:[]).forEach(x=>M.seen.add(String(x)));M.ready=true;sweep();
+ const L=local();
+ for(const kind of ['keep','seen']){const miss=L[kind].filter(x=>!M[kind].has(x)).slice(0,200);if(miss.length){miss.forEach(x=>M[kind].add(x));rpc('scl424_ph_mark',{p_token:token(),p_kind:kind,p_keys:miss}).catch(()=>{});}}
+};
+let booted=false;const boot=setInterval(()=>{if(booted)return;if(!RT()||!RT().ready)return;if(!PH()){if(typeof sclMode==='function'&&sclMode()==='hq'){booted=true;clearInterval(boot);}return;}if(!token())return;booted=true;clearInterval(boot);M.load().catch(()=>{});},500);
+// Όταν γυρίζεις στην καρτέλα, παίρνει ό,τι σημειώθηκε στο μεταξύ από άλλη συσκευή.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M.ready&&PH())M.load().catch(()=>{});});
+try{if(root.SCL3234Presentation&&typeof root.SCL3234Presentation.register==='function')root.SCL3234Presentation.register('scl424-marks',()=>{if(M.ready)sweep();});}catch(e){}
+})(window);
+</script>
+
 
 <style id="scl375-style">
 /* v338.1 · scl375 · Κ2γ «Άνθρωποι» στο «Το φαρμακείο μου». Μόνο προσθήκες· αν η βάση δεν έχει το Κ2γ δεν εμφανίζεται τίποτα. */
