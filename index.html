@@ -57280,7 +57280,9 @@ function dealPlan(n,m,N,brand){const k=n.k3||null,mt=(m!=null&&n.monthlyContentC
  const other=!!(mt&&String(mt).trim()!==base),items=other?planItems(null,mt,brand):planItems(k,base,brand),homes=(!other&&k)?layHomes(items,N,k.layout):null;
  return {items,rows:homes?layFill(homes):planRows(items,N),homes,own:!!homes};}
 // v383 · τα ράφια μιας συμφωνίας όπως τα βλέπει το φαρμακείο, για την αρχική και την καρτέλα θέσης
-K3.dealShelves=function(c,deal,m){try{let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,[m]))||4;}catch(e){}const pl=dealPlan(deal,m,N,dealBrand(deal));return pl.rows?pl.rows.map(r=>r.map(it=>it.t)):null;}catch(e){return null;}};
+K3.dealShelves=function(c,deal,m){try{let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,[m]))||4;}catch(e){}
+ if(N===4&&!(deal.k3&&(deal.k3.firm||deal.k3.parts))&&!deal.market){const x=xLive(deal,m);if(x)return xRows(x,dealBrand(deal)).map(r=>r.map(it=>it.q+'× '+it.t));}
+ const pl=dealPlan(deal,m,N,dealBrand(deal));return pl.rows?pl.rows.map(r=>r.map(it=>it.t)):null;}catch(e){return null;}};
 function dealN(d,c){let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,C0.months(d.data)))||4;}catch(e){}return N;}
 function dealBrand(n){const k=n.k3||{};return (k.brands||[]).map(x=>x.name).join(' + ')||n.brand||'';}
 /* v382 · χορηγία ραφιών: τα μπλοκ μοιράζονται μόνο στα ράφια της χορηγίας (N = όσα ράφια πήρε). */
@@ -57307,9 +57309,9 @@ function dealPosHTML(d,c){
  const n=d.data,k=n.k3||{},ms=C0.months(n),brand=(k.brands||[]).map(x=>x.name).join(' + ')||n.brand||'',th=shelfThemes(d,c),fm=shelfFormat(d,c);
  let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,ms))||4;}catch(e){}
  const same=th.every(t=>t===th[0]),was=th[0]?(ms.length===1||same?'«'+E(th[0])+'»':ms.map((m,i)=>E(MN[m])+' «'+E(th[i])+'»').join(' · ')):'';
- const pl=dealPlan(n,null,N,brand);
- return dealUnitHTML(brand,dealTitleAt(n,ms[0]),fm,N,pl.rows)+'<div class="kp-t"><div><div class="kp-h">Οθόνη και '+(N===1?'το ράφι':'τα '+N+' ράφια')+'</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(was?' αντί για το θέμα της ('+was+')':'')+'.<br>Όλα τα ράφια στήνονται με τα προϊόντα του.</div>'+
-  (pl.rows?(N>1?(pl.items.length===1?'<div class="kp-p kp-ind"><b>«'+E(pl.items[0].t)+'» σε όλα τα '+N+' ράφια.</b> Για να μοιράσεις τα ράφια, διάλεξε και άλλη σειρά ή προϊόντα.</div>':layEditHTML(pl,N)):'<div class="kp-p kp-ind"><b>Ενδεικτικό στήσιμο</b> · μοιράζεται αυτόματα από τα «Ενδεικτικά προϊόντα».</div>'):'<div class="kp-p kp-ind">Διάλεξε σειρές ή προϊόντα στα «Ενδεικτικά προϊόντα» και θα μπουν στα ράφια.</div>')+
+ const pl=dealPlan(n,null,N,brand);let xx=null;try{xx=xCan(d,c)?xLive(n,null):null;}catch(e){}
+ return dealUnitHTML(brand,dealTitleAt(n,ms[0]),fm,N,xx?xMini(xx,brand):pl.rows)+'<div class="kp-t"><div><div class="kp-h">Οθόνη και '+(N===1?'το ράφι':'τα '+N+' ράφια')+'</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(was?' αντί για το θέμα της ('+was+')':'')+'.<br>Όλα τα ράφια στήνονται με τα προϊόντα του.</div>'+
+  (xx?xListHTML(xx,brand):pl.rows?(N>1?(pl.items.length===1?'<div class="kp-p kp-ind"><b>«'+E(pl.items[0].t)+'» σε όλα τα '+N+' ράφια.</b> Για να μοιράσεις τα ράφια, διάλεξε και άλλη σειρά ή προϊόντα.</div>':layEditHTML(pl,N)):'<div class="kp-p kp-ind"><b>Ενδεικτικό στήσιμο</b> · μοιράζεται αυτόματα από τα «Ενδεικτικά προϊόντα».</div>'):'<div class="kp-p kp-ind">Διάλεξε σειρές ή προϊόντα στα «Ενδεικτικά προϊόντα» και θα μπουν στα ράφια.</div>')+
   (brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+xFormHTML(d,c)+'</div></div>';
 }
 function drawDealPos(){const d=draft();if(!isV3(d))return;const el=document.getElementById('k6DPos'),c=cardOf(d.card);if(el&&c)el.innerHTML=dealPosHTML(d,c);}
@@ -57787,6 +57789,13 @@ function xFormHTML(d,c){
  return '<div class="kx-go">'+(x?'<button type="button" class="kp-prev" data-k6="exact-open">Άνοιγμα ακριβούς στησίματος</button><span><b>Ακριβές στήσιμο</b> · '+xCount(x)+(xCount(x)===1?' προϊόν':' προϊόντα')+' στα ράφια, '+(x.mode==='real'?'με πραγματικές διαστάσεις':'με μέση διάσταση')+'. <button type="button" class="k6-link" data-k6="exact-clear">Αφαίρεση</button></span>':
   '<button type="button" class="kp-prev" data-k6="exact-open">Φτιάξε ακριβές στήσιμο</button><span><b>Προαιρετικό.</b> Διαλέγεις ποια προϊόντα μπαίνουν σε κάθε ράφι, με προσόψεις, και βλέπεις αν χωράνε.</span>')+'</div>';
 }
+/* v423 · όταν υπάρχει ακριβές στήσιμο, η φόρμα, η καρτέλα θέσης και η αρχική δείχνουν αυτό και όχι το ενδεικτικό. */
+function xLive(deal,m){const x=K3.exactOf(deal);if(!x)return null;if(m!=null&&deal.monthlyContentChanges!==false&&deal.monthlyProducts&&deal.monthlyProducts[m]&&String(deal.monthlyProducts[m]).trim()!==String(deal.products||'').trim())return null;return x;}
+function xRows(x,brand){return x.shelves.map(sh=>sh.map(it=>({t:planShort(it.n,brand)||it.n,full:it.n,q:(Number(it.f)||1)*(Number(it.s)||1)})));}
+function xMini(x,brand){return xRows(x,brand).map(r=>r.length?[{t:r.length===1?r[0].q+'× '+r[0].t:r.length+' προϊόντα',full:r.map(it=>it.q+'× '+it.full).join(' · ')}]:[{t:'άδειο',full:'Άδειο ράφι'}]);}
+function xListHTML(x,brand){const rows=xRows(x,brand),empty=rows.filter(r=>!r.length).length;
+ return '<div class="kp-lay">'+rows.map((r,i)=>'<div class="kp-lr"><span class="kp-ll">Ράφι '+(i+1)+'</span><span class="kp-lc">'+(r.length?r.map(it=>'<span class="kp-lw"><span class="kp-lb fixd" title="'+E(it.full)+'">'+it.q+'× '+E(it.t)+'</span></span>').join(''):'<span class="kp-le">άδειο</span>')+'</span></div>').join('')+'</div>'+
+  '<div class="kp-lst"><span><b>Ακριβές στήσιμο</b> · τα ράφια είναι όπως τα έστησες.'+(empty?' <b style="color:#b3261e">'+(empty===1?'1 ράφι είναι άδειο.':empty+' ράφια είναι άδεια.')+'</b>':'')+' Για αλλαγή, άνοιξέ το από κάτω.</span></div>';}
 /* --- ο builder --- */
 let XB=null;
 function xOpen(d){
