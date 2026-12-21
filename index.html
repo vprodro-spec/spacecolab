@@ -55652,6 +55652,17 @@ body.scl295-pharmacy #negotiationModal .k3c-chip.on,body.scl295-pharmacy #negoti
 .k3c-send .p{background:#2459e0;color:#fff}.k3c-send .s{background:#f2f2f5;color:#1d1d1f}
 .k3c-send .foot{margin-top:14px;font-size:12.5px;color:#8e8e93;text-align:center}
 .k3c-send .err{margin-top:10px;color:#b3261e;font-size:13px}
+.k3c-send .acts .k418-no{background:transparent;color:#636366;min-height:40px;font-weight:500}
+.k418-bar{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#eef7f0;color:#14522d;font-size:13.5px;line-height:1.45;display:grid;gap:2px}
+.k418-bar b{font-size:14px}.k418-bar span{color:#3a3a3c}.k418-bar p{margin:6px 0 0;font-weight:600}
+.k418-bar.ch{background:#fff4e5;color:#5c3500}.k418-bar.old{background:#f2f2f5;color:#1d1d1f}
+.k418-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.k418-acts:empty{display:none}
+.k418-acts button{border:0;border-radius:10px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:#1d1d1f;box-shadow:0 0 0 1px rgba(0,0,0,.1);cursor:pointer}
+.k418-acts button.p{background:#2459e0;color:#fff;box-shadow:none}
+[data-scl324-theme="dark"] .k418-bar{background:#16301f;color:#b9ecc9}[data-scl324-theme="dark"] .k418-bar span{color:#c7c7cc}
+[data-scl324-theme="dark"] .k418-bar.ch{background:#3a2a10;color:#ffd9a0}[data-scl324-theme="dark"] .k418-bar.old{background:#2c2c2e;color:#f2f2f7}
+[data-scl324-theme="dark"] .k418-acts button{background:#3a3a3c;color:#f2f2f7}[data-scl324-theme="dark"] .k418-acts button.p{background:#2459e0;color:#fff}
+@media print{.k418-bar{display:none}}
 [data-scl324-theme="dark"] .k3c-pop,[data-scl324-theme="dark"] .k3c-send{background:#1c1c1e;color:#f2f2f7}
 [data-scl324-theme="dark"] .k3c-opt{color:#f2f2f7}[data-scl324-theme="dark"] .k3c-opt:hover{background:#2c2c2e}
 [data-scl324-theme="dark"] .k3c-chip{background:#1c1c1e;color:#f2f2f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
@@ -57499,17 +57510,18 @@ K3.sentFor=dealId=>{const m=K3.materials.find(x=>String(x.deal_id)===String(deal
 function dealInfo(cardId,dealId){const c=cardOf(cardId);const d=c&&(c.confirmedDeals||[]).find(x=>String(x.id)===String(dealId));if(!c||!d||!d.k3)return null;const year=yearNow(),rows=C0.files(c,d,year);return {c,d,rows,year,supplier:d.k3.supplier?.name||d.supplier,deadline:rows[0]?.deadline};}
 function pharmacyName(){return RT()?.pharmacy?.name||root.SCL290?.context?.pharmacy_name||root.SCL290?.context?.registry?.name||'Φαρμακείο';}
 function person(){try{const m=root.SCL375&&root.SCL375.me&&root.SCL375.me();if(m&&m.name)return m.name;}catch(e){}return pharmacyName();}
-K3.openSend=function(cardId,dealId){
+K3.openSend=function(cardId,dealId,opt){
+ const again=!!(opt&&opt.again);
  const x=dealInfo(cardId,dealId);if(!x||document.getElementById('k3cSend'))return;
  const names=x.rows.map(r=>r.file),period=MN[C0.months(x.d)[0]]+(C0.months(x.d).length>1?'–'+MN[C0.months(x.d).at(-1)]:'')+' '+x.year;
  const wrap=document.createElement('div');wrap.className='k3c-back';wrap.id='k3cSend';
- wrap.innerHTML='<div class="k3c-send" role="alertdialog" aria-modal="true" aria-labelledby="k3cSendT"><div class="eb">Η οριστική συμφωνία καταχωρίστηκε</div><h2 id="k3cSendT">Στείλε το όνομα αρχείου στον '+E(x.supplier)+'</h2>'+
+ wrap.innerHTML='<div class="k3c-send" role="alertdialog" aria-modal="true" aria-labelledby="k3cSendT"><div class="eb"'+(again?' style="color:#b25e00"':'')+'>'+(again?'Η συμφωνία άλλαξε μετά την αποστολή':'Η οριστική συμφωνία καταχωρίστηκε')+'</div><h2 id="k3cSendT">'+(again?'Στείλε τη νέα Επιβεβαίωση στον ':'Στείλε το όνομα αρχείου στον ')+E(x.supplier)+'</h2>'+
   names.map(n=>'<div class="fn"><code>'+E(n)+'</code><button type="button" data-k3s="copy" data-v="'+E(n)+'">Αντιγραφή</button></div>').join('')+
   '<div class="meta"><span>'+E(x.c.title)+' · '+(x.c.screenFormat==='vertical'?'κάθετη οθόνη':'οριζόντια οθόνη')+' · '+E(period)+'</span><span>Βίντεο έως <b>'+E(dmy(x.deadline))+'</b></span></div>'+
   '<div class="warn">Αν ο '+E(x.supplier)+' δεν πάρει αυτό το όνομα, το βίντεο του <b>δεν θα παίξει ποτέ</b> στην οθόνη σου. Τότε <b>μπορεί να μην πληρώσει</b>, ενώ εσύ <b>χρεώνεσαι κανονικά</b> τα 30 € της αλλαγής.</div>'+
-  '<div class="acts"><button type="button" class="p" data-k3s="email">Άνοιγμα στο email με την Επιβεβαίωση</button><button type="button" class="s" data-k3s="pdf">Εκτύπωση / PDF της Επιβεβαίωσης</button><button type="button" class="s" data-k3s="other">Το έδωσα αλλιώς (τηλέφωνο, χέρι)</button></div><p class="err" id="k3cSendErr" hidden></p><div class="foot">Το παράθυρο κλείνει μόνο με μία από τις τρεις επιλογές.</div></div>';
+  '<div class="acts"><button type="button" class="p" data-k3s="email">Άνοιγμα στο email με την Επιβεβαίωση</button><button type="button" class="s" data-k3s="pdf">Εκτύπωση / PDF της Επιβεβαίωσης</button><button type="button" class="s" data-k3s="other">Το έδωσα αλλιώς (τηλέφωνο, χέρι)</button>'+(again?'<button type="button" class="s k418-no" data-k3s="cancel">Όχι τώρα</button>':'')+'</div><p class="err" id="k3cSendErr" hidden></p><div class="foot">'+(again?'Η προηγούμενη Επιβεβαίωση μένει αποθηκευμένη όπως στάλθηκε.':'Το παράθυρο κλείνει μόνο με μία από τις τρεις επιλογές.')+'</div></div>';
  wrap.dataset.card=cardId;wrap.dataset.deal=dealId;document.body.appendChild(wrap);
- try{localStorage.setItem('scl380.pendingSend',JSON.stringify({card:cardId,deal:dealId,year:x.year}));}catch(e){}
+ if(!again)try{localStorage.setItem('scl380.pendingSend',JSON.stringify({card:cardId,deal:dealId,year:x.year}));}catch(e){}
  wrap.querySelector('[data-k3s="email"]').focus();
 };
 document.addEventListener('keydown',e=>{if(document.getElementById('k3cSend')&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -57517,8 +57529,11 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest?.('[data-k3s]');if(!b)return;const w=document.getElementById('k3cSend');if(!w)return;e.preventDefault();
  const a=b.dataset.k3s,x=dealInfo(w.dataset.card,w.dataset.deal);
  if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Αντιγράφηκε';}catch(err){}return;}
- if(!x){w.remove();return;}
+ if(!x||a==='cancel'){w.remove();return;}
  const err=w.querySelector('#k3cSendErr');w.querySelectorAll('button').forEach(z=>z.disabled=true);
+ // v418: πρώτα κρατιέται το αντίγραφο της Επιβεβαίωσης όπως είναι αυτή τη στιγμή· δεν αλλάζει ποτέ.
+ try{await rpc('scl423_ph_confirmation_save',{p_token:token(),p_year:x.year,p_deal_id:String(x.d.id),p_html:docHTML(x.c.id,x.d,'final'),p_sig:docSig(x.c.id,x.d),p_how:a,p_person:person()});delete COPIES[String(x.d.id)];}
+ catch(ex){w.querySelectorAll('button').forEach(z=>z.disabled=false);err.textContent='Δεν κρατήθηκε το αντίγραφο της Επιβεβαίωσης, γι\' αυτό δεν καταγράφηκε ως σταλμένη. Δοκίμασε ξανά.';err.hidden=false;return;}
  try{await rpc('scl380_ph_mark_sent',{p_token:token(),p_year:x.year,p_deal_id:String(x.d.id),p_how:a,p_person:person()});}
  catch(ex){w.querySelectorAll('button').forEach(z=>z.disabled=false);err.textContent='Δεν καταγράφηκε: '+ex.message+' Δοκίμασε ξανά.';err.hidden=false;return;}
  w.remove();try{localStorage.removeItem('scl380.pendingSend');}catch(ex){}
@@ -57575,16 +57590,62 @@ function printDoc(html,title){
  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){}setTimeout(()=>{document.title=t0;fr.remove();},1500);},250);
 }
 const prevDoc=F()&&F().document;
+/* ---------- v418: η Επιβεβαίωση ανοίγει όπως στάλθηκε ----------
+   Τη στιγμή της αποστολής η βάση κρατά το έγγραφο (scl423). Εδώ ανοίγει το αντίγραφο· αν η συμφωνία άλλαξε από τότε, το λέει. */
+const COPIES={};
+const HOW={email:'με email',pdf:'με εκτύπωση / PDF',other:'αλλιώς (τηλέφωνο, χέρι)'};
+// Τα στοιχεία που γράφει το έγγραφο. Αν αλλάξει κάποιο, η συμφωνία «άλλαξε μετά την αποστολή».
+function docSig(cardId,deal){
+ const c=cardOf(cardId)||{},year=yearNow(),k=deal.k3||{},ms=C0.months(deal);let rows=[];try{rows=C0.files(c,deal,year);}catch(e){}
+ return JSON.stringify({v:1,sup:k.supplier?.name||deal.supplier||'',ph:pharmacyName(),pos:c.title||'',fmt:c.screenFormat==='vertical'?'v':'h',dev:c.playerCode||c.deviceCode||'',y:year,ms,
+  br:(k.brands||[]).map(b=>b.name),cat:k.categories||[],sub:k.subcategories||[],ser:k.series||[],
+  th:deal.monthlyContentChanges!==false&&ms.length>1?ms.map(m=>deal.monthlySublines?.[m]||''):[deal.subline||''],
+  pr:(k.products&&k.products.length?k.products.map(p=>p.name):[deal.products||'']),note:k.note||'',price:Number(deal.soldMonthlyPrice||0),files:rows.map(r=>r.file),dl:rows[0]?.deadline||''});
+}
+// Το αποθηκευμένο έγγραφο περνά από φίλτρο: μόνο απλές ετικέτες κειμένου και πίνακα, χωρίς κώδικα.
+function cleanDoc(html){
+ const t=document.createElement('template');t.innerHTML=String(html||'');const OK=/^(DIV|H1|H2|TABLE|TBODY|TR|TH|TD|SPAN|B|BR|OL|LI|P)$/;
+ t.content.querySelectorAll('*').forEach(n=>{if(!OK.test(n.tagName)){n.remove();return;}Array.from(n.attributes).forEach(at=>{if(at.name!=='class'&&at.name!=='style')n.removeAttribute(at.name);else if(at.name==='style'&&/url|expression|import|position|javascript/i.test(at.value))n.removeAttribute(at.name);});});
+ return t.innerHTML;
+}
+async function copiesFor(year,dealId){
+ const key=String(dealId);if(COPIES[key])return COPIES[key];
+ const r=await rpc('scl423_ph_confirmations',{p_token:token(),p_year:year,p_deal_id:key});
+ return COPIES[key]=(Array.isArray(r)?r:[]).slice().sort((a,b)=>a.version-b.version);
+}
+const stamp=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('el-GR')+', '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});};
 if(prevDoc){const wrapped=function(id,deal,type){
   if(!deal||!deal.k3||deal.market)return prevDoc.apply(this,arguments);
   const kind=docKind(id,deal,type),html=docHTML(id,deal,kind),wm={final:'',pre:'ΠΡΟΣΥΜΦΩΝΙΑ',prop:'ΠΡΟΤΑΣΗ'}[kind];
-  const full=html.replace('<div class="k3c-doc">','<div class="k3c-doc">'+(wm?'<div class="wm">'+wm+'</div>':''));
   const title={final:'Οριστική συμφωνία',pre:'Προσυμφωνία',prop:'Πρόταση συμφωνίας'}[kind];
-  const m=document.querySelector('#briefModal .modal-title');if(m)m.textContent=title;
-  const body=document.getElementById('briefModalBody');if(!body)return;
-  body.innerHTML='<div class="actionRow"><button type="button" class="action blue" data-k3d="print">Εκτύπωση / PDF</button></div>'+full;
-  body.querySelector('[data-k3d="print"]').onclick=ev=>{ev.preventDefault();ev.stopPropagation();const c=cardOf(id);printDoc(full,(title+' '+(c?.title||'')+' '+(deal.k3?.supplier?.code||'')).trim().replace(/\s+/g,'_'));};
-  if(typeof openModal==='function')openModal('briefModal');
+  const live=html.replace('<div class="k3c-doc">','<div class="k3c-doc">'+(wm?'<div class="wm">'+wm+'</div>':''));
+  const show=(copies,sel)=>{
+   const m=document.querySelector('#briefModal .modal-title');if(m)m.textContent=title;
+   const body=document.getElementById('briefModalBody');if(!body)return;
+   const has=copies&&copies.length,last=has?copies[copies.length-1]:null,changed=has&&last.sig!==docSig(id,deal),sent=kind==='final'&&K3.sentFor(deal.id);
+   const cur=has&&sel!=='live'?copies[Math.min(copies.length-1,Math.max(0,sel==null?copies.length-1:sel))]:null;
+   const full=cur?cleanDoc(cur.html):live;
+   let bar='';
+   if(has){
+    bar='<div class="k418-bar'+(changed?' ch':'')+'">'+(cur?'<b>Αντίγραφο όπως στάλθηκε</b><span>'+E(stamp(cur.at))+' · '+E(HOW[cur.how]||'')+(cur.by?' · '+E(cur.by):'')+(copies.length>1?' · έκδοση '+cur.version+' από '+copies.length:'')+'</span>':'<b>Σημερινή μορφή · δεν έχει σταλεί</b><span>Ο '+E(deal.k3?.supplier?.name||deal.supplier||'προμηθευτής')+' έχει την έκδοση που στάλθηκε στις '+E(stamp(last.at))+'.</span>')
+     +(changed?'<p>Η συμφωνία άλλαξε μετά την αποστολή.'+(cur?' Ο προμηθευτής έχει τη μορφή που βλέπεις εδώ.':'')+'</p>':'')
+     +'<div class="k418-acts">'+(changed?'<button type="button" class="p" data-k418="again">Στείλε νέα Επιβεβαίωση</button>':'')
+     +(changed?(cur?'<button type="button" data-k418="live">Σημερινή μορφή</button>':'<button type="button" data-k418="'+(copies.length-1)+'">Όπως στάλθηκε</button>'):'')
+     +(copies.length>1?copies.map((c,i)=>cur&&c===cur?'':'<button type="button" data-k418="'+i+'">Έκδοση '+c.version+' · '+E(stamp(c.at).split(',')[0])+'</button>').join(''):'')+'</div></div>';
+   }else if(sent&&!copies){
+    bar='<div class="k418-bar old"><b>Το αντίγραφο δεν φορτώθηκε</b><span>Το έγγραφο δείχνει τα σημερινά στοιχεία της συμφωνίας. Κλείσε και άνοιξέ το ξανά για να δεις αυτό που στάλθηκε.</span></div>';
+   }else if(sent){
+    bar='<div class="k418-bar old"><b>Στάλθηκε '+E(stamp(sent.at))+' · '+E(HOW[sent.how]||'')+(sent.by?' · '+E(sent.by):'')+'</b><span>Δεν υπάρχει αποθηκευμένο αντίγραφο για αυτή την αποστολή. Το έγγραφο δείχνει τα σημερινά στοιχεία της συμφωνίας.</span></div>';
+   }
+   body.innerHTML='<div class="actionRow"><button type="button" class="action blue" data-k3d="print">Εκτύπωση / PDF</button></div>'+bar+full;
+   body.querySelector('[data-k3d="print"]').onclick=ev=>{ev.preventDefault();ev.stopPropagation();const c=cardOf(id);printDoc(full,(title+' '+(c?.title||'')+' '+(deal.k3?.supplier?.code||'')).trim().replace(/\s+/g,'_'));};
+   body.querySelectorAll('[data-k418]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const v=b.dataset.k418;
+    if(v==='again'){if(typeof closeModal==='function')closeModal('briefModal');K3.openSend(id,deal.id,{again:true});return;}
+    show(copies,v==='live'?'live':Number(v));});
+   if(typeof openModal==='function')openModal('briefModal');
+  };
+  if(kind!=='final'||!token()){show(null);return;}
+  copiesFor(yearNow(),deal.id).then(c=>show(c),()=>show(null));
  };
  F().document=wrapped;if(root.SCL305)root.SCL305.document=wrapped;}
 
