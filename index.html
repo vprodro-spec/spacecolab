@@ -57312,6 +57312,7 @@ function dealPosHTML(d,c){
  let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,ms))||4;}catch(e){}
  const same=th.every(t=>t===th[0]),was=th[0]?(ms.length===1||same?'«'+E(th[0])+'»':ms.map((m,i)=>E(MN[m])+' «'+E(th[i])+'»').join(' · ')):'';
  const pl=dealPlan(n,null,N,brand);let xx=null;try{xx=xCan(d,c)?xLive(n,null):null;}catch(e){}
+ if(xx&&N===XN)return xStandHTML(d,c,{x:xx,brand,fm,title:dealTitleAt(n,ms[0]),was});
  if(!xx&&N>=2&&N<=6&&n.k3)return qStandHTML(d,c,{N,brand,fm,title:dealTitleAt(n,ms[0]),was});
  return dealUnitHTML(brand,dealTitleAt(n,ms[0]),fm,N,xx?xMini(xx,brand):pl.rows)+'<div class="kp-t"><div><div class="kp-h">Οθόνη και '+(N===1?'το ράφι':'τα '+N+' ράφια')+'</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(was?' αντί για το θέμα της ('+was+')':'')+'.<br>Όλα τα ράφια στήνονται με τα προϊόντα του.</div>'+
   (xx?xListHTML(xx,brand):pl.rows?(N>1?(pl.items.length===1?'<div class="kp-p kp-ind"><b>«'+E(pl.items[0].t)+'» σε όλα τα '+N+' ράφια.</b> Για να μοιράσεις τα ράφια, διάλεξε και άλλη σειρά ή προϊόντα.</div>':layEditHTML(pl,N)):'<div class="kp-p kp-ind"><b>Ενδεικτικό στήσιμο</b> · μοιράζεται αυτόματα από τα «Ενδεικτικά προϊόντα».</div>'):'<div class="kp-p kp-ind">Διάλεξε σειρές ή προϊόντα στα «Ενδεικτικά προϊόντα» και θα μπουν στα ράφια.</div>')+
@@ -57834,6 +57835,15 @@ function qStandHTML(d,c,o){const n=d.data,k=n.k3||{},N=o.N,brand=o.brand;qReset(
   tray+status+
   (has?'<div class="kq-acts"><button type="button" class="kq-a" data-k6="q-undo"'+(Q.undo.length?'':' disabled')+'>↶ Αναίρεση</button>'+(own?'<button type="button" class="kq-a" data-k6="q-auto">Μοίρασέ τα αυτόματα</button>':'<span class="kq-auto">Αυτόματη διάταξη</span>')+'</div>':'')+
   '<div class="kq-btns">'+(brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+xFormHTML(d,c)+'</div></div></div>';}
+/* v425 · με ακριβές στήσιμο, η «Θέση» δείχνει το ίδιο σχέδιο με τον builder (μόνο ανάγνωση)· πάτημα πάνω του τον ανοίγει. */
+function xStandHTML(d,c,o){const x=o.x,brand=o.brand,rows=xRows(x,brand),empty=[];rows.forEach((r,i)=>{if(!r.length)empty.push(i+1);});const U=XU[x.fmt]||XU.P;
+ const list=rows.map((r,i)=>'<div class="kq-xl'+(r.length?'':' bad')+'"><b>Ράφι '+(i+1)+'</b><span>'+(r.length?r.map(it=>'<i title="'+E(it.full)+'"><u>'+it.q+'×</u> '+E(it.t)+'</i>').join(''):'άδειο')+'</span></div>').join('');
+ const status=empty.length?'<div class="kq-st bad" role="status">'+(empty.length===1?'Το ράφι '+empty[0]+' είναι άδειο.':'Τα ράφια '+empty.slice(0,-1).join(', ')+' και '+empty[empty.length-1]+' είναι άδεια.')+'</div>':'';
+ return '<div class="kq kq-xs"><div class="kq-stand"><div class="kq-xu" role="button" tabindex="0" data-k6="exact-open" aria-label="Ακριβές στήσιμο. Πάτα για να το αλλάξεις." title="Πάτα για να το αλλάξεις">'+xUnitHTML(x,{px:x.fmt==='P'?5.2:5,crop:16,brand,title:o.title})+'</div><p class="kq-cap">Ακριβές στήσιμο · '+(x.mode==='real'?'πραγματικές διαστάσεις':'μέση διάσταση ανά συσκευασία')+' · ράφια '+U.w+' εκ.<br>Πάτα το σχέδιο για να το αλλάξεις.</p></div>'+
+  '<div class="kq-side"><div><div class="kp-h">Οθόνη και τα '+XN+' ράφια</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(o.was?' αντί για το θέμα της ('+o.was+')':'')+'. Τα ράφια είναι όπως τα έστησες στο ακριβές στήσιμο.</div></div>'+
+  '<div class="kq-xls">'+list+'</div><p class="kq-xn">Ο αριθμός μπροστά από κάθε προϊόν είναι τα τεμάχια που φαίνονται.</p>'+status+
+  '<div class="kq-btns">'+(brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+xFormHTML(d,c)+'</div></div></div>';}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest?.('.kq-xu');if(!b||e.target!==b)return;e.preventDefault();b.click();});
 /* κινήσεις */
 function qMove(d,c,key,from,to,idx){const s=qKeys(d,c);if(!(to>=0&&to<s.N))return;const rows=s.rows;qSnap(s.k);
  if(from>=0&&from!==to){const i=rows[from].indexOf(key);if(i>=0)rows[from].splice(i,1);}
@@ -57905,6 +57915,13 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest?.('#negotiati
 .kq-pop em{padding:2px 6px 4px}.kq-pop button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;border-radius:9px;font-weight:650;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kq-pop button:hover,.kq-pop button:focus-visible{background:#eef3ff;color:#1e3a8a}.kq-pop button span{font-weight:500;opacity:.6}.kq-pe{padding:6px;color:var(--k6-mut,#636366)}
 .kq-r:nth-last-child(-n+2) .kq-pop{top:auto;bottom:calc(100% + 8px)}
+.kq-xs{grid-template-columns:auto minmax(0,1fr)}.kq-xs .kq-stand{display:grid;justify-items:center}
+.kq-xu{cursor:pointer;border-radius:18px;transition:box-shadow .12s;line-height:0}.kq-xu:hover,.kq-xu:focus-visible{box-shadow:0 0 0 3px rgba(36,89,224,.45);outline:none}
+.kq-xu .kx-frame{pointer-events:none;line-height:normal}.kq-xu .kx-labs{height:5px;min-height:0}.kq-xu .kx-lb{font-size:0}.kq-xu .kx-dev span,.kq-xu .kx-dev small{display:none}.kq-xu .kx-dev b{font-size:13px}.kq-xu .kx-dev{padding:8px}
+.kq-xu .kx-rl{padding:4px 0 0 10px}.kq-xu .kx-rl b{font-size:11px}.kq-xu .kx-rl span{font-size:10px}
+.kq-xls{display:grid;gap:6px}.kq-xl{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:baseline;background:var(--k6-fill,#f5f5f7);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45}
+.kq-xl>b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}.kq-xl i{font-style:normal;display:block}.kq-xl u{text-decoration:none;font-weight:750}.kq-xl.bad span{color:#b3261e}
+.kq-xn{font-size:12px;color:var(--k6-mut,#8e8e93);margin:0}
 .kq-side{display:grid;gap:12px;align-content:start;min-width:0}
 .kq-how{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px;line-height:1.4;color:var(--k6-ink,#3a3a3c)}
 .kq-tray .kq-m{left:auto;right:0}.kq-tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e6;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#7a4b00}
