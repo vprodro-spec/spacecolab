@@ -56777,7 +56777,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
  if(e.target.id==='k3cBrandQ'&&UI.open){UI.open=false;UI.focus='k3cBrandQ';refreshParts();return;}
  if(e.target.id==='k3pQ'&&e.target.value){return;}
- const m=document.getElementById(mid());if(!m||!m.classList.contains('open')||document.getElementById('briefModal')?.classList.contains('open'))return;
+ const m=document.getElementById(mid());if(!m||!m.classList.contains('open')||document.getElementById('briefModal')?.classList.contains('open')||document.getElementById('kxB')||(m.id!=='planogramModal'&&document.querySelector('#planogramModal.open')))return;
  const x=m.querySelector('[data-close="'+mid()+'"]');if(x){e.preventDefault();x.click();}
 },true);
 // Ενημέρωση του ονόματος αρχείου όταν αλλάζουν μήνες ή θέμα (μετά από κάθε πεδίο της φόρμας).
@@ -57303,7 +57303,7 @@ function dealPosHTML(d,c){
  const pl=dealPlan(n,null,N,brand);
  return dealUnitHTML(brand,dealTitleAt(n,ms[0]),fm,N,pl.rows)+'<div class="kp-t"><div><div class="kp-h">Οθόνη και '+(N===1?'το ράφι':'τα '+N+' ράφια')+'</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(was?' αντί για το θέμα της ('+was+')':'')+'.<br>Όλα τα ράφια στήνονται με τα προϊόντα του.</div>'+
   (pl.rows?(N>1?layEditHTML(pl,N):'<div class="kp-p kp-ind"><b>Ενδεικτικό στήσιμο</b> · μοιράζεται αυτόματα από τα «Ενδεικτικά προϊόντα».</div>'):'<div class="kp-p kp-ind">Διάλεξε σειρές ή προϊόντα στα «Ενδεικτικά προϊόντα» και θα μπουν στα ράφια.</div>')+
-  (brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+'</div></div>';
+  (brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+xFormHTML(d,c)+'</div></div>';
 }
 function drawDealPos(){const d=draft();if(!isV3(d))return;const el=document.getElementById('k6DPos'),c=cardOf(d.card);if(el&&c)el.innerHTML=dealPosHTML(d,c);}
 document.addEventListener('dragstart',e=>{const b=e.target.closest?.('#k6DPos .kp-lb,#k6Pos .kp-lb');if(!b||!PH()||!b.dataset.layKey)return;UI.layDrag=b.dataset.layKey;try{e.dataTransfer.setData('text/plain',UI.layDrag);e.dataTransfer.effectAllowed='move';}catch(x){}});
@@ -57330,6 +57330,7 @@ function pgDeal(c,deal,m){
   '<div class="kp-ls">'+Array.from({length:N},(_,i)=>{const r=pl.rows?pl.rows[i]||[]:null;return '<div><small>Ράφι '+(i+1)+'</small><p>'+(r?planLine(r):'<b>'+E(brand)+'</b>')+'</p></div>';}).join('')+'</div>'+
   '<p class="kp-note">'+(pl.rows?'Η οθόνη παίζει το βίντεο του προμηθευτή. Η κατανομή στα ράφια είναι ενδεικτική.':'Η οθόνη παίζει το βίντεο του προμηθευτή. Δεν ορίστηκαν σειρές ή προϊόντα: στήσε τα ράφια με ό,τι έχεις από το Brand.')+'</p>'+
   (prods&&nS?'<div class="k6-pg k6-pg-list"><p><b>Προϊόντα των σειρών</b></p>'+prods+'</div>':'')+'</div></div>';
+ try{xDecoratePg(host,c,deal,m);}catch(e){console.warn('scl421',e);}
 }
 let PG=null;
 function pgSub(){const m=document.getElementById('planogramModal');if(!m)return null;return m.querySelector('[data-k6sub]')||[...m.querySelectorAll('p,small,span,div')].find(e=>!e.children.length&&!e.closest('#planogramModalBody')&&/στήσεις τα ράφια/.test(e.textContent))||null;}
@@ -57658,6 +57659,219 @@ if(prevDoc){const wrapped=function(id,deal,type){
 
 /* ---------- «Δέχομαι» Market: όνομα αρχείου από την ίδια αρίθμηση ---------- */
 K3.reserveMarket=async function(card,deal,year,request){if(!deal.market)return;deal.market.codes=deal.market.codes||request.codes||{};await K3.reserve(card,deal,year,'market',{request_id:request.id});};
+
+/* ---------- v421 · Ακριβές στήσιμο (builder, Φάση 1: Συμφωνία προμηθευτή στο φαρμακείο) ----------
+   Προαιρετικό. Ανοίγει από τη φόρμα, πάνω στα προϊόντα που έχει ήδη διαλέξει η συμφωνία.
+   Δύο τρόποι: «μέση διάσταση» (η συσκευασία δίνει πλάτος και ύψος) και «πραγματικές διαστάσεις» (τα γράφει το φαρμακείο).
+   Αποθηκεύεται μέσα στη συμφωνία: k3.exact={v:1,fmt:'P'|'L',mode:'avg'|'real',shelves:[[{c,n,k,z,f,s,w,h}]×4]}.
+   Δεν μπαίνει στο αποτύπωμα μήνα, στις χρεώσεις ή στα ονόματα αρχείων. Χωρίς k3.exact όλα μένουν όπως πριν. */
+const XU={P:{w:35,h:22,sw:35,sh:58,t:'κάθετη'},L:{w:50,h:22,sw:50,sh:28,t:'οριζόντια'}},XN=4;
+// κατηγορίες συσκευασίας → 1–3 μεγέθη [ετικέτα, πλάτος εκ., ύψος εκ.] · σχήμα σε κουτί 10×20
+const XC={
+ box:{t:'Κουτί',d:'M0 0H10V20H0Z',l:'M0 4.6H10',z:[['Ψηλό',4.5,13],['Μεσαίο',6.5,10],['Φαρδύ',10,6.5]]},
+ bottle:{t:'Φιάλη',d:'M3.4 0H6.6V3.2L9.6 6.4V20H0.4V6.4L3.4 3.2Z',l:'M3.4 3.2H6.6',z:[['Μικρή',4.5,12],['Μεσαία',6,16],['Μεγάλη',7.5,20]]},
+ pump:{t:'Αντλία',d:'M4 3.6H6V5.6L9.6 8V20H0.4V8L4 5.6Z M4.5 3.6V1.4H2.4V0.4H7.8V2H5.5V3.6Z',l:'',z:[['Μικρή',4.5,13],['Μεγάλη',7,19]]},
+ spray:{t:'Σπρέι',d:'M0.8 4.5H9.2V20H0.8Z M2.6 4.5V1.2H7.4V4.5Z',l:'M7.4 2.4H9.6',z:[['Μικρό',3.5,12],['Μεγάλο',5,17]]},
+ tube:{t:'Σωληνάριο',d:'M0.4 0H9.6L8 16.4H2Z M2.8 16.4H7.2V20H2.8Z',l:'',z:[['Μικρό',3.5,10],['Μεσαίο',5,13],['Μεγάλο',6,17]]},
+ jar:{t:'Βαζάκι',d:'M0.6 7H9.4V20H0.6Z M0 0H10V7H0Z',l:'M0 7H10',z:[['Μικρό',5.5,4.5],['Μεγάλο',7.5,6]]},
+ pot:{t:'Βάζο καψουλών',d:'M0.4 6.5H9.6V20H0.4Z M1.8 0H8.2V4.6H1.8Z M1 4.6H9V6.5H1Z',l:'',z:[['Μικρό',5,8],['Μεγάλο',6.5,11]]},
+ eff:{t:'Αναβράζοντα',d:'M1 2.4H9V20H1Z M0.4 0H9.6V2.4H0.4Z',l:'',z:[['',3,14]]},
+ stick:{t:'Stick / lip',d:'M1 6H9V20H1Z M2.2 0H7.8V6H2.2Z',l:'',z:[['',2.5,8]]},
+ drop:{t:'Σταγονόμετρο',d:'M0.6 7.5H9.4V20H0.6Z M2.8 3.5H7.2V7.5H2.8Z M3.8 0H6.2V3.5H3.8Z',l:'',z:[['',3.5,10]]},
+ set:{t:'Σετ',d:'M0 0H10V20H0Z',l:'M0 5H10 M5 5V20',z:[['',14,16]]}};
+const xFmt=v=>String(Math.round(v*10)/10).replace('.',',');
+// Η συσκευασία από την περιγραφή του καταλόγου (κατά προσέγγιση· αλλάζει με ένα πάτημα).
+function xGuess(name){
+ const t=' '+String(name||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ',has=re=>re.test(t);
+ const mm=/(\d+(?:[.,]\d+)?)\s*ML\b/.exec(t),ml=mm?Number(mm[1].replace(',','.')):0;
+ if(has(/[^A-ZΑ-Ω](SET|PROMO|KIT|PACK|COFFRET|ΣΕΤ|PR)[^A-ZΑ-Ω]/)&&has(/&|\+|SET|KIT|COFFRET|ΣΕΤ/))return ['set',0];
+ if(has(/EFF|ΑΝΑΒΡ/))return ['eff',0];
+ if(has(/SACHET|ΦΑΚ|STICKS[^A-Z]|AMP|VIAL|ΑΜΠΟΥΛ|PATCH|PLASTER|WIPES/))return ['box',2];
+ if(has(/[^A-Z](CAPS?|TABS?|VCAPS|SOFTGELS|GUMMIES|LOZ|CHEW|PASTILLES)[^A-Z]|ΚΑΨ|ΔΙΣΚ|ΤΑΜΠ/))return ['box',1];
+ if(has(/LIP|LEVRES|STICK|ΧΕΙΛ|ROLL/))return ['stick',0];
+ if(has(/SPRAY|MIST|BRUME|EAU THERMALE|[^A-Z]DEO|ΣΠΡΕΙ/))return ['spray',ml&&ml<=75?0:1];
+ if(has(/DROPS|ΣΤΑΓ/))return ['drop',0];
+ if(has(/SHAMPOO|NETTOYANT|LAVANT|SHOWER|BATH|MICELL|LOTION|MILK|LAIT|[^A-Z]OIL|HUILE|SYRUP|[^A-Z]SIR[^A-Z]|MOUTHWASH|CLEANS|TONER|ΣΑΜΠΟΥΑΝ|ΑΦΡΟΛ|ΣΙΡΟΠ/)){if(has(/TUBE/))return ['tube',ml>150?2:1];return ml>=400?['pump',1]:ml>=150?['bottle',1]:ml?['bottle',0]:['bottle',1];}
+ if(has(/CREAM|CREME|[^A-Z]CR[^A-Z]|GEL|BALM|BAUME|MASK|MASQUE|EMULSION|FLUID|SPF|SERUM|ΚΡΕΜΑ|PEELING|POST ACTE/)){if(!ml||ml<=60)return ['box',0];if(ml<=100)return ['tube',1];if(ml<=250)return ['tube',2];return ['pump',1];}
+ if(ml)return ml<=60?['box',0]:ml<=250?['bottle',1]:['bottle',2];
+ return ['box',1];
+}
+const xSize=it=>{const c=XC[it.k]||XC.box;return c.z[Math.min(c.z.length-1,Math.max(0,Number(it.z)||0))];};
+const xDim=(it,mode)=>{const z=xSize(it);return mode==='real'&&Number(it.w)>0&&Number(it.h)>0?[Number(it.w),Number(it.h)]:[z[1],z[2]];};
+const xUsed=(sh,mode)=>(sh||[]).reduce((a,it)=>a+xDim(it,mode)[0]*(Number(it.f)||1),0);
+function xProblems(x){
+ const U=XU[x.fmt]||XU.P,out=[];
+ x.shelves.forEach((sh,s)=>{const u=xUsed(sh,x.mode);if(u>U.w+1e-6)out.push('Ράφι '+(s+1)+': περισσεύουν '+xFmt(u-U.w)+' εκ. σε πλάτος.');
+  sh.forEach(it=>{const h=xDim(it,x.mode)[1]*(Number(it.s)||1);if(h>U.h+1e-6)out.push(it.n+': ύψος '+xFmt(h)+' εκ., το ράφι έχει '+U.h+' εκ.');});});
+ return out;
+}
+const xKey=p=>p&&p.code?'c:'+String(p.code):'n:'+String((p&&(p.name||p.n))||'').toUpperCase();
+const xItKey=it=>it.c?'c:'+String(it.c):'n:'+String(it.n||'').toUpperCase();
+// Το αποθηκευμένο στήσιμο, καθαρισμένο· προϊόντα που βγήκαν από τη συμφωνία δεν μένουν στα ράφια.
+function xClean(raw,k){
+ if(!raw||raw.v!==1||!Array.isArray(raw.shelves))return null;
+ const fmt=raw.fmt==='L'?'L':'P',mode=raw.mode==='real'?'real':'avg',live=new Set(((k&&k.products)||[]).map(xKey));
+ const shelves=Array.from({length:XN},(_,s)=>(Array.isArray(raw.shelves[s])?raw.shelves[s]:[]).filter(it=>it&&it.n&&XC[it.k]&&(!k||live.has(xItKey(it)))).slice(0,20).map(it=>({c:String(it.c||''),n:String(it.n).slice(0,120),k:it.k,z:Math.max(0,Math.min(XC[it.k].z.length-1,Number(it.z)||0)),f:Math.max(1,Math.min(20,Number(it.f)||1)),s:Math.max(1,Math.min(6,Number(it.s)||1)),w:Number(it.w)>0?Math.round(Number(it.w)*10)/10:0,h:Number(it.h)>0?Math.round(Number(it.h)*10)/10:0})));
+ return shelves.some(s=>s.length)?{v:1,fmt,mode,shelves}:null;
+}
+K3.exactOf=deal=>{try{const k=deal&&deal.k3;return k&&k.exact?xClean(k.exact,k):null;}catch(e){return null;}};
+const xShape=(k,wpx,hpx,cls)=>'<svg class="kx-pk'+(cls?' '+cls:'')+'" viewBox="0 0 10 20" preserveAspectRatio="none" width="'+wpx+'" height="'+hpx+'" aria-hidden="true"><path class="b" d="'+XC[k].d+'"/>'+(XC[k].l?'<path class="l" d="'+XC[k].l+'"/>':'')+'</svg>';
+/* Ετικέτες ραφιού: κόβεται ό,τι είναι κοινό στην αρχή (η σειρά), για να φαίνεται τι ξεχωρίζει το κάθε προϊόν. */
+function xShorts(sh,brand){const a=sh.map(it=>String(planShort(it.n,brand)||'').split(/\s+/).filter(Boolean));if(a.length<2)return a.map(w=>w.join(' '));
+ let n=0;while(a.every(w=>w.length>n+1&&w[n]===a[0][n]))n++;return a.map(w=>w.slice(n).join(' '));}
+/* Η μονάδα από μπροστά, σε πραγματική αναλογία: οθόνη και 4 ράφια στην ίδια κλίμακα (px ανά εκ.). */
+function xUnitHTML(x,o){
+ o=o||{};const U=XU[x.fmt]||XU.P,px=o.px||10,brand=o.brand||'',title=o.title||'',W=U.w*px;
+ let rows='';
+ x.shelves.forEach((sh,s)=>{let items='',labs='';const shorts=xShorts(sh,brand);const u=xUsed(sh,x.mode),bad=u>U.w+1e-6;let tall=false;
+  sh.forEach((it,i)=>{const [w,h]=xDim(it,x.mode),f=Number(it.f)||1,st=Number(it.s)||1,on=o.sel&&o.sel[0]===s&&o.sel[1]===i,over=h*st>U.h+1e-6;if(over)tall=true;
+   const col='<span class="kx-col">'+Array.from({length:st},()=>xShape(it.k,Math.max(2,w*px-2),Math.max(2,h*px-2))).join('')+'</span>';
+   items+=(o.drop&&o.drop[0]===s&&o.drop[1]===i?'<i class="kx-drop"></i>':'')+'<span class="kx-it'+(on?' on':'')+(over?' over':'')+'" style="width:'+(w*f*px)+'px"'+(o.edit?' data-xi="'+s+':'+i+'" tabindex="0" role="button" aria-label="'+E(it.n)+', '+f+(f===1?' πρόσοψη':' προσόψεις')+(st>1?', '+st+' το ένα πάνω στο άλλο':'')+', ράφι '+(s+1)+'"':'')+' title="'+E(it.n+(it.c?' · '+it.c:''))+'">'+Array.from({length:f},()=>col).join('')+'</span>';
+   labs+='<span class="kx-lb'+(on?' on':'')+'" style="width:'+(w*f*px)+'px">'+(w*f*px>=26?E(shorts[i]):'')+'</span>';});
+  const free=U.w-u;
+  rows+='<div class="kx-r'+(bad||tall?' bad':'')+'"><div class="kx-rl"><b>Ράφι '+(s+1)+'</b><span>'+xFmt(u)+' / '+U.w+' εκ.</span></div><div><div class="kx-row" data-xs="'+s+'" style="width:'+W+'px;height:'+(U.h*px)+'px">'+items+(o.drop&&o.drop[0]===s&&o.drop[1]===sh.length?'<i class="kx-drop"></i>':'')+
+   (free>1.2&&o.edit?'<span class="kx-free" style="width:'+Math.max(4,free*px-6)+'px">'+(free>=5?xFmt(free)+' εκ.<br>ελεύθερα':'')+'</span>':'')+(!sh.length&&o.edit?'<span class="kx-empty">Σύρε εδώ προϊόν ή πάτα «+»</span>':'')+'</div><div class="kx-labs" style="width:'+W+'px">'+labs+'</div></div></div>';});
+ const crop=o.crop&&o.crop<U.sh;
+ return '<div class="kx-frame'+(o.edit?' edit':'')+'" style="--kx-px:'+px+'"><div class="kx-dev '+x.fmt+(crop?' crop':'')+'" style="width:'+W+'px;height:'+((crop?o.crop:U.sh)*px)+'px"><small>Βίντεο προμηθευτή</small><b>'+E(brand||'Brand')+'</b>'+(title?'<span>'+E(title)+'</span>':'')+'</div><div class="kx-neck" style="width:'+W+'px"></div><div class="kx-unit">'+rows+'</div></div>';
+}
+const xCount=x=>x.shelves.reduce((a,sh)=>a+sh.length,0);
+(function(){if(document.getElementById('scl421-style'))return;const st=document.createElement('style');st.id='scl421-style';st.textContent=`
+.kx-frame{overflow:hidden;display:inline-block;background:#fff;border-radius:18px;box-shadow:0 0 0 1px #e5e5ea;padding:16px 18px 16px 0;text-align:left}
+.kx-dev{margin-left:74px;border-radius:calc(var(--kx-px)*1.5px);background:linear-gradient(180deg,#0b1431 0%,#17307a 45%,#2459e0 100%);box-shadow:inset 0 0 0 calc(var(--kx-px)*.7px) #1d1d1f;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--kx-px)*3px);box-sizing:border-box;overflow:hidden}
+.kx-dev small{font-size:calc(var(--kx-px)*1.05px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.kx-dev b{font-size:calc(var(--kx-px)*3.2px);letter-spacing:-.02em;line-height:1.1}.kx-dev span{font-size:calc(var(--kx-px)*1.45px);line-height:1.35;opacity:.9}
+.kx-dev.crop{border-radius:0 0 calc(var(--kx-px)*1.5px) calc(var(--kx-px)*1.5px);background:linear-gradient(180deg,#17307a 0%,#2459e0 100%);box-shadow:inset calc(var(--kx-px)*.7px) 0 0 #1d1d1f,inset calc(var(--kx-px)*-.7px) 0 0 #1d1d1f,inset 0 calc(var(--kx-px)*-.7px) 0 #1d1d1f;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%);mask-image:linear-gradient(180deg,transparent 0,#000 34%);padding-top:0}.kx-dev.crop small{display:none}
+.kx-neck{height:calc(var(--kx-px)*2.4px);margin-left:74px;background:#e5e5ea}
+.kx-unit{box-shadow:0 0 0 1px #e5e5ea;border-radius:0 0 10px 10px}
+.kx-r{display:grid;grid-template-columns:66px auto;gap:8px}.kx-rl{padding:8px 0 0 12px}.kx-rl b{display:block;font-size:11.5px;color:#636366;font-weight:700}.kx-rl span{font-size:10.5px;color:#8e8e93;white-space:nowrap}.kx-r.bad .kx-rl span{color:#b42318;font-weight:700}
+.kx-row{display:flex;align-items:flex-end;background:#f5f5f7;position:relative;box-sizing:border-box}.kx-r.bad .kx-row{background:#fdecea;box-shadow:inset 0 0 0 1.5px #d92d20}
+.kx-it{display:flex;align-items:flex-end;height:100%;box-sizing:border-box;border-radius:6px;flex:none}.kx-col{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+.kx-pk{display:block}.kx-pk .b{fill:#2459e0;stroke:#f5f5f7;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.kx-pk .l{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1;vector-effect:non-scaling-stroke}
+.kx-it.over .kx-pk .b{fill:#d92d20}.kx-frame.edit .kx-it{cursor:grab;touch-action:none}.kx-it.on{outline:2.5px solid #1d1d1f;outline-offset:1px;background:rgba(36,89,224,.12)}.kx-it.on .kx-pk .b{fill:#1746c7}.kx-it:focus-visible{outline:3px solid rgba(36,89,224,.5);outline-offset:1px}
+.kx-free{align-self:stretch;margin:6px 3px;border:1.5px dashed #c7c7cc;border-radius:8px;display:grid;place-items:center;text-align:center;font-size:10.5px;line-height:1.3;color:#8e8e93;flex:none;box-sizing:border-box;overflow:hidden}
+.kx-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#8e8e93;pointer-events:none}.kx-drop{width:4px;align-self:stretch;margin:6px -2px;border-radius:2px;background:#1d1d1f;flex:none;position:relative;z-index:2}
+.kx-labs{display:flex;align-items:center;height:calc(var(--kx-px)*2px);min-height:12px;background:#d1d1d6;overflow:hidden}.kx-r:last-child .kx-labs{border-radius:0 0 10px 0}
+.kx-lb{box-sizing:border-box;padding:0 4px;border-left:1px solid #f5f5f7;height:100%;display:flex;align-items:center;font-size:calc(min(9.5px,var(--kx-px)*1.2px));font-weight:600;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}.kx-lb:first-child{border-left:0}.kx-lb.on{background:#1d1d1f;color:#fff}
+.kx{position:fixed;inset:0;z-index:99990;background:#f5f5f7;color:#1d1d1f;display:flex;flex-direction:column;font-family:inherit;-webkit-font-smoothing:antialiased}.kx *{box-sizing:border-box}
+.kx-top{background:radial-gradient(120% 160% at 100% 100%,#0e3a4a 0%,rgba(14,58,74,0) 45%),linear-gradient(160deg,#17307a 0%,#0b1431 70%);color:#fff;padding:18px 28px 20px;display:flex;align-items:flex-end;gap:16px;flex:none}
+.kx-top h2{margin:0;color:#fff;font-size:24px;letter-spacing:-.02em;font-weight:700}.kx-top p{margin:5px 0 0;font-size:13.5px;opacity:.82}.kx-top .sp{flex:1}
+.kx-b{border:0;border-radius:12px;min-height:44px;padding:0 18px;font:inherit;font-size:14.5px;font-weight:600;background:#f2f2f5;color:#1d1d1f;cursor:pointer;white-space:nowrap}.kx-b.p{background:#2459e0;color:#fff}.kx-b.g{background:rgba(255,255,255,.16);color:#fff}.kx-b:disabled{opacity:.45;cursor:not-allowed}.kx-b.red{background:#fdecea;color:#a3190f}
+.kx button:focus-visible,.kx input:focus-visible{outline:3px solid rgba(36,89,224,.45);outline-offset:2px}
+.kx-body{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(380px,1fr);gap:24px;padding:22px 28px;overflow:auto;align-items:start}
+.kx-l{background:#ececf0;border-radius:22px;padding:22px 24px 16px;display:grid;justify-items:center}.kx-hint{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:#636366;text-align:center;max-width:520px}
+.kx-s{display:grid;gap:14px;position:sticky;top:0}.kx-seg{display:grid;grid-template-columns:1fr 1fr;background:#e5e5ea;border-radius:12px;padding:3px}.kx-seg button{border:0;background:transparent;border-radius:10px;min-height:40px;font:inherit;font-size:13.5px;font-weight:600;color:#636366;cursor:pointer}.kx-seg button.on{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.kx-exp{margin:0;font-size:13px;line-height:1.45;color:#636366}.kx-card{border-radius:16px;box-shadow:inset 0 0 0 1px #e5e5ea;padding:16px 18px;display:grid;gap:8px;background:#fff}.kx-card>small{font-size:11px;font-weight:700;letter-spacing:.06em;color:#8e8e93;text-transform:uppercase}.kx-nm{font-size:17px;letter-spacing:-.01em}.kx-cd{font-size:12.5px;color:#636366}.kx-card label{font-size:12px;font-weight:600;color:#3a3a3c;margin-top:6px;display:block}
+.kx-cats{display:flex;flex-wrap:wrap;gap:6px}.kx-cat{border:0;background:#f5f5f7;border-radius:10px;padding:6px 9px 5px;display:grid;justify-items:center;gap:3px;font:inherit;min-width:58px;cursor:pointer}.kx-cat span{height:30px;display:flex;align-items:flex-end}.kx-cat i{font-style:normal;font-size:10.5px;color:#3a3a3c;white-space:nowrap}.kx-cat .kx-pk .b{stroke:none}.kx-cat.on{background:#2459e0}.kx-cat.on i{color:#fff;font-weight:700}.kx-cat.on .kx-pk .b,.kx-sz.on .kx-pk .b{fill:#fff}.kx-cat.on .kx-pk .l,.kx-sz.on .kx-pk .l{stroke:rgba(36,89,224,.6)}
+.kx-szs{display:flex;gap:8px;flex-wrap:wrap}.kx-sz{border:0;background:#f5f5f7;border-radius:12px;padding:10px 14px 8px;display:grid;justify-items:center;gap:2px;font:inherit;min-width:100px;cursor:pointer;color:#1d1d1f}.kx-sz span{height:66px;display:flex;align-items:flex-end;margin-bottom:4px}.kx-sz .kx-pk .b{stroke:none}.kx-sz b{font-size:12.5px}.kx-sz small{font-size:11px;color:#636366}.kx-sz.on{background:#2459e0;color:#fff}.kx-sz.on small{color:rgba(255,255,255,.85)}
+.kx-four{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.kx-step{display:flex;align-items:center;background:#f2f2f5;border-radius:11px;height:42px;width:126px;justify-content:space-between}.kx-step button{border:0;background:transparent;width:40px;height:42px;font-size:19px;color:#2459e0;cursor:pointer}.kx-step button:disabled{color:#c7c7cc;cursor:default}.kx-step b{font-size:16px}
+.kx-in{height:42px;border:0;border-radius:11px;background:#f2f2f5;padding:0 14px;font:inherit;font-size:16px;font-weight:600;width:92px;color:#1d1d1f}.kx-in.err{box-shadow:inset 0 0 0 2px #d92d20;color:#b42318}.kx-avg{display:flex;height:42px;align-items:center;font-size:15px;font-weight:600;color:#8e8e93}
+.kx-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kx-acts .kx-b{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.kx-q{height:40px;border:0;border-radius:11px;background:#f2f2f5;padding:0 14px;font:inherit;font-size:14px;width:100%;color:#1d1d1f}.kx-list{max-height:300px;overflow:auto;margin:0 -4px;padding:0 4px}.kx-add{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #f0f0f3;cursor:grab;touch-action:none}.kx-add span{flex:1;min-width:0}.kx-add b{font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-add em{font-style:normal;font-size:11.5px;color:#8e8e93}.kx-grip{font-style:normal;color:#c7c7cc;font-size:15px}.kx-add button{border:0;background:#eef3ff;color:#2459e0;border-radius:9px;min-height:32px;padding:0 11px;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}.kx-more{margin:2px 0 0;font-size:12.5px;color:#8e8e93}
+.kx-msg{border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600}.kx-msg.ok{background:#e9f7ee;color:#14522d}.kx-msg.err{background:#fdecea;color:#a3190f}
+.kx-ghost{position:fixed;z-index:99999;pointer-events:none;background:#1d1d1f;color:#fff;border-radius:11px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.3);transform:translate(-50%,-140%) rotate(-2deg);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kx-go{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kx-go .kp-prev{background:#2459e0;color:#fff}.kx-go span{font-size:12.5px;color:#636366;line-height:1.35;max-width:320px}.kx-go span b{color:#1d1d1f}.kx-go .k6-link{font-size:12.5px}
+.kx-view{display:flex;justify-content:center;overflow:auto}.kx-vl{display:grid;gap:0}.kx-vl small{color:#8e8e93}
+@media(max-width:1100px){.kx-body{grid-template-columns:1fr;padding:14px}.kx-s{position:static}.kx-l{overflow:auto;justify-items:start}}
+[data-scl324-theme="dark"] .kx{background:#000;color:#f2f2f7}[data-scl324-theme="dark"] .kx-l{background:#1c1c1e}[data-scl324-theme="dark"] .kx-card{background:#1c1c1e;box-shadow:inset 0 0 0 1px #3a3a3c}[data-scl324-theme="dark"] .kx-nm,[data-scl324-theme="dark"] .kx-add b,[data-scl324-theme="dark"] .kx-sz{color:#f2f2f7}[data-scl324-theme="dark"] .kx-cat,[data-scl324-theme="dark"] .kx-sz,[data-scl324-theme="dark"] .kx-step,[data-scl324-theme="dark"] .kx-in,[data-scl324-theme="dark"] .kx-q,[data-scl324-theme="dark"] .kx-seg{background:#2c2c2e;color:#f2f2f7}[data-scl324-theme="dark"] .kx-cat i,[data-scl324-theme="dark"] .kx-card label{color:#d1d1d6}[data-scl324-theme="dark"] .kx-seg button.on{background:#48484a;color:#fff}[data-scl324-theme="dark"] .kx-b:not(.p):not(.g):not(.red){background:#2c2c2e;color:#f2f2f7}
+`;document.head.appendChild(st);})();
+/* --- η γραμμή στη φόρμα --- */
+function xCan(d,c){const k=d&&d.data&&d.data.k3;if(!d||d.kind!=='deal'||!k||d.data.market||k.firm||k.parts||!(k.products||[]).length)return false;let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,C0.months(d.data)))||4;}catch(e){}return N===XN;}
+function xFormHTML(d,c){
+ if(!xCan(d,c))return '';const x=K3.exactOf(d.data);
+ return '<div class="kx-go">'+(x?'<button type="button" class="kp-prev" data-k6="exact-open">Άνοιγμα ακριβούς στησίματος</button><span><b>Ακριβές στήσιμο</b> · '+xCount(x)+(xCount(x)===1?' προϊόν':' προϊόντα')+' στα ράφια, '+(x.mode==='real'?'με πραγματικές διαστάσεις':'με μέση διάσταση')+'. <button type="button" class="k6-link" data-k6="exact-clear">Αφαίρεση</button></span>':
+  '<button type="button" class="kp-prev" data-k6="exact-open">Φτιάξε ακριβές στήσιμο</button><span><b>Προαιρετικό.</b> Βάζεις τα προϊόντα στα ράφια με προσόψεις και βλέπεις αν χωράνε.</span>')+'</div>';
+}
+/* --- ο builder --- */
+let XB=null;
+function xAuto(d,c,fmt){ // ξεκίνημα από το ενδεικτικό στήσιμο: τα προϊόντα κάθε ραφιού, μία πρόσοψη το καθένα, όσα χωράνε
+ const k=d.data.k3,U=XU[fmt],shelves=Array.from({length:XN},()=>[]),used=new Set();let pl=null;try{pl=planOf(d,c);}catch(e){}
+ const add=(s,p)=>{const key=xKey(p);if(used.has(key))return;const g=xGuess(p.name),it={c:String(p.code||''),n:String(p.name),k:g[0],z:g[1],f:1,s:1,w:0,h:0};if(xUsed(shelves[s],'avg')+xDim(it,'avg')[0]>U.w+1e-6)return;used.add(key);shelves[s].push(it);};
+ if(pl&&pl.rows)pl.rows.slice(0,XN).forEach((r,s)=>r.forEach(it=>{const ser=(k.series||[]).includes(it.t)?it.t:null;(k.products||[]).filter(p=>ser?p.s===ser:(p.name===it.full||planShort(p.name,dealBrand(d.data))===it.t)).forEach(p=>add(s,p));}));
+ return shelves;
+}
+function xOpen(d){
+ const c=cardOf(d.card);if(!c||!xCan(d,c)||XB)return;const k=d.data.k3,fmt=shelfFormat(d,c),old=K3.exactOf(d.data);
+ const st=XB={full:false,d,c,fmt,mode:old&&old.fmt===fmt?old.mode:'avg',shelves:old&&old.fmt===fmt?JSON.parse(JSON.stringify(old.shelves)):xAuto(d,c,fmt),sel:null,act:0,undo:[],dirty:false,q:'',drag:null,drop:null,fresh:!old};
+ const el=document.createElement('div');el.className='kx';el.id='kxB';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Ακριβές στήσιμο');st.el=el;st.last=document.activeElement;
+ const brand=dealBrand(d.data),U=XU[fmt],ms=C0.months(d.data);
+ const X=()=>({v:1,fmt:st.fmt,mode:st.mode,shelves:st.shelves}),cur=()=>st.sel&&st.shelves[st.sel[0]]&&st.shelves[st.sel[0]][st.sel[1]]||null;
+ const snap=()=>{st.undo.push(JSON.stringify({m:st.mode,s:st.shelves}));if(st.undo.length>60)st.undo.shift();st.dirty=true;};
+ const placed=()=>{const s=new Set();st.shelves.forEach(sh=>sh.forEach(it=>s.add(xItKey(it))));return s;};
+ const rest=()=>{const pl=placed(),q=k6norm(st.q||'');return (k.products||[]).filter(p=>!pl.has(xKey(p))&&(!q||k6norm(p.name).includes(q)||String(p.code||'').includes(st.q.trim())));};
+ const mk=p=>{const g=xGuess(p.name);const it={c:String(p.code||''),n:String(p.name),k:g[0],z:g[1],f:1,s:1,w:0,h:0};if(st.mode==='real'){const z=xSize(it);it.w=z[1];it.h=z[2];}return it;};
+ const CROP=13,calcPx=()=>{const cm=(st.full?U.sh:CROP)+2.4+XN*(U.h+2);return Math.max(6.5,Math.min(10,Math.floor((window.innerHeight-210)/cm*10)/10));};
+ function unit(){el.querySelector('.kx-u').innerHTML=xUnitHTML(X(),{px:calcPx(),crop:st.full?0:CROP,edit:true,sel:st.sel,drop:st.drop,brand,title:dealTitleAt(d.data,ms[0])});const sb=el.querySelector('[data-kx="scr"]');if(sb)sb.textContent=st.full?'Μάζεψε την οθόνη':'Δείξε όλη την οθόνη ('+U.sw+' × '+U.sh+' εκ.)';}
+ const onResize=()=>{if(XB===st)unit();};window.addEventListener('resize',onResize);
+ function foot(){const pr=xProblems(X()),ok=el.querySelector('[data-kx="ok"]'),un=el.querySelector('[data-kx="undo"]');if(ok)ok.disabled=pr.length>0||!xCount(X());if(un)un.disabled=!st.undo.length;
+  const m=el.querySelector('.kx-msgs');if(m)m.innerHTML=pr.length?pr.slice(0,6).map(p=>'<div class="kx-msg err" role="alert">'+E(p)+'</div>').join(''):(xCount(X())?'<div class="kx-msg ok">Όλα χωράνε, σε πλάτος και σε ύψος.</div>':'<div class="kx-msg err">Βάλε τουλάχιστον ένα προϊόν σε ράφι.</div>');}
+ function listHTML(){const r=rest(),tot=(k.products||[]).length-placed().size;return '<small>Προϊόντα της συμφωνίας που δεν έχουν μπει · '+tot+'</small><input class="kx-q" type="search" data-kx="q" placeholder="Αναζήτηση προϊόντος ή κωδικού" value="'+E(st.q)+'" autocomplete="off" aria-label="Αναζήτηση προϊόντος"><div class="kx-list">'+
+   (r.length?r.slice(0,60).map(p=>'<div class="kx-add" data-xp="'+E(xKey(p))+'"><i class="kx-grip" aria-hidden="true">⠿</i><span><b>'+E(planShort(p.name,brand))+'</b><em>'+E(p.code||'όπως γράφτηκε')+' · '+E(XC[xGuess(p.name)[0]].t)+'</em></span><button type="button" data-kx="add" data-key="'+E(xKey(p))+'">+ Ράφι '+(st.act+1)+'</button></div>').join(''):'<p class="kx-more">'+(tot?'Δεν βρέθηκε προϊόν με αυτά τα γράμματα.':'Έχουν μπει όλα τα προϊόντα της συμφωνίας.')+'</p>')+'</div>'+(r.length>60?'<p class="kx-more">και άλλα '+(r.length-60)+' · γράψε για να τα βρεις</p>':'')+(r.length?'<p class="kx-more">Σύρε ένα προϊόν πάνω σε ράφι ή πάτα «+».</p>':'');}
+ function side(){const it=cur(),real=st.mode==='real';let h='<div class="kx-seg" role="group" aria-label="Τρόπος"><button type="button" data-kx="mode" data-v="avg" class="'+(real?'':'on')+'" aria-pressed="'+(!real)+'">Σχέδιο με μέση διάσταση</button><button type="button" data-kx="mode" data-v="real" class="'+(real?'on':'')+'" aria-pressed="'+real+'">Πραγματικές διαστάσεις</button></div>'+
+   '<p class="kx-exp">'+(real?'Γράφεις πλάτος και ύψος κάθε προϊόντος. Το σχέδιο βγαίνει σε πραγματική κλίμακα και ελέγχει αν χωράνε σε πλάτος και σε ύψος.':'Δεν χρειάζεται να ξέρεις διαστάσεις. Διαλέγεις τη συσκευασία που μοιάζει περισσότερο και το σχέδιο δείχνει περίπου πόσα χωράνε.')+'</p>';
+  if(it){const c0=XC[it.k],dm=xDim(it,st.mode),hh=dm[1]*(it.s||1)>U.h+1e-6,room=Math.floor((U.w-xUsed(st.shelves[st.sel[0]],st.mode)+1e-6)/dm[0]);
+   h+='<div class="kx-card" id="kxSel"><small>Επιλεγμένο · ράφι '+(st.sel[0]+1)+'</small><b class="kx-nm">'+E(it.n)+'</b><span class="kx-cd">'+(it.c?'Κωδικός '+E(it.c):'Γραμμένο με το χέρι')+(brand?' · '+E(brand):'')+'</span>'+
+    '<label>Συσκευασία</label><div class="kx-cats" role="group" aria-label="Συσκευασία">'+Object.keys(XC).map(key=>'<button type="button" class="kx-cat'+(key===it.k?' on':'')+'" data-kx="cat" data-v="'+key+'" aria-pressed="'+(key===it.k)+'"><span>'+xShape(key,Math.max(8,XC[key].z[0][1]*2.6),Math.max(12,XC[key].z[0][2]*2.1))+'</span><i>'+E(XC[key].t)+'</i></button>').join('')+'</div>'+
+    (c0.z.length>1?'<label>Ποια μοιάζει περισσότερο</label><div class="kx-szs" role="group" aria-label="Μέγεθος">'+c0.z.map((z,i)=>'<button type="button" class="kx-sz'+(i===it.z?' on':'')+'" data-kx="size" data-v="'+i+'" aria-pressed="'+(i===it.z)+'"><span>'+xShape(it.k,z[1]*3.2,z[2]*3.2)+'</span><b>'+E(z[0])+'</b><small>'+xFmt(z[1])+' × '+xFmt(z[2])+' εκ.</small></button>').join('')+'</div>':'')+
+    '<div class="kx-four"><div><label>Προσόψεις</label><div class="kx-step"><button type="button" data-kx="f" data-v="-1" aria-label="Μία πρόσοψη λιγότερη"'+(it.f<=1?' disabled':'')+'>−</button><b>'+it.f+'</b><button type="button" data-kx="f" data-v="1" aria-label="Μία πρόσοψη ακόμα"'+(it.f>=20?' disabled':'')+'>+</button></div></div>'+
+    '<div><label>Το ένα πάνω στο άλλο</label><div class="kx-step"><button type="button" data-kx="s" data-v="-1" aria-label="Ένα λιγότερο σε ύψος"'+(it.s<=1?' disabled':'')+'>−</button><b>'+it.s+'</b><button type="button" data-kx="s" data-v="1" aria-label="Ένα ακόμα σε ύψος"'+(it.s>=6?' disabled':'')+'>+</button></div></div>'+
+    (real?'<div><label for="kxW">Πλάτος, εκ.</label><input class="kx-in" id="kxW" data-kx="w" inputmode="decimal" value="'+xFmt(dm[0])+'"></div><div><label for="kxH">Ύψος, εκ.</label><input class="kx-in'+(hh?' err':'')+'" id="kxH" data-kx="h" inputmode="decimal" value="'+xFmt(dm[1])+'"></div>':'<div><label>Μέση διάσταση</label><span class="kx-avg">'+xFmt(dm[0])+' × '+xFmt(dm[1])+' εκ.</span></div>')+'</div>'+
+    '<div class="kx-acts"><button type="button" class="kx-b" data-kx="fill"'+(room<1?' disabled':'')+'>Γέμισε το ράφι με αυτό</button><button type="button" class="kx-b red" data-kx="del">Βγάλ\'το από το ράφι</button></div></div>';}
+  else h+='<div class="kx-card"><small>Πώς δουλεύει</small><span class="kx-cd">Πάτα ένα προϊόν στο ράφι για να αλλάξεις συσκευασία, προσόψεις ή να το βάλεις το ένα πάνω στο άλλο. Σύρε το για να αλλάξει θέση ή ράφι.</span></div>';
+  h+='<div class="kx-card" id="kxList">'+listHTML()+'</div><div class="kx-msgs"></div>';
+  el.querySelector('.kx-s').innerHTML=h;foot();}
+ function paint(focus){unit();side();if(focus){const n=el.querySelector(focus);if(n){n.focus();try{if(n.setSelectionRange)n.setSelectionRange(n.value.length,n.value.length);}catch(e){}}}}
+ function close(save){if(!save&&st.dirty&&!confirm('Κλείσιμο χωρίς να κρατηθούν οι αλλαγές στο στήσιμο;'))return;
+  window.removeEventListener('resize',onResize);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);document.removeEventListener('keydown',key,true);if(st.ghost)st.ghost.remove();el.remove();XB=null;try{if(st.last&&st.last.isConnected)st.last.focus();}catch(e){}}
+ function save(){if(xProblems(X()).length||!xCount(X()))return;const out=xClean(X(),k);if(!out)return;k.exact=out;close(true);try{redrawPos(d);}catch(e){}}
+ function undo(){if(!st.undo.length)return;const u=JSON.parse(st.undo.pop());st.mode=u.m;st.shelves=u.s;st.sel=null;paint();}
+ function hit(x,y){const rows=[...el.querySelectorAll('.kx-row')];let row=null;for(const r of rows){const b=r.getBoundingClientRect();if(x>=b.left-70&&x<=b.right+20&&y>=b.top-4&&y<=b.bottom+22){row=r;break;}}if(!row)return null;
+  const s=Number(row.dataset.xs);let idx=st.shelves[s].length;const its=[...row.querySelectorAll('.kx-it')];for(let i=0;i<its.length;i++){const b=its[i].getBoundingClientRect();if(x<b.left+b.width/2){idx=i;break;}}return [s,idx];}
+ function down(e){if(e.button!=null&&e.button!==0)return;const it=e.target.closest('[data-xi]'),ap=e.target.closest('.kx-add');if(e.target.closest('button,input'))return;
+  if(it){const [s,i]=it.dataset.xi.split(':').map(Number);st.drag={from:[s,i],x0:e.clientX,y0:e.clientY,label:st.shelves[s][i].n};if(!st.sel||st.sel[0]!==s||st.sel[1]!==i){st.sel=[s,i];st.act=s;paint();}}
+  else if(ap){st.drag={key:ap.dataset.xp,x0:e.clientX,y0:e.clientY,label:(ap.querySelector('b')||{}).textContent||''};e.preventDefault();}
+  else{const row=e.target.closest('.kx-row');if(row){st.act=Number(row.dataset.xs);st.sel=null;paint();}}}
+ function move(e){const g=st.drag;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6)return;g.moved=true;e.preventDefault();
+  if(!st.ghost){st.ghost=document.createElement('div');st.ghost.className='kx-ghost';st.ghost.textContent=planShort(g.label,brand);document.body.appendChild(st.ghost);}
+  st.ghost.style.left=e.clientX+'px';st.ghost.style.top=e.clientY+'px';const sc=el.querySelector('.kx-body');if(sc){if(e.clientY>window.innerHeight-70)sc.scrollTop+=22;else if(e.clientY<sc.getBoundingClientRect().top+50)sc.scrollTop-=22;}const h=hit(e.clientX,e.clientY),a=st.drop;if((h&&(!a||a[0]!==h[0]||a[1]!==h[1]))||(!h&&a)){st.drop=h;unit();}}
+ function up(e){const g=st.drag;if(!g)return;st.drag=null;if(st.ghost){st.ghost.remove();st.ghost=null;}const h=g.moved?hit(e.clientX,e.clientY):null;st.drop=null;if(!g.moved)return;
+  if(h){snap();if(g.from){const it=st.shelves[g.from[0]].splice(g.from[1],1)[0];let idx=h[1];if(g.from[0]===h[0]&&g.from[1]<idx)idx--;st.shelves[h[0]].splice(idx,0,it);st.sel=[h[0],idx];}
+   else{const p=(k.products||[]).find(q=>xKey(q)===g.key);if(p){st.shelves[h[0]].splice(h[1],0,mk(p));st.sel=[h[0],h[1]];}}st.act=h[0];}paint();}
+ function key(e){if(!XB||document.getElementById('k3cSend'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(st.q&&e.target&&e.target.dataset&&e.target.dataset.kx==='q'){st.q='';const l=el.querySelector('#kxList');if(l)l.innerHTML=listHTML();const n=el.querySelector('[data-kx="q"]');if(n)n.focus();return;}close(false);return;}
+  if((e.metaKey||e.ctrlKey)&&String(e.key).toLowerCase()==='z'&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();undo();return;}
+  const it=e.target.closest&&e.target.closest('[data-xi]');if(!it)return;const [s,i]=it.dataset.xi.split(':').map(Number);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();st.sel=[s,i];st.act=s;paint('[data-xi="'+s+':'+i+'"]');}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();snap();st.shelves[s].splice(i,1);st.sel=null;paint();}
+  else if(/^Arrow/.test(e.key)){e.preventDefault();let ts=s,ti=i;if(e.key==='ArrowLeft'&&i>0)ti=i-1;else if(e.key==='ArrowRight'&&i<st.shelves[s].length-1)ti=i+1;else if(e.key==='ArrowUp'&&s>0){ts=s-1;ti=st.shelves[ts].length;}else if(e.key==='ArrowDown'&&s<XN-1){ts=s+1;ti=st.shelves[ts].length;}else return;
+   snap();const m0=st.shelves[s].splice(i,1)[0];st.shelves[ts].splice(ti,0,m0);st.sel=[ts,ti];st.act=ts;paint('[data-xi="'+ts+':'+ti+'"]');}}
+ el.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);document.addEventListener('keydown',key,true);
+ el.addEventListener('input',e=>{const t=e.target,a=t.dataset&&t.dataset.kx;if(a==='q'){st.q=t.value;const l=el.querySelector('#kxList'),pos=t.selectionStart;if(l){l.innerHTML=listHTML();const n=l.querySelector('[data-kx="q"]');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}return;}
+  const it=cur();if(!it||(a!=='w'&&a!=='h'))return;const v=Math.round(Number(String(t.value).replace(',','.'))*10)/10;if(!(v>=0.5&&v<=(a==='w'?60:60)))return;if(!t._snap){snap();t._snap=1;}it[a]=v;if(a==='h')t.classList.toggle('err',v*(it.s||1)>U.h+1e-6);unit();foot();});
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-kx]');if(!b||b.disabled||b.tagName==='INPUT')return;const a=b.dataset.kx,it=cur();
+  if(a==='close'){close(false);return;}if(a==='scr'){st.full=!st.full;unit();return;}if(a==='ok'){save();return;}if(a==='undo'){undo();return;}
+  if(a==='auto'){snap();st.shelves=xAuto(d,c,st.fmt);if(st.mode==='real')st.shelves.forEach(sh=>sh.forEach(q=>{const z=xSize(q);q.w=z[1];q.h=z[2];}));st.sel=null;paint();return;}
+  if(a==='mode'){if(b.dataset.v===st.mode)return;snap();st.mode=b.dataset.v;if(st.mode==='real')st.shelves.forEach(sh=>sh.forEach(q=>{if(!(q.w>0&&q.h>0)){const z=xSize(q);q.w=z[1];q.h=z[2];}}));paint('[data-kx="mode"][data-v="'+st.mode+'"]');return;}
+  if(a==='add'){const p=(k.products||[]).find(q=>xKey(q)===b.dataset.key);if(!p)return;snap();st.shelves[st.act].push(mk(p));st.sel=[st.act,st.shelves[st.act].length-1];paint();return;}
+  if(!it)return;const s=st.sel[0],i=st.sel[1];
+  if(a==='cat'){if(b.dataset.v===it.k)return;snap();it.k=b.dataset.v;it.z=Math.min(XC[it.k].z.length-1,XC[it.k].z.length>2?1:0);if(st.mode==='real'){const z=xSize(it);it.w=z[1];it.h=z[2];}paint('[data-kx="cat"][data-v="'+it.k+'"]');}
+  else if(a==='size'){snap();it.z=Number(b.dataset.v)||0;if(st.mode==='real'){const z=xSize(it);it.w=z[1];it.h=z[2];}paint('[data-kx="size"][data-v="'+it.z+'"]');}
+  else if(a==='f'||a==='s'){const mx=a==='f'?20:6,v=Math.max(1,Math.min(mx,(it[a]||1)+Number(b.dataset.v)));if(v===it[a])return;snap();it[a]=v;paint('[data-kx="'+a+'"][data-v="'+b.dataset.v+'"]');}
+  else if(a==='fill'){const add=Math.floor((U.w-xUsed(st.shelves[s],st.mode)+1e-6)/xDim(it,st.mode)[0]);if(add<1)return;snap();it.f=Math.min(20,it.f+add);paint('[data-kx="fill"]');}
+  else if(a==='del'){snap();st.shelves[s].splice(i,1);st.sel=null;paint('[data-kx="q"]');}});
+ el.innerHTML='<div class="kx-top"><div><h2>Ακριβές στήσιμο — '+E(brand)+' · '+E(MN[ms[0]]+(ms.length>1?'–'+MN[ms[ms.length-1]]:''))+'</h2><p>Προαιρετικό. '+E(c.title||'')+' · '+U.t+' οθόνη · '+XN+' ράφια των '+U.w+' εκ.</p></div><span class="sp"></span><button type="button" class="kx-b g" data-kx="undo">Αναίρεση</button><button type="button" class="kx-b g" data-kx="auto" title="Ξαναμοιράζει τα προϊόντα όπως στο ενδεικτικό στήσιμο">Από την αρχή</button><button type="button" class="kx-b g" data-kx="close">Άκυρο</button><button type="button" class="kx-b p" data-kx="ok">Έτοιμο</button></div>'+
+  '<div class="kx-body"><div class="kx-l"><div class="kx-u"></div><p class="kx-hint">Σταντ με '+U.t+' οθόνη, σε πραγματική αναλογία: '+XN+' ράφια, '+U.w+' εκ. πλάτος και '+U.h+' εκ. καθαρό ύψος το καθένα. Σύρε ένα προϊόν για να αλλάξει θέση ή ράφι. <button type="button" class="k6-link" data-kx="scr"></button></p></div><aside class="kx-s"></aside></div>';
+ document.body.appendChild(el);paint('[data-kx="ok"]');
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-k6="exact-open"],[data-k6="exact-clear"]');if(!b||!PH())return;e.preventDefault();e.stopImmediatePropagation();const d=draft();if(!isV3(d))return;
+ if(b.dataset.k6==='exact-clear'){if(d.data.k3)delete d.data.k3.exact;redrawPos(d);return;}xOpen(d);},true);
+/* --- το πλανόγραμμα της συμφωνίας δείχνει το ακριβές στήσιμο όταν υπάρχει --- */
+function xDecoratePg(host,c,deal,m){
+ const x=K3.exactOf(deal);if(!x||!host)return;if(deal.monthlyContentChanges!==false&&deal.monthlyProducts&&deal.monthlyProducts[m]&&String(deal.monthlyProducts[m]).trim()!==String(deal.products||'').trim())return;
+ const brand=dealBrand(deal),L=host.querySelector('.kp-pg-l'),kind=host.querySelector('.kp-kind'),ls=host.querySelector('.kp-ls'),note=host.querySelector('.kp-note');if(!L||!ls)return;
+ L.innerHTML='<div class="kx-view">'+xUnitHTML(x,{px:x.fmt==='L'?6:7,brand,title:dealTitleAt(deal,m)})+'</div>';
+ if(kind)kind.innerHTML='<i></i><b>Ακριβές στήσιμο</b><span> · '+(x.mode==='real'?'σε πραγματικές διαστάσεις':'με μέση διάσταση ανά συσκευασία')+'</span>';
+ ls.innerHTML=x.shelves.map((sh,s)=>'<div><small>Ράφι '+(s+1)+'</small><p>'+(sh.length?sh.map(it=>'<b>'+(it.f*it.s)+'×</b> '+E(planShort(it.n,brand))+(it.c?' <span>· '+E(it.c)+'</span>':'')).join('<br>'):'<span>άδειο</span>')+'</p></div>').join('');
+ if(note)note.textContent='Η οθόνη παίζει το βίντεο του προμηθευτή. Ο αριθμός μπροστά από κάθε προϊόν είναι τα τεμάχια που φαίνονται (προσόψεις × ύψος).';
+}
 })(window);
 </script>
 
