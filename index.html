@@ -56777,7 +56777,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
  if(e.target.id==='k3cBrandQ'&&UI.open){UI.open=false;UI.focus='k3cBrandQ';refreshParts();return;}
  if(e.target.id==='k3pQ'&&e.target.value){return;}
- const m=document.getElementById(mid());if(!m||!m.classList.contains('open')||document.getElementById('briefModal')?.classList.contains('open')||document.getElementById('kxB')||document.querySelector('#k6DPos .kq-m,#k6DPos .kq-pop')||(m.id!=='planogramModal'&&document.querySelector('#planogramModal.open')))return;
+ const m=document.getElementById(mid());if(!m||!m.classList.contains('open')||document.getElementById('briefModal')?.classList.contains('open')||document.getElementById('kxB')||document.querySelector('.kq-m,.kq-pop')||(m.id!=='planogramModal'&&document.querySelector('#planogramModal.open')))return;
  const x=m.querySelector('[data-close="'+mid()+'"]');if(x){e.preventDefault();x.click();}
 },true);
 // Ενημέρωση του ονόματος αρχείου όταν αλλάζουν μήνες ή θέμα (μετά από κάθε πεδίο της φόρμας).
@@ -57118,6 +57118,7 @@ function posHTML(d,c){
  const rows=Array.from({length:n},(_,i)=>i+1).map(i=>'<button type="button" class="kp-s'+(i<=k?' on':'')+'" data-k6="shelf-k" data-k="'+i+'" aria-pressed="'+(i<=k)+'" aria-label="'+E(shelfLabel(i,n))+'">'+(i<=k?E((spl&&spl[i-1]&&spl[i-1].length?(spl[i-1].length>2?spl[i-1].slice(0,2).join(' · ')+' +'+(spl[i-1].length-2):spl[i-1].join(' · ')):'')||brand||'χορηγία'):'ράφι '+i)+'</button>').join('');
  const same=th.every(t=>t===th[0]);
  const scr='Η οθόνη δεν αλλάζει: παίζει το θέμα της'+(th[0]?(ms.length===1||same?' («'+E(th[0])+'»)':': '+ms.map((m,i)=>E(MN[m])+' «'+E(th[i])+'»').join(' · ')):'')+'.';
+ if(n>=2&&n<=6)return qStandHTML(d,c,{N:k,brand,fm,shelf:{n,th,scr,canPg,tz:(up?'<div class="kp-tz"><b>Θέλει και την οθόνη με δικό του βίντεο;</b><br>Μόνο +'+E(String(up.x))+' € τον μήνα ('+E(String(up.deal))+' € αντί '+E(String(up.now))+' €).'+(up.fee?' Η συμφωνία έχει '+E(up.fee)+' € διαχείριση.':'')+'<br><button type="button" class="k6-link" data-k6="shelf-deal">Κάνε το συμφωνία →</button></div>':(k<n&&!(d.edit&&d.edit.existing)?'<div class="kp-p kp-n">Με όλα τα ράφια μπορεί να πάρει και την οθόνη.</div>':''))}});
  return '<div class="kp-unit"><div class="kp-dev '+fm+'"><div class="kp-ds"><b>'+E(th[0]||'')+'</b></div></div><div class="kp-stand"></div><div class="kp-sh'+(n>6?' many':'')+'" role="group" aria-label="Ράφια χορηγίας">'+rows+'</div></div>'+
  '<div class="kp-t"><div><div class="kp-h">'+E(shelfLabel(k,n))+'</div><div class="kp-p">'+(n>1?'Πάτα ένα ράφι: η χορηγία παίρνει από το πάνω μέχρι εκεί.<br>':'')+scr+'</div>'+shelfLayHTML(d,c,n,k,th)+(canPg?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+'</div>'+
  (up?'<div class="kp-tz"><b>Θέλει και την οθόνη με δικό του βίντεο;</b><br>Μόνο +'+E(String(up.x))+' € τον μήνα ('+E(String(up.deal))+' € αντί '+E(String(up.now))+' €).'+(up.fee?' Η συμφωνία έχει '+E(up.fee)+' € διαχείριση.':'')+'<br><button type="button" class="k6-link" data-k6="shelf-deal">Κάνε το συμφωνία →</button></div>':(k<n&&!(d.edit&&d.edit.existing)?'<div class="kp-p kp-n">Με όλα τα ράφια μπορεί να πάρει και την οθόνη.</div>':''))+'</div>';
@@ -57288,8 +57289,11 @@ K3.dealShelves=function(c,deal,m){try{let N=4;try{N=(root.SCL290Core&&root.SCL29
 function dealN(d,c){let N=4;try{N=(root.SCL290Core&&root.SCL290Core.shelfTotal(c,C0.months(d.data)))||4;}catch(e){}return N;}
 function dealBrand(n){const k=n.k3||{};return (k.brands||[]).map(x=>x.name).join(' + ')||n.brand||'';}
 /* v382 · χορηγία ραφιών: τα μπλοκ μοιράζονται μόνο στα ράφια της χορηγίας (N = όσα ράφια πήρε). */
-function shelfPlan(d,c){const n=d.data,k=n.k3||{},N=shelfNK(d,c).k,items=planItems(k,n.products,dealBrand(n)),homes=layHomes(items,N,k.layout,true);
+function shelfPlan(d,c){const n=d.data,k=n.k3||{},N=shelfNK(d,c).k,items=planItems(k,n.products,dealBrand(n)),v2=layRows2(items,N,k.layout,true);
+ if(v2)return {items,rows:v2.rows,homes:null,own:true,v2:true,un:v2.un,N};
+ const homes=layHomes(items,N,k.layout,true);
  return {items,rows:homes?layFill(homes):planRows(items,N),homes,own:!!homes,N};}
+function shelfRowsOf(items,k,lay){if(!items.length)return null;const v2=layRows2(items,k,lay,true);if(v2)return v2.rows;const homes=layHomes(items,k,lay,true);return homes?layFill(homes):planRows(items,k);}
 function planOf(d,c){if(d.kind==='shelf')return shelfPlan(d,c);const N=dealN(d,c);return Object.assign(dealPlan(d.data,null,N,dealBrand(d.data)),{N});}
 function redrawPos(d){if(d.kind==='shelf'){const c=cardOf(d.card);if(c)drawPos(d,c);}else drawDealPos();}
 function shelfLayHTML(d,c,n,k,th){const pl=shelfPlan(d,c);if(!pl.rows)return '';
@@ -57426,7 +57430,7 @@ K3.themeShelves=function(title){try{const cr=root.SCL293Core,lib=root.SCL293&&ro
  const first=(v.setups||{})[cr.styles[0]],rows=setupHas(first)?cr.shelves(first,cr.styles[0]).map(r=>r.map(x=>String((x&&x.text)||x||'').trim()).filter(Boolean)):null;
  const tp=tplOf(th);return {mode:one?'one':'three',rows,tpl:tp?tp.id:''};}catch(e){return null;}};
 function pgShelf(host,c,s,m,k,n,T,theme){
- const brand=s.brand||'Χορηγία',kk=s.k3||null,items=planItems(kk,s.products,brand),homes=layHomes(items,k,kk&&kk.layout,true),rows=items.length?(homes?layFill(homes):planRows(items,k)):null;
+ const brand=s.brand||'Χορηγία',kk=s.k3||null,items=planItems(kk,s.products,brand),rows=shelfRowsOf(items,k,kk&&kk.layout);
  let f='';try{f=(root.SCL290Core.at(c,PG.year,m)||{}).screenFormat||'';}catch(e){}const fm=(f||c.screenFormat)==='horizontal'?'L':'P';
  const cell=r=>{const show=r.length>3?r.slice(0,2):r,more=r.length-show.length;return show.map(it=>'<span class="kp-s on fix sp" title="'+E(it.full||it.t)+'">'+E(it.t)+'</span>').join('')+(more?'<span class="kp-s on fix sp kp-more" title="'+E(r.slice(2).map(it=>it.full||it.t).join(' · '))+'">+'+more+'</span>':'');};
  const spR=Array.from({length:k},(_,i)=>rows?(rows[i]||[]):[{t:brand}]),thR=Array.from({length:Math.max(0,n-k)},(_,i)=>T[i]||'');
@@ -57469,7 +57473,7 @@ K3.pgCamp=function(host,o){
   '<p class="kp-note">Η οθόνη παίζει το βίντεο της καμπάνιας. '+(tx?'Τα ράφια είναι όπως τα όρισαν τα Κεντρικά.':'Η κατανομή στα ράφια είναι ενδεικτική.')+'</p></div></div>';
 };
 // τα ράφια μιας χορηγίας για την αρχική και την καρτέλα θέσης
-K3.shelfShelves=function(s,k){try{const kk=s&&s.k3;if(!kk||k<1)return null;const items=planItems(kk,s.products,s.brand||''),homes=layHomes(items,k,kk.layout,true),rows=items.length?(homes?layFill(homes):planRows(items,k)):null;return rows?rows.map(r=>r.map(it=>it.t)):null;}catch(e){return null;}};
+K3.shelfShelves=function(s,k){try{const kk=s&&s.k3;if(!kk||k<1)return null;const items=planItems(kk,s.products,s.brand||''),rows=shelfRowsOf(items,k,kk.layout);return rows?rows.map(r=>r.map(it=>it.t)):null;}catch(e){return null;}};
 let PGD=null,PGDkeep=false;
 function pgQueue(){requestAnimationFrame(()=>requestAnimationFrame(()=>{try{pgApply();}catch(e){console.warn('scl388 pg',e);}}));}
 if(typeof renderPlanogramModal==='function'){const prev=renderPlanogramModal;renderPlanogramModal=function(id,m){if(!PGDkeep)PGD=null;PGDkeep=false;try{delete document.getElementById('planogramModal').dataset.k6camp;}catch(e){}PG={id,month:Number(m),year:Number(state.programYear)};try{document.getElementById('planogramModal').classList.remove('k6-top');}catch(e){}const r=prev.apply(this,arguments);if(r&&r.then)r.then(pgQueue);else pgQueue();return r;};}
@@ -57798,42 +57802,53 @@ function xFormHTML(d,c){
    Χωρίς k3.layout ισχύει η αυτόματη μοιρασιά. Μόλις ο χρήστης αγγίξει κάτι, η διάταξη γράφεται όπως φαίνεται και το εργαλείο δεν την ξαναμοιράζει. */
 const Q={uid:null,pick:null,plus:null,open:{},undo:[],flash:null,drag:null};
 function qReset(d){const id=(d&&d.data&&d.data.id)||'';if(Q.uid!==id)Object.assign(Q,{uid:id,pick:null,plus:null,open:{},undo:[],flash:null,drag:null});}
-function layRows2(items,N,lay){if(!lay||!Array.isArray(lay.rows)||Number(lay.n)!==N||lay.rows.length!==N||!items.length)return null;
+function layFit(lay,N,clamp){if(!lay||!Array.isArray(lay.rows)||N<1)return null;let src=lay.rows.map(r=>Array.isArray(r)?r.slice():[]);
+ if(src.length===N&&Number(lay.n)===N)return src;if(!clamp||!src.length)return null;
+ if(src.length>N){const extra=src.slice(N).flat();src=src.slice(0,N);for(const key of extra)if(!src[N-1].includes(key))src[N-1].push(key);}else while(src.length<N)src.push(src[src.length-1].slice());
+ return src;}
+function layRows2(items,N,lay,clamp){const src=items.length?layFit(lay,N,clamp):null;if(!src)return null;
  const by=new Map(items.map(it=>[layKey(it),it])),placed=new Set();
- const rows=lay.rows.map(r=>{const seen=new Set(),o=[];for(const key of (Array.isArray(r)?r:[])){const it=by.get(key);if(it&&!seen.has(key)){seen.add(key);placed.add(key);o.push(it);}}return o;});
+ const rows=src.map(r=>{const seen=new Set(),o=[];for(const key of (Array.isArray(r)?r:[])){const it=by.get(key);if(it&&!seen.has(key)){seen.add(key);placed.add(key);o.push(it);}}return o;});
  return {rows,un:items.filter(it=>!placed.has(layKey(it)))};}
 function qWrite(k,N,rows,out){const at={};rows.forEach((r,i)=>r.forEach(key=>{if(!(key in at))at[key]=i;}));k.layout={n:N,v:2,rows:rows.map(r=>r.slice()),out:(out||[]).slice(),at};}
-function qKeys(d,c){const n=d.data,k=n.k3||{},brand=dealBrand(n),N=dealN(d,c),pl=dealPlan(n,null,N,brand);return {k,N,pl,rows:(pl.rows||Array.from({length:N},()=>[])).map(r=>r.map(layKey)),out:(k.layout&&Array.isArray(k.layout.out))?k.layout.out.slice():[]};}
+function qPlan(d,c){if(d.kind==='shelf'){const pl=shelfPlan(d,c);return {N:pl.N,pl,clamp:true};}const N=dealN(d,c);return {N,pl:dealPlan(d.data,null,N,dealBrand(d.data)),clamp:false};}
+function qKeys(d,c){const n=d.data,k=n.k3||{},q=qPlan(d,c),N=q.N,pl=q.pl;return {k,N,pl,rows:(pl.rows||Array.from({length:N},()=>[])).map(r=>r.map(layKey)),out:(k.layout&&Array.isArray(k.layout.out))?k.layout.out.slice():[]};}
 function qSnap(k){Q.undo.push(JSON.stringify(k.layout||null));if(Q.undo.length>40)Q.undo.shift();}
 /* Νέα σειρά ή προϊόν όταν υπάρχει δική σου διάταξη: μπαίνει στο πιο άδειο ράφι, τα υπόλοιπα δεν κουνιούνται. */
-function qNorm(k,items,N){const lay=k.layout;if(!lay||!Array.isArray(lay.rows)||Number(lay.n)!==N||lay.rows.length!==N)return;
- const all=new Set(items.map(layKey)),rows=lay.rows.map(r=>(Array.isArray(r)?r:[]).filter((key,i,a)=>all.has(key)&&a.indexOf(key)===i)),out=(Array.isArray(lay.out)?lay.out:[]).filter(key=>all.has(key)),has=new Set(rows.flat()),fresh=items.map(layKey).filter(key=>!has.has(key)&&!out.includes(key));
+function qNorm(k,items,N,clamp){const lay=k.layout,src=layFit(lay,N,clamp);if(!src)return;
+ const all=new Set(items.map(layKey)),rows=src.map(r=>r.filter((key,i,a)=>all.has(key)&&a.indexOf(key)===i)),out=(Array.isArray(lay.out)?lay.out:[]).filter(key=>all.has(key)),has=new Set(rows.flat()),fresh=items.map(layKey).filter(key=>!has.has(key)&&!out.includes(key));
  for(const key of fresh){let b=0;for(let r=1;r<N;r++)if(rows[r].length<rows[b].length)b=r;rows[b].push(key);}
  if(fresh.length)Q.flash=new Set(fresh);
- if(fresh.length||JSON.stringify(rows)!==JSON.stringify(lay.rows)||JSON.stringify(out)!==JSON.stringify(lay.out||[]))qWrite(k,N,rows,out);}
+ if(fresh.length||Number(lay.n)!==N||JSON.stringify(rows)!==JSON.stringify(lay.rows)||JSON.stringify(out)!==JSON.stringify(lay.out||[]))qWrite(k,N,rows,out);}
 function qCount(it){if(it.sub===undefined)return '';const n=parseInt(it.sub,10);return n?String(n):'';}
 function qBlock(it,row,N,rowsK){const key=layKey(it),sel=!!(Q.pick&&Q.pick.key===key&&Q.pick.row===row),n=qCount(it),tip=(it.full||it.t)+(it.sub?' · '+it.sub:'');
  const menu=sel?'<span class="kq-m" role="group" aria-label="Σε ποια ράφια μπαίνει"><em>Μπαίνει στα ράφια</em>'+Array.from({length:N},(_,r)=>{const on=rowsK[r].includes(key);return '<button type="button" class="kq-t'+(on?' on':'')+'" data-k6="q-tog" data-q-r="'+r+'" aria-pressed="'+on+'" aria-label="Ράφι '+(r+1)+'">'+(r+1)+'</button>';}).join('')+(row>=0?'<i></i><button type="button" class="kq-x" data-k6="q-rm">Βγάλ\'το από εδώ</button>':'')+'</span>':'';
  return '<span class="kq-w"><button type="button" class="kq-b'+(sel?' sel':'')+(row<0?' tray':'')+(Q.flash&&Q.flash.has(key)?' fl':'')+'" draggable="true" data-k6="q-pick" data-q-key="'+E(key)+'" data-q-row="'+row+'" aria-expanded="'+sel+'" title="'+E(tip)+'"><i aria-hidden="true"></i>'+E(it.t)+(n?'<span class="kq-n">· '+n+'</span>':'')+'</button>'+menu+'</span>';}
-function qStandHTML(d,c,o){const n=d.data,k=n.k3||{},N=o.N,brand=o.brand;qReset(d);
- const items=planItems(k,String(n.products||'').trim(),brand);if(n.k3)qNorm(k,items,N);
- const pl=dealPlan(n,null,N,brand),rows=pl.rows||Array.from({length:N},()=>[]),rowsK=rows.map(r=>r.map(layKey)),un=pl.v2?(pl.un||[]):[],own=!!(k.layout),has=items.length>0;
+function qStandHTML(d,c,o){const n=d.data,k=n.k3||{},N=o.N,brand=o.brand,sp=o.shelf||null;qReset(d);
+ const items=planItems(k,sp?n.products:String(n.products||'').trim(),brand);if(n.k3)qNorm(k,items,N,!!sp);
+ const pl=sp?shelfPlan(d,c):dealPlan(n,null,N,brand),rows=pl.rows||Array.from({length:N},()=>[]),rowsK=rows.map(r=>r.map(layKey)),un=pl.v2?(pl.un||[]):[],own=!!(k.layout),has=items.length>0;
  const empty=[];rows.forEach((r,i)=>{if(!r.length)empty.push(i+1);});
  const shelves=rows.map((r,i)=>{const pickHere=Q.pick&&Q.pick.row===i,openAll=Q.open[i]||pickHere||r.length<=4,show=openAll?r:r.slice(0,3),more=r.length-show.length;
   const rest=has?items.filter(it=>!rowsK[i].includes(layKey(it))):[];
   const pop=Q.plus===i?'<span class="kq-pop" role="group" aria-label="Τι να μπει στο ράφι '+(i+1)+'"><em>Βάλε στο ράφι '+(i+1)+'</em>'+(rest.length?rest.map(it=>'<button type="button" data-k6="q-add" data-q-key="'+E(layKey(it))+'" data-q-r="'+i+'" title="'+E(it.full||it.t)+'">'+E(it.t)+(qCount(it)?' <span>· '+qCount(it)+'</span>':'')+'</button>').join(''):'<span class="kq-pe">Ό,τι διάλεξες είναι ήδη σε αυτό το ράφι.</span>')+'</span>':'';
-  const inner=!has?(i===0?'<span class="kq-e0">Διάλεξε πρώτα σειρές ή προϊόντα στο βήμα 1 και θα μπουν εδώ.</span>':''):
+  const inner=!has?(i===0?'<span class="kq-e0">'+(sp?'Διάλεξε πρώτα σειρές ή προϊόντα στα «Ενδεικτικά προϊόντα» και θα μπουν εδώ.':'Διάλεξε πρώτα σειρές ή προϊόντα στο βήμα 1 και θα μπουν εδώ.')+'</span>':''):
    (r.length?show.map(it=>qBlock(it,i,N,rowsK)).join('')+(more?'<button type="button" class="kq-more" data-k6="q-more" data-q-r="'+i+'" title="'+E(r.slice(3).map(it=>it.full||it.t).join(' · '))+'">+'+more+' ακόμα</button>':(r.length>4&&Q.open[i]?'<button type="button" class="kq-more" data-k6="q-more" data-q-r="'+i+'">Λιγότερα</button>':'')):'<span class="kq-e">Άδειο · σύρε εδώ ή πάτα +</span>')+
    '<span class="kq-w"><button type="button" class="kq-plus'+(Q.plus===i?' on':'')+'" data-k6="q-plus" data-q-r="'+i+'" aria-expanded="'+(Q.plus===i)+'" aria-label="Βάλε κάτι στο ράφι '+(i+1)+'" title="Βάλε κάτι στο ράφι '+(i+1)+'">+</button>'+pop+'</span>';
   return '<div class="kq-r'+(has&&!r.length?' bad':'')+'" data-q-row="'+i+'"><span class="kq-no" title="Ράφι '+(i+1)+'">'+(i+1)+'</span><span class="kq-c">'+inner+'</span></div>';}).join('');
  const tray=un.length?'<div class="kq-tray"><b>Δεν έχουν μπει σε ράφι:</b>'+un.map(it=>qBlock(it,-1,N,rowsK)).join('')+'</div>':'';
- const status=!has?'':(empty.length?'<div class="kq-st bad" role="status">'+(empty.length===1?'Το ράφι '+empty[0]+' είναι άδειο.':'Τα ράφια '+empty.slice(0,-1).join(', ')+' και '+empty[empty.length-1]+' είναι άδεια.')+'</div>':'<div class="kq-st ok" role="status">Και τα '+N+' ράφια έχουν προϊόντα.</div>');
+ const status=!has?'':(empty.length?'<div class="kq-st bad" role="status">'+(empty.length===1?'Το ράφι '+empty[0]+' είναι άδειο.':'Τα ράφια '+empty.slice(0,-1).join(', ')+' και '+empty[empty.length-1]+' είναι άδεια.')+'</div>':'<div class="kq-st ok" role="status">'+(sp?(N===1?'Το ράφι της χορηγίας έχει προϊόντα.':'Και τα '+N+' ράφια της χορηγίας έχουν προϊόντα.'):'Και τα '+N+' ράφια έχουν προϊόντα.')+'</div>');
  Q.flash=null;
+ const acts=has?'<div class="kq-acts"><button type="button" class="kq-a" data-k6="q-undo"'+(Q.undo.length?'':' disabled')+'>↶ Αναίρεση</button>'+(own?'<button type="button" class="kq-a" data-k6="q-auto">Μοίρασέ τα αυτόματα</button>':'<span class="kq-auto">Αυτόματη διάταξη</span>')+'</div>':'';
+ const how=has?'<ul class="kq-how"><li><b>Σύρε</b> ένα μπλοκ για να αλλάξει ράφι ή σειρά.</li>'+(N>1?'<li><b>Πάτησέ το</b> για να μπει και σε άλλα ράφια.</li>':'')+'<li><b>+</b> για να βάλεις κάτι σε ένα ράφι.</li></ul>':'';
+ if(sp){const same=sp.th.every(t=>t===sp.th[0]),tn=sp.th[0]&&same?' «'+E(sp.th[0])+'»':'';
+  const tail=Array.from({length:Math.max(0,sp.n-N)},(_,i)=>{const no=N+i+1;return '<div class="kq-r th"><span class="kq-no" title="Ράφι '+no+'">'+no+'</span><span class="kq-c"><span class="kq-th">Θέμα του μήνα'+tn+'</span><button type="button" class="kq-take" data-k6="shelf-k" data-k="'+no+'" aria-label="Η χορηγία να πάρει και το ράφι '+no+'">Πάρε το</button></span></div>';}).join('');
+  const pickK='<div class="kq-k" role="group" aria-label="Πόσα ράφια παίρνει η χορηγία"><em>Ράφια χορηγίας</em>'+Array.from({length:sp.n},(_,i)=>'<button type="button" class="kq-t'+(i+1===N?' on':'')+'" data-k6="shelf-k" data-k="'+(i+1)+'" aria-pressed="'+(i+1===N)+'" aria-label="'+E(shelfLabel(i+1,sp.n))+'">'+(i+1)+'</button>').join('')+'</div>';
+  return '<div class="kq kq-sp"><div class="kq-stand"><div class="kq-top"><div class="kp-dev '+o.fm+'"><div class="kp-ds"><b>'+E(sp.th[0]||'')+'</b></div></div><div class="kp-stand"></div></div><div class="kq-sh" role="group" aria-label="Τα '+sp.n+' ράφια κάτω από την οθόνη">'+shelves+tail+'</div><p class="kq-cap">Τα '+sp.n+' ράφια κάτω από την οθόνη, από πάνω προς τα κάτω</p></div>'+
+   '<div class="kq-side"><div><div class="kp-h">'+E(shelfLabel(N,sp.n))+'</div><div class="kp-p">'+sp.scr+'</div></div>'+(sp.n>1?pickK:'')+how+tray+status+acts+
+   '<div class="kq-btns">'+(sp.canPg?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+'</div>'+(sp.tz||'')+'</div></div>';}
  return '<div class="kq"><div class="kq-stand"><div class="kq-top"><div class="kp-dev '+o.fm+'"><div class="kp-ds kp-mat"><small>Βίντεο προμηθευτή</small><b>'+E(brand||'Brand')+'</b>'+(o.title?'<span>'+E(o.title)+'</span>':'')+'</div></div><div class="kp-stand"></div></div><div class="kq-sh" role="group" aria-label="Τα '+N+' ράφια κάτω από την οθόνη">'+shelves+'</div><p class="kq-cap">Τα '+N+' ράφια κάτω από την οθόνη, από πάνω προς τα κάτω</p></div>'+
   '<div class="kq-side"><div><div class="kp-h">Οθόνη και τα '+N+' ράφια</div><div class="kp-p">Η οθόνη παίζει το βίντεο του προμηθευτή'+(o.was?' αντί για το θέμα της ('+o.was+')':'')+'. Στα ράφια μπαίνει ό,τι διαλέγεις στο βήμα 1.</div></div>'+
-  (has?'<ul class="kq-how"><li><b>Σύρε</b> ένα μπλοκ για να αλλάξει ράφι ή σειρά.</li><li><b>Πάτησέ το</b> για να μπει και σε άλλα ράφια.</li><li><b>+</b> για να βάλεις κάτι σε ένα ράφι.</li></ul>':'')+
-  tray+status+
-  (has?'<div class="kq-acts"><button type="button" class="kq-a" data-k6="q-undo"'+(Q.undo.length?'':' disabled')+'>↶ Αναίρεση</button>'+(own?'<button type="button" class="kq-a" data-k6="q-auto">Μοίρασέ τα αυτόματα</button>':'<span class="kq-auto">Αυτόματη διάταξη</span>')+'</div>':'')+
+  how+tray+status+acts+
   '<div class="kq-btns">'+(brand?'<button type="button" class="kp-prev" data-k6="pg-preview">Δες το πλανόγραμμα όπως θα το βλέπει το φαρμακείο</button>':'')+xFormHTML(d,c)+'</div></div></div>';}
 /* v425 · με ακριβές στήσιμο, η «Θέση» δείχνει το ίδιο σχέδιο με τον builder (μόνο ανάγνωση)· πάτημα πάνω του τον ανοίγει. */
 function xStandHTML(d,c,o){const x=o.x,brand=o.brand,rows=xRows(x,brand),empty=[];rows.forEach((r,i)=>{if(!r.length)empty.push(i+1);});const U=XU[x.fmt]||XU.P;
@@ -57853,9 +57868,11 @@ function qMove(d,c,key,from,to,idx){const s=qKeys(d,c);if(!(to>=0&&to<s.N))retur
 function qToggle(d,c,key,r){const s=qKeys(d,c);if(!(r>=0&&r<s.N))return;qSnap(s.k);const rows=s.rows,i=rows[r].indexOf(key);let out=s.out.filter(x=>x!==key);
  if(i>=0){rows[r].splice(i,1);if(!rows.some(x=>x.includes(key)))out.push(key);}else{rows[r].push(key);Q.flash=new Set([key]);}
  qWrite(s.k,s.N,rows,out);return i<0;}
+const qHost=d=>d?document.getElementById(d.kind==='shelf'?'k6Pos':'k6DPos'):null;
+const qOk=d=>!!(d&&(d.kind==='deal'||d.kind==='shelf')&&d.data&&d.data.k3);
 document.addEventListener('click',e=>{if(!PH())return;const b=e.target.closest?.('[data-k6^="q-"]');const d=cur();
- if(!b){if((Q.pick||Q.plus!=null)&&d&&d.kind==='deal'&&!e.target.closest?.('.kq-m,.kq-pop')&&document.getElementById('k6DPos')){Q.pick=null;Q.plus=null;drawDealPos();}return;}
- if(!d||d.kind!=='deal'||!b.closest('#k6DPos'))return;e.preventDefault();e.stopImmediatePropagation();const c=cardOf(d.card),a=b.dataset.k6;if(!c||!d.data.k3)return;
+ if(!b){if((Q.pick||Q.plus!=null)&&qOk(d)&&!e.target.closest?.('.kq-m,.kq-pop')&&qHost(d)){Q.pick=null;Q.plus=null;redrawPos(d);}return;}
+ if(!qOk(d)||!qHost(d)||!qHost(d).contains(b))return;e.preventDefault();e.stopImmediatePropagation();const c=cardOf(d.card),a=b.dataset.k6;if(!c)return;
  if(a==='q-pick'){const key=b.dataset.qKey,row=Number(b.dataset.qRow);Q.plus=null;Q.pick=(Q.pick&&Q.pick.key===key&&Q.pick.row===row)?null:{key,row};}
  else if(a==='q-tog'){if(Q.pick){const r=Number(b.dataset.qR),on=qToggle(d,c,Q.pick.key,r);if(!on&&Q.pick.row===r){const s=qKeys(d,c),nx=s.rows.findIndex(x=>x.includes(Q.pick.key));Q.pick={key:Q.pick.key,row:nx};}else if(on&&Q.pick.row<0)Q.pick={key:Q.pick.key,row:r};}}
  else if(a==='q-rm'){if(Q.pick&&Q.pick.row>=0)qToggle(d,c,Q.pick.key,Q.pick.row);Q.pick=null;}
@@ -57864,21 +57881,21 @@ document.addEventListener('click',e=>{if(!PH())return;const b=e.target.closest?.
  else if(a==='q-more'){const r=Number(b.dataset.qR);Q.open[r]=!Q.open[r];}
  else if(a==='q-auto'){qSnap(d.data.k3);delete d.data.k3.layout;Q.pick=null;Q.plus=null;Q.open={};}
  else if(a==='q-undo'){if(Q.undo.length){const v=JSON.parse(Q.undo.pop());if(v)d.data.k3.layout=v;else delete d.data.k3.layout;Q.pick=null;Q.plus=null;}}
- drawDealPos();},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!(Q.pick||Q.plus!=null)||!PH()||!document.getElementById('k6DPos'))return;e.preventDefault();e.stopImmediatePropagation();Q.pick=null;Q.plus=null;drawDealPos();},true);
+ redrawPos(d);},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!(Q.pick||Q.plus!=null)||!PH())return;const d=cur();if(!qOk(d)||!qHost(d))return;e.preventDefault();e.stopImmediatePropagation();Q.pick=null;Q.plus=null;redrawPos(d);},true);
 /* σύρσιμο: από ράφι σε ράφι, μέσα στο ίδιο ράφι, και από τα «Διάλεξες» */
 const qDropIdx=(row,x,y)=>{const bs=[...row.querySelectorAll('.kq-b')];let i=0;for(const b of bs){const q=b.getBoundingClientRect();if(q.bottom<y||(q.top<=y&&q.left+q.width/2<x))i++;}return {i,n:bs.length};};
-document.addEventListener('dragstart',e=>{if(!PH())return;const b=e.target.closest?.('#k6DPos .kq-b,#negotiationModal .k6-chip[data-q-key]');if(!b||!document.getElementById('k6DPos')||!document.querySelector('#k6DPos .kq'))return;
- Q.drag={key:b.dataset.qKey,from:b.classList.contains('kq-b')?Number(b.dataset.qRow):-1};try{e.dataTransfer.setData('text/plain',Q.drag.key);e.dataTransfer.effectAllowed='copyMove';}catch(x){}document.getElementById('k6DPos').classList.add('kq-drag');});
-document.addEventListener('dragover',e=>{if(!Q.drag)return;const r=e.target.closest?.('#k6DPos .kq-r');document.querySelectorAll('#k6DPos .kq-r.drop').forEach(x=>{if(x!==r)x.classList.remove('drop');});if(!r)return;e.preventDefault();r.classList.add('drop');});
-document.addEventListener('drop',e=>{if(!Q.drag)return;const g=Q.drag,r=e.target.closest?.('#k6DPos .kq-r');Q.drag=null;document.getElementById('k6DPos')?.classList.remove('kq-drag');if(!r)return;e.preventDefault();const d=cur();if(!d||d.kind!=='deal'||!d.data.k3)return;const c=cardOf(d.card);if(!c)return;
- const to=Number(r.dataset.qRow),p=qDropIdx(r,e.clientX,e.clientY),s=qKeys(d,c),idx=(p.n<s.rows[to].length&&p.i>=p.n)?null:p.i;Q.pick=null;Q.plus=null;qMove(d,c,g.key,g.from,to,idx);drawDealPos();});
-document.addEventListener('dragend',()=>{if(!Q.drag)return;Q.drag=null;document.getElementById('k6DPos')?.classList.remove('kq-drag');document.querySelectorAll('#k6DPos .kq-r.drop').forEach(x=>x.classList.remove('drop'));});
+document.addEventListener('dragstart',e=>{if(!PH())return;const b=e.target.closest?.('.kq-b,.k6-chip[data-q-key]');const d=cur(),h=qOk(d)?qHost(d):null;if(!b||!h||!h.querySelector('.kq')||!(h.contains(b)||b.closest('#negotiationModal,#sponsoredModal')))return;
+ Q.drag={key:b.dataset.qKey,from:b.classList.contains('kq-b')?Number(b.dataset.qRow):-1};try{e.dataTransfer.setData('text/plain',Q.drag.key);e.dataTransfer.effectAllowed='copyMove';}catch(x){}h.classList.add('kq-drag');});
+document.addEventListener('dragover',e=>{if(!Q.drag)return;const r=e.target.closest?.('.kq-r[data-q-row]');document.querySelectorAll('.kq-r.drop').forEach(x=>{if(x!==r)x.classList.remove('drop');});if(!r)return;e.preventDefault();r.classList.add('drop');});
+document.addEventListener('drop',e=>{if(!Q.drag)return;const g=Q.drag,r=e.target.closest?.('.kq-r[data-q-row]');Q.drag=null;document.querySelectorAll('.kq-drag').forEach(x=>x.classList.remove('kq-drag'));if(!r)return;e.preventDefault();const d=cur();if(!qOk(d)||!qHost(d)||!qHost(d).contains(r))return;const c=cardOf(d.card);if(!c)return;
+ const to=Number(r.dataset.qRow),p=qDropIdx(r,e.clientX,e.clientY),s=qKeys(d,c),idx=(p.n<s.rows[to].length&&p.i>=p.n)?null:p.i;Q.pick=null;Q.plus=null;qMove(d,c,g.key,g.from,to,idx);redrawPos(d);});
+document.addEventListener('dragend',()=>{if(!Q.drag)return;Q.drag=null;document.querySelectorAll('.kq-drag').forEach(x=>x.classList.remove('kq-drag'));document.querySelectorAll('.kq-r.drop').forEach(x=>x.classList.remove('drop'));});
 /* σύνδεση «Διάλεξες» ↔ ράφια: ό,τι ακουμπάς φωτίζεται και στην άλλη πλευρά */
-const qHL=(key,on)=>{const m=document.getElementById('negotiationModal');if(!m)return;m.querySelectorAll('.kq-hl').forEach(x=>x.classList.remove('kq-hl'));if(on&&key)m.querySelectorAll('[data-q-key]').forEach(x=>{if(x.dataset.qKey===key)x.classList.add('kq-hl');});};
-document.addEventListener('mouseover',e=>{const b=e.target.closest?.('#negotiationModal [data-q-key]');if(b){if(document.querySelector('#k6DPos .kq'))qHL(b.dataset.qKey,true);}else if(document.querySelector('#negotiationModal .kq-hl'))qHL(null,false);});
+const qHL=(key,on,el)=>{const m=(el&&el.closest('#negotiationModal,#sponsoredModal'))||document.querySelector('#negotiationModal.open,#sponsoredModal.open');if(!m)return;document.querySelectorAll('.kq-hl').forEach(x=>x.classList.remove('kq-hl'));if(on&&key)m.querySelectorAll('[data-q-key]').forEach(x=>{if(x.dataset.qKey===key)x.classList.add('kq-hl');});};
+document.addEventListener('mouseover',e=>{const b=e.target.closest?.('#negotiationModal [data-q-key],#sponsoredModal [data-q-key]');if(b){if(b.closest('#negotiationModal,#sponsoredModal').querySelector('.kq'))qHL(b.dataset.qKey,true,b);}else if(document.querySelector('.kq-hl'))qHL(null,false,null);});
 (function(){if(document.getElementById('scl424-stand'))return;const st=document.createElement('style');st.id='scl424-stand';st.textContent=`
-#k6DPos:has(.kq){display:block}
+#k6DPos:has(.kq),#k6Pos:has(.kq){display:block}
 .kq{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr);gap:22px;align-items:start}
 .kq-stand{background:var(--k6-fill,#f5f5f7);border-radius:20px;padding:16px 16px 12px}
 .kq-top{display:grid;justify-items:center}.kq-top .kp-dev.L{width:min(100%,260px)}
@@ -57922,6 +57939,11 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest?.('#negotiati
 .kq-xls{display:grid;gap:6px}.kq-xl{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:baseline;background:var(--k6-fill,#f5f5f7);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45}
 .kq-xl>b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}.kq-xl i{font-style:normal;display:block}.kq-xl u{text-decoration:none;font-weight:750}.kq-xl.bad span{color:#b3261e}
 .kq-xn{font-size:12px;color:var(--k6-mut,#8e8e93);margin:0}
+.kq-r.th{background:transparent;border-bottom-color:rgba(120,120,128,.25);box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.18)}.kq-th{font-size:12.5px;color:var(--k6-mut,#636366);flex:1 1 auto}
+.kq-take{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;padding:0 11px;border-radius:8px;background:var(--k6-card,#fff);color:#2459e0;font-size:12px;font-weight:700;display:inline-flex;align-items:center;box-shadow:0 0 0 1px rgba(36,89,224,.35)}
+.kq-k{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px}.kq-k .kq-t{width:30px;height:30px;font-size:12.5px}.kq-k em{margin-right:3px}.kq-k em{font-style:normal;color:var(--k6-mut,#636366)}
+.kq-sp .kq-b{background:#0f766e}.kq-sp .kq-b.tray{background:var(--k6-card,#fff);color:#0f5f58;box-shadow:inset 0 0 0 1.5px #0f766e}.kq-sp .kq-b.tray i{background-image:radial-gradient(circle,#0f5f58 1px,transparent 1.3px)}
+.kq-sp .kq-t.on{background:#0f766e!important;color:#fff!important}.kq-sp .kq-plus,.kq-sp .kq-more,.kq-sp .kq-take{color:#0f766e}.kq-sp .kq-r.drop{box-shadow:inset 0 0 0 2px #0f766e;background:#f0faf8}.kq-sp .kq-take{box-shadow:0 0 0 1px rgba(15,118,110,.4)}
 .kq-side{display:grid;gap:12px;align-content:start;min-width:0}
 .kq-how{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px;line-height:1.4;color:var(--k6-ink,#3a3a3c)}
 .kq-tray .kq-m{left:auto;right:0}.kq-tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e6;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#7a4b00}
