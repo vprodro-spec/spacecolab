@@ -33538,8 +33538,8 @@ function mount(){
  revenueNav.innerHTML=button('Οικονομικά','page','data-page-value="economics"')+button('Εκτίμηση εσόδων','page','data-page-value="estimate"');
  main.append(revenueNav);layout.append(sidebar,main);shell.append(layout);
  const econ=$('economicsGrid'),econNote=$('economicsNote');
- $('overviewPage').innerHTML='<section class="scl295-section"><h1>Το φαρμακείο μου</h1><div id="scl295Profile"></div></section><section class="scl295-section"><h2>Οι θέσεις μου</h2><div id="scl295Installation"></div></section><div id="setupStatus" hidden></div><section class="scl295-section" id="scl319HistoryHost"></section><section class="scl295-section" id="scl295RequestHost"></section>';
- $('plannerPage').innerHTML='<section class="scl295-section"><div class="scl295-section-head"><h1>Οι θέσεις μου</h1><span id="scl295ProgramYear"></span></div><div id="scl295Pending"></div><div id="cards" class="scl295-cards"></div></section><section id="scl295PositionSection" class="scl295-section" hidden><div id="plannerRoot"></div></section><section class="scl295-section"><h2>Ετήσιο πρόγραμμα</h2><div id="timelineGrid" class="scl295-timeline"></div></section>';
+ $('overviewPage').innerHTML='<section class="scl295-section"><h1>Το φαρμακείο μου</h1><div id="scl295Profile"></div></section><section class="scl295-section"><h2>Οι θέσεις προβολής μου</h2><div id="scl295Installation"></div></section><div id="setupStatus" hidden></div><section class="scl295-section" id="scl319HistoryHost"></section><section class="scl295-section" id="scl295RequestHost"></section>';
+ $('plannerPage').innerHTML='<section class="scl295-section"><div class="scl295-section-head"><h1>Οι θέσεις προβολής μου</h1><span id="scl295ProgramYear"></span></div><div id="scl295Pending"></div><div id="cards" class="scl295-cards"></div></section><section id="scl295PositionSection" class="scl295-section" hidden><div id="plannerRoot"></div></section><section class="scl295-section"><h2>Ετήσιο πρόγραμμα</h2><div id="timelineGrid" class="scl295-timeline"></div></section>';
  const ep=document.createElement('div');ep.id='economicsPage';ep.className='page';ep.innerHTML='<section class="scl295-section"><h1>Οικονομικά · <span data-scl295-year></span></h1></section>';ep.firstChild.append(econNote,econ);const rvh=document.createElement('div');rvh.id='scl331RevHost';rvh.hidden=true;ep.append(rvh);shell.append(ep);
  const estimate=document.createElement('div');estimate.id='estimatePage';estimate.className='page';estimate.innerHTML='<section class="scl295-section"><h1>Εκτίμηση εσόδων</h1><div id="scl295Estimate"></div></section>';shell.append(estimate);
  $('guidePage').innerHTML='<section class="scl295-section scl295-guide"><h1>Οδηγός</h1><h2>Το πρόγραμμά σου</h2><p>Οι οθόνες, οι κωδικοί συσκευών και ο προσανατολισμός ορίζονται από τα κεντρικά. Συμπλήρωσε τον τζίρο σου και οργάνωσε το αρχικό πρόγραμμα για κάθε τοπική θέση.</p><dl><dt>Βασικό πρόγραμμα</dt><dd>Το πρόγραμμα που επιλέγεις ή συνθέτεις και οριστικοποιείς για τους μήνες λειτουργίας της θέσης.</dd><dt>Εξατομίκευση</dt><dd>Αλλαγή θεματικής σε μήνες του βασικού προγράμματος. Πριν επιβεβαιώσεις βλέπεις την επίπτωση στις δωρεάν ή χρεώσιμες αλλαγές.</dd><dt>Συμφωνία προμηθευτή</dt><dd>Η συμφωνία σου με προμηθευτή για προβολή στην οθόνη και στη θέση. Η προσυμφωνία παραμένει χωριστή μέχρι να οριστικοποιηθεί.</dd><dt>Χορηγία ραφιών</dt><dd>Η καταχώριση που κρατάς για τα ράφια σου. Δεν αλλάζει το περιεχόμενο της οθόνης.</dd><dt>Καμπάνια Pharmaplus / Θεματική Pharmaplus</dt><dd>Το περιεχόμενο που ορίζουν τα κεντρικά για τη θέση Pharmaplus.</dd></dl><h2>Προθεσμίες και ιστορικό</h2><p>Οι αλλαγές μελλοντικών μηνών επιβεβαιώνονται έως και τις 15 του προηγούμενου μήνα. Το ιστορικό παραμένει διαθέσιμο για προβολή. Η επαναφορά οριστικοποιημένου προγράμματος χρειάζεται έγκριση από τα κεντρικά.</p><h2>Πλανόγραμμα</h2><p>Δες τα προϊόντα και τους τρεις τρόπους στησίματος με τον προσανατολισμό της οθόνης σου, πριν επιλέξεις θεματική.</p></section>';
@@ -33713,7 +33713,7 @@ function renderTimeline295(){
  for(const c of ordered){
   if(c.type!=='hq'){
    if(grouped){const k=cat330(c);if(k!==lastCat){lastCat=k;const n=ordered.filter(x=>x.type!=='hq'&&cat330(x)===k).length;out+='<div class="scl312-group scl330-group" role="row"><div role="cell" aria-colspan="13"><span class="scl330-chip '+CLS330[k]+'">'+k+'</span><span class="scl330-group-title">'+E(word330(n))+'</span><button type="button" class="scl330-open" data-scl330-jump="'+k+'" aria-label="Άνοιγμα της καρτέλας '+k+'">Άνοιγμα καρτέλας ›</button></div></div>';}}
-   else if(!grouped&&!localHeading&&(!tabs||tab==='ADV'))out+='<div class="scl312-group" role="row"><div role="cell" aria-colspan="13">Οι θέσεις σου</div></div>';
+   else if(!grouped&&!localHeading&&(!tabs||tab==='ADV'))out+='<div class="scl312-group" role="row"><div role="cell" aria-colspan="13">Οι θέσεις προβολής σου</div></div>';
    localHeading=true;
   }
   const free=available(c);
@@ -39272,7 +39272,7 @@ function guide(){const host=$('#guidePage .scl295-guide');if(!host||host.classLi
  // No exported fee constants exist in v308. Derive labels from its public pure helpers.
  const free=SCL305Core.quota([],null).remaining,fee=SCL305Core.estimate(0,0,0,1).custom,deal=SCL305Core.estimate(1,0,0,0).activation/12,day=Number(A.cutoff(Number(state.programYear),1).slice(-2));
  const cards=[['basic','Βασικό','Βασικό πρόγραμμα','Το θέμα του προγράμματος που οριστικοποίησες.'],['custom','Δική σου αλλαγή','Δική σου αλλαγή','Άλλαξες το θέμα. Οι '+free+' πρώτες αλλαγές ανά θέση τον χρόνο είναι δωρεάν.'],['deal','Brand','Συμφωνία','Η οθόνη προβάλλει το Brand. Μετράει στα συμφωνημένα έσοδα.'],['basic has-pre','Θέμα','Προσυμφωνία','Συζητάτε ακόμη. Η οθόνη παίζει κανονικά το θέμα της, δεν μετράει στα έσοδα μέχρι να γίνει οριστική.'],['basic has-spons','Θέμα','Χορηγία ραφιών','Ίδιο θέμα στην οθόνη, χορηγία στα ράφια.'],['ppb camp','Καμπάνια','Καμπάνια Pharmaplus','Καμπάνια από τα κεντρικά για τη θέση Pharmaplus.'],['ppb','Θεματική','Θεματική Pharmaplus','Θεματική από τα κεντρικά για τη θέση Pharmaplus.'],['none','Εκτός','Πριν την εγκατάσταση','Η θέση δεν λειτουργεί ακόμη.'],['pending','Εκκρεμεί','Εκκρεμεί πρόγραμμα','Όρισε το αρχικό πρόγραμμα της θέσης.']];
- host.innerHTML='<h1>Πώς διαβάζεται το πρόγραμμα</h1><p>Κάθε θέση έχει ένα θέμα κάθε μήνα. Κράτησέ το, άλλαξέ το ή δώσε τη θέση σε Brand.</p><div class="guide-grid">'+cards.map(([cls,b,t,s])=>'<article class="gcard"><div class="blk '+cls+'"><b>'+E(b)+'</b>'+(cls.includes('has-pre')?'<span class="scl3237-guide-pre">Προσυμφωνία</span>':cls.includes('spons')?'<span class="shelves"><i></i><i></i></span>':'')+'</div><div><b>'+E(t)+'</b><span>'+E(s)+'</span></div></article>').join('')+'</div><h2>Τρεις κανόνες</h2><div class="scl3237-rules"><p>Αλλαγές για έναν μήνα <b>έως τις '+day+' του προηγούμενου</b></p><p>Δωρεάν αλλαγές θέματος <b>'+free+' ανά θέση τον χρόνο, μετά '+money(fee)+'</b></p><p>Ίδιο περιεχόμενο σε συνεχόμενους μήνες <b>μετράει μία φορά · '+money(deal)+' ανά περίοδο συμφωνίας</b></p></div><p class="scl3237-dot-help">Οι τελίτσες κάτω από κάθε μήνα · <i class="deal"></i> γεμάτη: οριστική συμφωνία · <i class="pre"></i> περίγραμμα: προσυμφωνία · <i></i> άδεια: ελεύθερη · <i class="na"></i> αχνή: εκτός λειτουργίας</p>';host.append(old);
+ host.innerHTML='<h1>Πώς διαβάζεται το πρόγραμμα</h1><p>Κάθε θέση προβολής έχει ένα θέμα κάθε μήνα. Κράτησέ το, άλλαξέ το ή δώσε τη θέση σε Brand.</p><div class="guide-grid">'+cards.map(([cls,b,t,s])=>'<article class="gcard"><div class="blk '+cls+'"><b>'+E(b)+'</b>'+(cls.includes('has-pre')?'<span class="scl3237-guide-pre">Προσυμφωνία</span>':cls.includes('spons')?'<span class="shelves"><i></i><i></i></span>':'')+'</div><div><b>'+E(t)+'</b><span>'+E(s)+'</span></div></article>').join('')+'</div><h2>Τρεις κανόνες</h2><div class="scl3237-rules"><p>Αλλαγές για έναν μήνα <b>έως τις '+day+' του προηγούμενου</b></p><p>Δωρεάν αλλαγές θέματος <b>'+free+' ανά θέση τον χρόνο, μετά '+money(fee)+'</b></p><p>Ίδιο περιεχόμενο σε συνεχόμενους μήνες <b>μετράει μία φορά · '+money(deal)+' ανά περίοδο συμφωνίας</b></p></div><p class="scl3237-dot-help">Οι τελίτσες κάτω από κάθε μήνα · <i class="deal"></i> γεμάτη: οριστική συμφωνία · <i class="pre"></i> περίγραμμα: προσυμφωνία · <i></i> άδεια: ελεύθερη · <i class="na"></i> αχνή: εκτός λειτουργίας</p>';host.append(old);
 }
 const explanations=new Set();
 const detailedExplanations=["Καταχώριση για τα ράφια σου. Το περιεχόμενο της οθόνης παραμένει ίδιο.", "Το πρόγραμμα οριστικοποιείται μόνο για αυτή τη θέση. Οι επιλογές δεν αποθηκεύονται ως πρόχειρο.", "Επίλεξε τον ετήσιο τζίρο σου για να δεις ενδεικτικές τιμές συμφωνιών και χορηγιών. Η συμπλήρωση είναι υποχρεωτική.", "Ενδεικτικές τιμές ανά τοπική θέση. Η τελική τιμή καταχωρίζεται στη συμφωνία ή στη χορηγία.", "Το υπάρχον πρόγραμμα συνεχίζει μέχρι την έγκριση και τη νέα οριστικοποίηση.", "Συμφωνίες και χορηγίες · δεν πιστοποιούν είσπραξη.", "Δεν υπάρχει εκκρεμής ενέργεια στα δεδομένα που έχουν φορτωθεί.", "Οι τοπικές θέσεις χρειάζονται αρχικό πρόγραμμα για το επόμενο έτος.", "Απαραίτητο πριν οργανώσεις τις τοπικές θέσεις.", "Συμφωνημένα ποσά για μήνες που έχουν ξεκινήσει. Δεν αφορά εισπράξεις.", "Καταχωρισμένα έσοδα και κόστος ολόκληρου του έτους.", "Υποθετική αξιοποίηση πλήρους έτους. Δεν αποτελεί εγγύηση εσόδων.", "Έσοδα: γεμάτα για μήνες που έχουν ξεκινήσει, απαλά για αργότερα. Κόστη: γεμάτα οριστικοποιημένα, απαλά προγραμματισμένα. Οι προσυμφωνίες είναι μόνο ένδειξη και δεν περιλαμβάνονται στα σύνολα.", "Οι πιστώσεις αφαιρούνται από το κόστος. Τυχόν αρνητικό καθαρό κόστος σημειώνεται με μπλε. Οι προγραμματισμένες αλλαγές θέματος εμφανίζονται χωριστά στην ανάλυση.", "Αναλυτικά · οι πιστώσεις περιλαμβάνονται με αρνητικό πρόσημο στην αντίστοιχη κατηγορία", "Η αλλαγή τζίρου ενημερώνει τις προτάσεις για νέες καταχωρίσεις. Τα ήδη αποθηκευμένα ποσά διατηρούνται.", "Για προσθήκη οθόνης ή διόρθωση εγκατάστασης επικοινώνησε με τα κεντρικά.", "Δες τις προηγούμενες αποθηκεύσεις και τις αλλαγές ανά θέση και μήνα.", "Συμπλήρωσε όσα συμφώνησες με τον προμηθευτή.", "Συζητάτε ακόμη; Αποθήκευσε προσυμφωνία. Αν έχετε συμφωνήσει, προχώρησε σε οριστική συμφωνία.", "Η συμφωνία είναι στο πρόγραμμα. Ακολουθούν η παράδοση βίντεο και η αλλαγή στο Product Me από τα κεντρικά.", "Παραμένει εκτός προγράμματος, εργασιών των κεντρικών και χρεώσεων μέχρι να επιλέξεις «Μετατροπή σε οριστική συμφωνία» και να επιβεβαιώσεις.", "Το πάγιο υπηρεσίας εμφανίζεται στα Οικονομικά. Τα ποσά αφορούν οριστική συμφωνία.", "Για άλλη μάρκα σε άλλον μήνα, κάνε ξεχωριστή χορηγία.", "Δεν υπάρχει κόστος διαχείρισης Χορηγίας ραφιών. Το περιεχόμενο της οθόνης παραμένει ίδιο.", "Το θέμα εφαρμόζεται στους επιλεγμένους μήνες.", "Πάτησε όνομα μήνα για μεγέθυνση και μήνα μέσα σε κουτί για προβολή.", "Συμπλήρωσε τον ετήσιο τζίρο για να υπολογιστούν οι προτεινόμενες τιμές.", "Δες πώς μπορείς να στήσεις τα ράφια σου."];
@@ -39289,7 +39289,7 @@ function scenarioPanel(){const old=$('#scl318Settings');if(!old||old.classList.c
  const inputs=[...old.querySelectorAll('[data-scl318-field]')],scenario=Object.fromEntries(inputs.map(n=>[n.dataset.scl318Field,Number(n.value)]));if(inputs.length!==6)return;
  const active=document.activeElement,focus=inputs.includes(active)?active.id:(active===document.body&&lastScenarioFocus&&!lastScenarioFocus.isConnected?lastScenarioFocus.id:null),paragraphs=[...old.querySelectorAll(':scope>p')],count=paragraphs.map(n=>n.textContent.match(/Εκτίμηση πλήρους έτους για (\d+)/)).find(Boolean)?.[1]||'—';
  const panel=make('details','scl318-settings scl3237-panel scl335-fold');panel.id=old.id;panel.dataset.scl318Detail='settings';panel.open=!!old.open;
- panel.innerHTML='<summary><span><strong>Οι υποθέσεις της Δυνατότητας</strong><small>Μήνες, τιμή και χορηγίες για την εκτίμηση</small></span></summary><header class="scl3237-panel-head"><div><p>Ενδεικτικό σενάριο για '+E(count)+' θέσεις σου, για όλο τον χρόνο. Η Pharmaplus εξαιρείται. Ό,τι αλλάζεις εδώ, αλλάζει την τρίτη στήλη.</p></div><button type="button" data-scl3237="reset-all">Επαναφορά σεναρίου</button></header>'+scenarioControls('scl318-main',scenario);
+ panel.innerHTML='<summary><span><strong>Οι υποθέσεις της Δυνατότητας</strong><small>Μήνες, τιμή και χορηγίες για την εκτίμηση</small></span></summary><header class="scl3237-panel-head"><div><p>Ενδεικτικό σενάριο για '+E(count)+' θέσεις προβολής σου, για όλο τον χρόνο. Η Pharmaplus εξαιρείται. Ό,τι αλλάζεις εδώ, αλλάζει την τρίτη στήλη.</p></div><button type="button" data-scl3237="reset-all">Επαναφορά σεναρίου</button></header>'+scenarioControls('scl318-main',scenario);
  // Preserve the actual original controls and their handlers; only their layout changes.
  for(const input of inputs){const placeholder=panel.querySelector('[data-scl318-field="'+input.dataset.scl318Field+'"]');if(!placeholder)continue;input.hidden=placeholder.hidden;if(input.dataset.scl318Field==='months')input.type='range';placeholder.replaceWith(input);}
  for(const p of paragraphs){if(p.textContent.startsWith('Προτεινόμενες τιμές:'))continue;panel.append(p);}old.replaceWith(panel);if(focus)document.getElementById(focus)?.focus({preventScroll:true});
@@ -53134,7 +53134,7 @@ function phHTML(){
  const head=(ver,btns)=>'<div class="hd">\n    <div>\n      <div class="eyebrow">'+esc(name)+'</div>\n      <h1>Κάτοψη θέσεων</h1>\n      <p class="sub">Έτοιμη από τα Κεντρικά. Τη βλέπεις εδώ και την τυπώνεις για τον τεχνικό. Δεν αλλάζει από εσένα.</p>\n    </div>\n    <div style="display:flex;gap:10px;align-items:center">\n      '+ver+btns+'\n    </div>\n  </div>';
  if(PH.busy&&!PH.data)return head('','')+'<div class="cols one"><section class="card pl empty"><p class="sub">Φόρτωση κάτοψης…</p></section></div>';
  if(PH.err)return head('','')+'<div class="cols one"><section class="card pl empty"><strong>Η κάτοψη δεν φόρτωσε</strong><p class="sub">'+esc(PH.err)+'</p><button type="button" class="btn line" data-ph="reload">Δοκίμασε ξανά</button></section></div>';
- if(!st)return head('','')+'<div class="cols one"><section class="card pl empty"><strong>Η κάτοψή σου ετοιμάζεται</strong><p class="sub">Τα Κεντρικά σχεδιάζουν την κάτοψη και τις θέσεις των οθονών σου. Μόλις είναι έτοιμη, θα τη βλέπεις εδώ και θα μπορείς να την τυπώσεις για τον τεχνικό.</p></section></div>';
+ if(!st)return head('','')+'<div class="cols one"><section class="card pl empty"><strong>Η κάτοψή σου ετοιμάζεται</strong><p class="sub">Τα Κεντρικά σχεδιάζουν την κάτοψη και τις θέσεις προβολής σου. Μόλις είναι έτοιμη, θα τη βλέπεις εδώ και θα μπορείς να την τυπώσεις για τον τεχνικό.</p></section></div>';
  const c=new Component({});Object.assign(c.state,JSON.parse(JSON.stringify(st)),{step:5,sel:null,selPos:null,selW:null,qe:false,drag:null,win:null,winSnap:null,prev:null});c.state.pv=c.fitView(false);
  const B=c.roomBox(c.state.room.pts),Z=zoneFrame(c),placed=fxPlaced(c);
  const ver='<span class="tag">Σχέδιο v'+esc(pl.version.no)+' · '+esc(dmy(pl.version.saved_at))+'</span>\n      ';
@@ -53853,7 +53853,7 @@ function openModal(html,label){
  return modalEl;
 }
 function termsModal(id,key){
- const m=openModal('<h2>Πριν ανοίξεις τη θέση στους προμηθευτές</h2><p class="scl360-sub">Το αποδέχεσαι μία φορά. Ισχύει για όλες τις θέσεις σου.</p><ul>'+
+ const m=openModal('<h2>Πριν ανοίξεις τη θέση στους προμηθευτές</h2><p class="scl360-sub">Το αποδέχεσαι μία φορά. Ισχύει για όλες τις θέσεις προβολής σου.</p><ul>'+
   '<li>Απαντάς σε κάθε αίτημα μέσα σε 7 ημέρες.</li>'+
   '<li>«Δέχομαι» σημαίνει οριστική συμφωνία.</li>'+
   '<li>Χρέωση 30 € + 10 € = 40 € ανά συμφωνία από προμηθευτή.</li>'+
@@ -56392,11 +56392,15 @@ DSC.monthsText=v=>{const h=Math.round(v*2)/2;if(h<0.5)return '';if(h===0.5)retur
 let DSET=false;
 function discOk(d){return !!(d&&PH()&&isV3(d)&&d.kind==='deal'&&!d.data.market);}
 function discOn(d){return discOk(d)&&!F().review;}
-const dFixed=d=>!!(d&&(d.edit||d.cut)); // υπάρχουσα συμφωνία ή ορισμός υλικού: ισχύει ό,τι κλείστηκε
-function discList(d){if(d.discList===undefined){const k=d.data.k3&&d.data.k3.disc;d.discList=dFixed(d)&&k&&Number(k.list)>0?Number(k.list):Number(suggestedPrice())||0;}return d.discList;}
+// v419: η προσυμφωνία δεν έχει κλείσει ακόμα. Αν αλλάξουν οι μήνες της, η έκπτωση διάρκειας ακολουθεί τους νέους μήνες.
+// Το έγκαιρο κλείσιμο μένει όπως καταγράφηκε. Συμφωνία που περιμένει προβολή (firm) έχει κλείσει και δεν αλλάζει.
+const dPre=d=>!!(d&&d.edit&&d.edit.type==='preagreement'&&!d.cut&&d.data.k3&&d.data.k3.disc&&!d.data.k3.firm);
+const dFixed=d=>!!(d&&(d.edit||d.cut))&&!dPre(d); // υπάρχουσα συμφωνία ή ορισμός προβολής: ισχύει ό,τι κλείστηκε
+function discList(d){if(d.discList===undefined){const k=d.data.k3&&d.data.k3.disc;d.discList=(dFixed(d)||dPre(d))&&k&&Number(k.list)>0?Number(k.list):Number(suggestedPrice())||0;}return d.discList;}
 function discState(d){
  const n=d.data,months=C0.months(n).length,list=discList(d),A=A2(),saved=dFixed(d)&&n.k3&&n.k3.disc?n.k3.disc:null;
- const at=saved&&saved.at?String(saved.at):(A?A.today():new Date().toISOString().slice(0,10));
+ const pre=dPre(d)?n.k3.disc:null;
+ const at=saved&&saved.at?String(saved.at):pre&&pre.at?String(pre.at):(A?A.today():new Date().toISOString().slice(0,10));
  const c=saved?{dur:Number(saved.dur)||0,durFrom:0,early:Number(saved.early)||0,earlyTo:'',sum:(Number(saved.dur)||0)+(Number(saved.early)||0),pct:Number(saved.pct)||0,capped:(Number(saved.dur)||0)+(Number(saved.early)||0)>(Number(saved.pct)||0)+0.001,next:null,m:Number(saved.m)||0}:DSC.calc(months,at,DSC.get());
  const auto=DSC.price(list,c.pct),fin=Number(n.soldMonthlyPrice);return {months,list,at,c,auto,fin:Number.isFinite(fin)?fin:auto};}
 function discSet(d,v){const el=document.querySelector('#negotiationModal [data-scl297-field="soldMonthlyPrice"]');DSET=true;try{d.data.soldMonthlyPrice=v;if(el){el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}finally{DSET=false;}d.data.soldMonthlyPrice=v;}
@@ -56421,7 +56425,10 @@ function discSync(d){
  const modal=document.getElementById('negotiationModal');if(!modal)return;let box=document.getElementById('kdsBox');
  if(!discOn(d)){if(box)box.remove();return;}
  if(dFixed(d)&&!(d.data.k3&&d.data.k3.disc)){if(box)box.remove();return;} // παλιά συμφωνία χωρίς καταγραφή έκπτωσης: δεν μαντεύουμε
- const cfg=DSC.get();let s=discState(d);
+ const cfg=DSC.get();
+ // προσυμφωνία: η τιμή ακολουθεί τους μήνες μόνο αν ήταν η αυτόματη· τιμή γραμμένη με το χέρι μένει
+ if(dPre(d)&&d.discAuto===undefined){const k=d.data.k3.disc;d.discAuto=Math.abs(Number(d.data.soldMonthlyPrice)-DSC.price(Number(k.list)||0,Number(k.pct)||0))<0.005;}
+ let s=discState(d);
  // νέα συμφωνία: η τιμή ακολουθεί την έκπτωση μέχρι να τη γράψει το φαρμακείο με το χέρι
  if(!dFixed(d)&&cfg.on&&d.discAuto!==false){if(Math.abs(s.fin-s.auto)>=0.005){discSet(d,s.auto);s=discState(d);}d.discAuto=true;}
  if(!dFixed(d)&&d.data.k3){const c=s.c;d.data.k3.disc={list:s.list,dur:c.dur,early:c.early,pct:c.pct,at:s.at,m:s.months};}
@@ -58215,7 +58222,7 @@ function paintPop(){if(!popEl||!plan)return;const big=popEl.querySelector('.scl3
 function closePop(){if(!popEl)return;popEl.remove();popEl=null;if(popBack&&popBack.focus)try{popBack.focus();}catch(e){}popBack=null;}
 function openPop(){if(popEl||planState!=='ok')return;popBack=document.activeElement;
  popEl=document.createElement('div');popEl.id='scl391Pop';popEl.setAttribute('role','dialog');popEl.setAttribute('aria-modal','true');popEl.setAttribute('aria-label','Κάτοψη θέσεων');
- popEl.innerHTML='<div class="scl391-dlg"><header><h2>Κάτοψη θέσεων</h2><button type="button" class="p" data-scl391="3d">Μοντέλο 3D</button><button type="button" data-scl391="plan">Πλήρης σελίδα</button><button type="button" class="x" data-scl391="close" aria-label="Κλείσιμο">✕</button></header><div class="scl391-body"><div class="scl391-big"><div class="scl391-planhost"></div></div><div class="scl391-side"><h3>Θέσεις · τι παίζει τώρα</h3><ul class="scl391-list"></ul></div></div></div>';
+ popEl.innerHTML='<div class="scl391-dlg"><header><h2>Κάτοψη θέσεων</h2><button type="button" class="p" data-scl391="3d">Μοντέλο 3D</button><button type="button" data-scl391="plan">Πλήρης σελίδα</button><button type="button" class="x" data-scl391="close" aria-label="Κλείσιμο">✕</button></header><div class="scl391-body"><div class="scl391-big"><div class="scl391-planhost"></div></div><div class="scl391-side"><h3>Θέσεις προβολής · τι παίζει τώρα</h3><ul class="scl391-list"></ul></div></div></div>';
  document.body.append(popEl);paintPop();const x=popEl.querySelector('[data-scl391="close"]');if(x)x.focus();}
 function planPanel(pending){
  let p=document.getElementById('scl391Plan');
@@ -58517,6 +58524,13 @@ document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest
 },true);
 /* v417 · Όταν η καρτέλα ξανανοίγει χωρίς άλλη αλλαγή (π.χ. κλείσιμο πλανογράμματος με κλικ έξω), η νέα όψη μπαίνει αμέσως αντί να μείνει η παλιά. */
 try{new MutationObserver(()=>{const sh=document.getElementById('scl313Sheet');if(sh&&document.body.classList.contains('scl313-sheet-open')&&!sh.classList.contains('scl392-on'))setTimeout(()=>{try{run();}catch(e){console.warn('scl392',e);}},0);}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
+/* v419 · Φαρμακείο: το Esc κλείνει το πλανόγραμμα, όπως το ✕ (στα Κεντρικά υπήρχε ήδη). */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||document.body.classList.contains('scl-hq'))return;
+ const pm=document.querySelector('#planogramModal.open');if(!pm||document.getElementById('k3cSend'))return;
+ const x=pm.querySelector('[data-close="planogramModal"]');if(!x)return;
+ e.preventDefault();e.stopPropagation();x.click();
+});
 window.SCL3234Presentation.register('scl392-sheet',run);
 })();</script>
 
