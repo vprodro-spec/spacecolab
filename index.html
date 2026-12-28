@@ -57702,7 +57702,7 @@ async function sendLink(w,x,renew){
  const box=w.querySelector('#k4hCode'),st=w.querySelector('#k4hSt');
  try{const r=await rpc('scl430_ph_deal_link',{p_token:token(),p_year:x.year,p_deal_id:String(x.d.id),p_person:person(),p_renew:!!renew});
   if(!w.isConnected)return;if(!r||!r.key)throw Error('χωρίς κλειδί');
-  w.dataset.key=r.key;const svg=qrSvg(K3.dealUrl(r.key,false));
+  w.dataset.key=r.key;w.dataset.opens0=String(Number(r.opens)||0);const svg=qrSvg(K3.dealUrl(r.key,false));
   box.innerHTML=svg||'<span class="k4h-wait">Ο κωδικός QR δεν σχεδιάστηκε. Στείλ\' το με email.</span>';
   w.querySelectorAll('.k4h-l').forEach(b=>b.hidden=false);
   st.className='k4h-st';st.textContent=renew?'Νέος σύνδεσμος. Ο παλιός δεν ανοίγει πια.':w.dataset.view?'Το ίδιο QR με αυτό που δόθηκε':'Σκάναρέ το με το κινητό';
@@ -57715,7 +57715,7 @@ function sendWatch(w,x,ref){
  const tick=async()=>{if(!w.isConnected){clearInterval(w.__watch);return;}if(busy||w.dataset.done)return;busy=true;
   try{const r=await rpc('scl430_ph_links',{p_token:token(),p_year:x.year});K3.setLinks(r);const l=(r&&Array.isArray(r.links)?r.links:[]).find(z=>z.ref===ref);
    if(w.dataset.view){if(w.isConnected){w.__last=r;sendChips(w,r);}}
-   else if(l&&l.first_open&&w.isConnected&&!w.dataset.done){clearInterval(w.__watch);sendFinish(w,'other',new Date(l.first_open));}}catch(e){}
+   else if(l&&l.first_open&&Number(l.opens)>Number(w.dataset.opens0||0)&&w.isConnected&&!w.dataset.done){clearInterval(w.__watch);sendFinish(w,'other',new Date(l.last_open||l.first_open));}}catch(e){}
   busy=false;};
  w.__watch=setInterval(tick,4000);if(w.dataset.view)tick();
 }
@@ -57728,7 +57728,7 @@ function sendChips(w,r){
  const files=xs.flatMap(x=>x.rows.map(q=>q.file)),n=files.filter(f=>Object.keys(up).some(b=>b&&String(f).indexOf(b)===0)).length;
  const chip=(ok,t)=>'<span class="'+(ok?'ok':'wt')+'">'+(ok?'✓ ':'')+E(t)+'</span>';
  const html=(s?chip(true,'Δόθηκε '+k431t(s.at)+(HW[s.how]?' · '+HW[s.how]:'')):'')
-  +(l&&l.first_open?chip(true,'Η εταιρία το άνοιξε '+k431t(l.first_open)+(Number(l.opens)>1?' · '+l.opens+' φορές':'')):chip(false,'Η εταιρία δεν το έχει ανοίξει ακόμα'))
+  +(k435Open(l,s)?chip(true,'Η εταιρία το άνοιξε '+k431t(k435Open(l,s))+(Number(l.opens)>1?' · '+l.opens+' φορές':'')):chip(false,l&&l.first_open?'Η εταιρία δεν το έχει ανοίξει μετά την τελευταία παράδοση':'Η εταιρία δεν το έχει ανοίξει ακόμα'))
   +(files.length&&n===files.length?chip(true,files.length>1?'Τα βίντεο ανέβηκαν':'Το βίντεο ανέβηκε'):chip(false,n?'Ανέβηκαν '+n+' από '+files.length+' βίντεο':(files.length>1?'Τα βίντεο δεν έχουν ανέβει ακόμα':'Το βίντεο δεν έχει ανέβει ακόμα')))
   +(w.dataset.changed?'<span class="ch">Η συμφωνία άλλαξε μετά την παράδοση</span><button type="button" class="k4h-re" data-k3s="regive">Δώσε τη ξανά</button>':'');
  if(box.innerHTML!==html)box.innerHTML=html;
@@ -57929,9 +57929,11 @@ function k431Sum(d){
  h3.before(box);form.classList.add('k431-short');form.classList.remove('k431-open');
 }
 // Κουμπιά: στην οριστική συμφωνία δεν υπάρχει Πρόταση· στη θέση της «QR και Επιβεβαίωση» με την κατάσταση.
+// Το τελευταίο άνοιγμα μετρά μόνο αν έγινε μετά την τελευταία παράδοση (με 2 λεπτά ανοχή: το σκανάρισμα καταγράφεται ένα δευτερόλεπτο πριν την παράδοση).
+function k435Open(l,s){if(!l||!l.last_open||!s||!s.at)return null;const a=Date.parse(l.last_open),b=Date.parse(s.at);return isFinite(a)&&isFinite(b)&&a>=b-120000?l.last_open:null;}
 function k431Status(cardId,dealId){
  const x=dealInfo(cardId,dealId);if(!x)return null;const ids=chainOf(cardId,dealId),s=ids.every(id=>K3.sentFor(id))?K3.sentFor(ids[0]):null,l=K3.linkFor(cardId,dealId);
- if(l&&l.first_open&&s)return {ok:true,t:'Η εταιρία το άνοιξε '+k431t(l.first_open)};
+ {const o=k435Open(l,s);if(o)return {ok:true,t:'Η εταιρία το άνοιξε '+k431t(o)};}
  if(s)return {ok:true,t:'Δόθηκε '+k431t(s.at)};
  return {ok:false,t:'Δεν έχει δοθεί ακόμα'};
 }
