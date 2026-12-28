@@ -32782,7 +32782,7 @@ setTimeout(scl231Boot,900);setTimeout(scl231Boot,2200);
   const oldSave=sclSaveNow;
   sclSaveNow=async function(){if(isPh()&&installed()){if(!R.dirty||R.loading)return;return flushManaged();}return oldSave.apply(this,arguments);};
   const oldQueue=sclQueueSave;
-  sclQueueSave=function(){if(isPh()&&installed()){if(R.loading||SCL_ROUTING.suppressSave||!R.dirty)return;clearTimeout(SCL_ROUTING.saveTimer);SCL_ROUTING.saveTimer=setTimeout(()=>sclSaveNow().catch(()=>{}),1200);return;}return oldQueue.apply(this,arguments);};
+  sclQueueSave=function(){if(isPh()&&installed()){if(R.loading||SCL_ROUTING.suppressSave||!R.dirty)return;clearTimeout(SCL_ROUTING.saveTimer);SCL_ROUTING.saveTimer=setTimeout(()=>sclSaveNow().catch(()=>{}),1200);return;}if(isPh()&&(!R.context||R.loading))return;return oldQueue.apply(this,arguments);};
   const oldReset290=sclResetCurrentPharmacyYearV190;
   sclResetCurrentPharmacyYearV190=async function(){return root.SCL292?.requestReset();};
   const oldSummary=scl204UpsertSetupSummary,oldContracts=scl206UpsertPlanContracts;
@@ -56493,13 +56493,15 @@ function discState(d){
  const c=saved?{dur:Number(saved.dur)||0,durFrom:0,early:Number(saved.early)||0,earlyTo:'',sum:(Number(saved.dur)||0)+(Number(saved.early)||0),pct:Number(saved.pct)||0,capped:(Number(saved.dur)||0)+(Number(saved.early)||0)>(Number(saved.pct)||0)+0.001,next:null,m:Number(saved.m)||0}:DSC.calc(months,at,DSC.get());
  const auto=DSC.price(list,c.pct),fin=Number(n.soldMonthlyPrice);return {months,list,at,c,auto,fin:Number.isFinite(fin)?fin:auto};}
 function discSet(d,v){const el=document.querySelector('#negotiationModal [data-scl297-field="soldMonthlyPrice"]');DSET=true;try{d.data.soldMonthlyPrice=v;if(el){el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}}finally{DSET=false;}d.data.soldMonthlyPrice=v;}
+function k432Cap(dl,to,at){dl=dl?String(dl).slice(0,10):'';return /^\d{4}-\d\d-\d\d$/.test(dl)&&dl<to&&(!at||dl>=String(at).slice(0,10))?dl:to;}
+function k432To(d,to,at){try{const c=cardOf(d.card),r=C0.files(c,d.data,Number(d.year)||yearNow())[0];return k432Cap(r&&r.deadline,to,at);}catch(e){return to;}}
 function discBoxHTML(d,s){
  const c=s.c,diff=Math.round((s.fin-s.auto)*100)/100,tot=s.list>0?Math.round((1-s.fin/s.list)*1000)/10:0,ben=Math.round((s.list-s.fin)*s.months*100)/100,mt=s.list>0?DSC.monthsText(ben/s.list):'';
  const row=(a,b,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>';
  let h='';const has=c.pct>0||Math.abs(diff)>=0.01;
  if(has){h+='<table>'+row('Τιμή μήνα','<span class="scl310-private-amount">'+E(dEur(s.list))+'</span>');
   if(c.dur>0)h+=row(E((c.m||s.months)+' μήνες μαζί'),'−'+E(dPct(c.dur)));
-  if(c.early>0)h+=row('Έγκαιρο κλείσιμο'+(c.earlyTo?' <small>(ισχύει έως '+E(dmy(c.earlyTo))+')</small>':''),'−'+E(dPct(c.early)));
+  if(c.early>0)h+=row('Έγκαιρο κλείσιμο'+(c.earlyTo?' <small>(ισχύει έως '+E(dmy(k432To(d,c.earlyTo,s.at)))+')</small>':''),'−'+E(dPct(c.early)));
   if(c.capped)h+=row('Ανώτατη συνολική έκπτωση <small>('+E(dPct(c.sum))+' → '+E(dPct(c.pct))+')</small>',E(dPct(c.pct)),'cap');
   if(c.pct>0&&Math.abs(diff)>=0.01)h+=row('Τιμή με έκπτωση','<span class="scl310-private-amount">'+E(dEur(s.auto))+'</span>');
   if(Math.abs(diff)>=0.01)h+=row(diff<0?'Επιπλέον έκπτωση':'Προσαύξηση','<span class="scl310-private-amount">'+(diff<0?'−':'+')+E(dEur(Math.abs(diff)))+'</span>','x');
@@ -57951,7 +57953,7 @@ function k431Head(c,deal,kind,ms,year,k,SP,rows){
  return '<div class="k431d"><div class="lg"><img src="'+K431IMG.pp+'" alt="Pharmaplus"><i></i><img class="s" src="'+K431IMG.scl+'" alt="SpaceCoLLab"><span></span><small>'+(pre?'Προσυμφωνία':'Πρόταση')+' · '+E(new Date().toLocaleDateString('el-GR'))+'</small></div>'
   +'<div class="bn '+kind+'">'+(pre?'<b>Προσυμφωνία, δεν είναι οριστική.</b> Οι μήνες κρατιούνται για εσάς μέχρι να γίνει οριστική ή να ακυρωθεί.':'<b>Πρόταση, δεν έχει κλείσει.</b> Οι μήνες δεν κρατιούνται. Αν συμφωνείτε, απαντήστε στο φαρμακείο.')+'</div>'
   +'<div class="hr"><div><small>'+(pre?'ΠΡΟΣΥΜΦΩΝΙΑ ΜΕ ΤΟ ΦΑΡΜΑΚΕΙΟ':'ΠΡΟΤΑΣΗ ΠΡΟΒΟΛΗΣ ΑΠΟ ΤΟ ΦΑΡΜΑΚΕΙΟ')+'</small><h1>'+E(pharmacyName())+'</h1>'+(addr?'<p>'+E(addr)+'</p>':'')+'</div><div class="cp"><span class="b">'+E(brands)+'</span><span>'+E(c.title)+'</span><span>'+E(rng+' '+year)+'</span></div></div>'
-  +'<div class="fs">'+fact('what',pre?'Τι κρατήθηκε':'Τι προτείνεται',brands,SP?SP.length+' προβολές, '+SP.length+' βίντεο':'1 βίντεο και τα ράφια')+fact('where','Πού',c.title,(v?'Κάθετη':'Οριζόντια')+' οθόνη και ράφια')+fact('when','Πότε',rng+' '+year,k431pl(ms.length,'μήνας','μήνες')+' · '+k431e(total)+' προ ΦΠΑ')+fact('next','Επόμενο βήμα',pre?'Οριστική συμφωνία':'Απαντήστε στο φαρμακείο',pre?'Τότε δίνεται το όνομα του βίντεο':'Οι μήνες δεν κρατιούνται',1)+'</div>'
+  +'<div class="fs">'+fact('what',pre?'Τι κρατήθηκε':'Τι προτείνεται',brands,SP?SP.length+' προβολές, '+SP.length+' βίντεο':'1 βίντεο και τα ράφια')+fact('where','Πού',c.title,(v?'Κάθετη':'Οριζόντια')+' οθόνη και ράφια')+fact('when','Πότε',rng+' '+year,k431pl(ms.length,'μήνας','μήνες')+' · '+k431e(total)+' προ ΦΠΑ')+fact('next','Επόμενο βήμα',pre?'Οριστική συμφωνία':'Απαντήστε στο φαρμακείο',pre?'Τότε δίνεται το όνομα του βίντεο':(()=>{try{const e=k.disc&&Number(k.disc.early)>0?DSC.calc(ms.length,new Date().toISOString().slice(0,10),DSC.get()):null;if(e&&e.early>0&&e.earlyTo){const to=k432Cap(rows[0]&&rows[0].deadline,e.earlyTo,new Date().toISOString().slice(0,10)).split('-');return 'Έως '+Number(to[2])+'/'+Number(to[1])+' για το −'+String(e.early).replace('.',',')+'% έγκαιρου κλεισίματος';}}catch(x){}return 'Οι μήνες δεν κρατιούνται';})(),1)+'</div>'
   +'<div class="yr"><div class="g">'+MN.map((n,m)=>'<div class="'+(m in own?'on'+(SP?' p'+(own[m]%2+1):''):'')+'">'+E(n)+'</div>').join('')+'</div><p>'+(pre?'Με χρώμα: οι μήνες που κρατήθηκαν.':'Με περίγραμμα: '+(ms.length>1?'οι μήνες που προτείνονται':'ο μήνας που προτείνεται')+'. Κλειδώνει όταν γίνει οριστική συμφωνία.')+'</p></div>'
   +'<div class="in"><div class="t">Τι περιλαμβάνει</div>'
   +r2('Τιμή',E(k431e(deal.soldMonthlyPrice))+' τον μήνα, προ ΦΠΑ',(dsc?dsc+' · ':'')+'σύνολο '+E(k431e(total)))
