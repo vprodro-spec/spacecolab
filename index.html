@@ -55861,6 +55861,33 @@ body.scl295-pharmacy #scl313Sheet #scl392 .dev.dev.dev.k386-pp:not(.scl396-pp)>d
 #negotiationModal.kw-on .k434-v .k434-fn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;overflow-wrap:break-word}
 #negotiationModal.kw-on .k434-v span i{font-style:normal;font-weight:650}#negotiationModal.kw-on .k434-v span i.ok{color:#1f8f4e}#negotiationModal.kw-on .k434-v span i.wt{color:#8a6100}
 #negotiationModal.kw-on [data-scl297="review-deal"].k434-off{opacity:.55;cursor:default}
+
+/* v436 · Χορηγία ραφιών σε βήματα */
+#sponsoredModal.ks-on .ks-hide{display:none!important}
+#sponsoredModal.ks-on #ksHead{margin:0 0 14px}
+#sponsoredModal.ks-on #ksAsk{margin:0 0 14px}
+#sponsoredModal.ks-on.ks-grid #ksHead{grid-column:1;grid-row:1}
+#sponsoredModal.ks-on.ks-grid #ksAsk{grid-column:1;grid-row:2}
+#sponsoredModal.ks-on.ks-grid .scl317-scroll>section:nth-child(2){grid-row:1/span 8!important}
+#sponsoredModal.ks-on.ks-grid .scl317-scroll{align-content:start;grid-auto-rows:min-content}
+.ks-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ks-s{appearance:none;border:0;display:inline-flex;align-items:center;gap:9px;padding:8px 16px 8px 9px;border-radius:999px;background:#eceef3;color:#59607a;font:inherit;font-size:15px;font-weight:600}
+button.ks-s{cursor:pointer}.ks-s i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#59607a;font-size:13px;font-weight:700}
+.ks-s.on{background:#2459e0;color:#fff}.ks-s.on i{color:#2459e0}.ks-s.done{background:#e6f4ec;color:#14532d}.ks-s.done i{background:#1f8a4c;color:#fff}
+.ks-ln{width:22px;height:2px;background:#d9dce5;border-radius:2px}
+.ks-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#59607a}.ks-sum b{background:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 0 0 1px #e6e9f0;color:#0f1630;font-size:13.5px}
+.ks-q .ks-sub{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#2459e0}.ks-q .ks-sub.g{color:#0f766e}
+.ks-q h2{margin:4px 0 6px;font-size:30px;line-height:1.15;letter-spacing:-.01em;color:#0f1630}.ks-q p{margin:0;font-size:16px;line-height:1.5;color:#59607a;max-width:640px}
+.ks-say{margin:14px 0 0;padding:16px 20px;border-radius:16px;background:#eef2ff;font-size:17px;line-height:1.5;color:#0f1630}
+.ks-leg{list-style:none;margin:14px 0 0;padding:0;font-size:14.5px;color:#59607a}.ks-leg li{margin:4px 0}.ks-leg b{color:#0f1630;margin-right:6px}
+.ks-sr{display:grid;gap:8px;margin-top:14px}.ks-sc{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 0 0 1px #e6e9f0}
+.ks-sc small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7186}.ks-sc b{display:block;font-size:16px;color:#0f1630}.ks-sc span{display:block;font-size:13.5px;color:#59607a}
+.ks-sc button{appearance:none;border:0;border-radius:999px;background:#eef2ff;color:#2459e0;font:inherit;font-size:14.5px;font-weight:650;padding:9px 16px;cursor:pointer}
+#sponsoredModal.ks-on #ksNav{display:flex;align-items:center;gap:10px;margin-left:auto}
+.ks-b{appearance:none;border:0;border-radius:999px;background:#eceef3;color:#0f1630;font:inherit;font-size:15.5px;font-weight:650;padding:13px 22px;cursor:pointer}.ks-b.p{background:#2459e0;color:#fff}
+.ks-msg{color:#a52a2a;font-size:14px;font-weight:600;background:#fde8e8;border-radius:10px;padding:8px 12px}
+@media(max-width:700px){.ks-q h2{font-size:23px}.ks-sc{grid-template-columns:1fr auto}.ks-sc small{grid-column:1/-1}}
+#sponsoredModal.ks-on #ksNav .ks-b{opacity:1!important;background:#eceef3!important;color:#0f1630!important}#sponsoredModal.ks-on #ksNav .ks-b.p{background:#2459e0!important;color:#fff!important}
 </style>
 <script id="scl430-qr">
 /* QR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license · http://www.d-project.com/ · «QR Code» είναι σήμα της DENSO WAVE INCORPORATED */
@@ -58045,6 +58072,55 @@ function k434Foot(d){
  if(b.textContent!==t)b.textContent=t;if(b.disabled!==!ch)b.disabled=!ch;b.classList.toggle('k434-off',!ch);
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-k431="qrd"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=draft();if(k434Fin(d))K3.openSend(d.card,d.edit.id,{view:true});},true);
+
+/* ---------- v436 · η Χορηγία ραφιών σε βήματα, στο ίδιο πλαίσιο με τη Συμφωνία ----------
+   Η φόρμα και η αποθήκευση μένουν ίδιες. Εδώ μόνο ποια κομμάτια φαίνονται σε κάθε βήμα. */
+const K436S=new WeakMap(),K436N=['Εταιρία','Μήνες, ράφια και ποσό','Προϊόντα','Κλείσιμο'];
+function k436St(d){let s=K436S.get(d);if(!s){s={at:d.edit&&d.edit.existing?'S':1,msg:''};K436S.set(d,s);}return s;}
+function k436Rows(m){const o={};m.querySelectorAll('.scl317-scroll>section>.k6-row').forEach(r=>{
+ const k=r.querySelector('#k3cBrandQ,#k3cIdentity')?'brand':r.querySelector('[data-scl297="shelf-start317"]')?'months':r.querySelector('#k6Pos')?'shelves':r.querySelector('#k3cContent')?'prods':r.querySelector('[data-scl297="shelf-step317"]')?'price':r.querySelector('#k6CName')?'contact':'';if(k)o[k]=r;});return o;}
+function k436Facts(d,c){const n=d.data,k=n.k3||{},ms=C0.months(n),sh=String(n.shelves||''),cnt=(sh.match(/\d/g)||[]).length;
+ return {who:[(k.brands||[]).map(b=>b.name).join(' + ')||n.brand,k.supplier&&k.supplier.name].filter(Boolean).join(' · '),
+  months:ms.length?(ms.length===1?K431M[ms[0]]:K431M[ms[0]]+' – '+K431M[ms[ms.length-1]])+' '+(Number(d.year)||yearNow()):'',n:ms.length,
+  shelves:n.shelves?String(n.shelves):'',price:Number(n.price)||0,np:(k.products||[]).length,ns:(k.series||[]).length,ct:k.contact||{},pos:c?c.title:''};}
+function k436Need(d,at){const k=d.data.k3||{};if(at===1&&!((k.brands||[]).length||String(d.data.brand||'').trim()))return 'Διάλεξε πρώτα Brand.';return '';}
+function k436Draw(){
+ const m=document.getElementById('sponsoredModal');if(!m)return;const d=sdraft(),on=!!(d&&PH()&&token()&&m.classList.contains('open')&&!(F()&&F().review)&&m.querySelector('.scl317-scroll')&&m.querySelector('.scl317-footer'));
+ if(!on){if(m.classList.contains('ks-on')){m.classList.remove('ks-on');m.removeAttribute('data-ksat');m.classList.remove('ks-grid');m.querySelectorAll('#ksHead,#ksAsk,#ksNav').forEach(x=>x.remove());m.querySelectorAll('.ks-hide').forEach(x=>x.classList.remove('ks-hide'));}return;}
+ const s=k436St(d),c=cardOf(d.card),f=k436Facts(d,c),sc=m.querySelector('.scl317-scroll'),foot=m.querySelector('.scl317-footer'),R=k436Rows(m),ed=!!(d.edit&&d.edit.existing),at=s.at;
+ if(!m.classList.contains('ks-on'))m.classList.add('ks-on');if(m.getAttribute('data-ksat')!==String(at))m.setAttribute('data-ksat',String(at));
+ const show={1:['brand','shelves'],2:['months','shelves','price'],3:['prods','shelves'],4:['contact','shelves'],S:['shelves']}[at];
+ Object.keys(R).forEach(k=>R[k].classList.toggle('ks-hide',!show.includes(k)));
+ sc.querySelectorAll(':scope>section').forEach(x=>x.classList.toggle('ks-hide',![...x.querySelectorAll(':scope>.k6-row')].some(r=>!r.classList.contains('ks-hide'))));
+ if(R.contact){R.contact.querySelectorAll('*').forEach(e=>{if(e.children.length)return;const t=e.textContent;if(/Υπεύθυνος προμηθευτή για το βίντεο/.test(t))e.textContent='Υπεύθυνος της εταιρίας για τη χορηγία';else if(/Τα Κεντρικά τον καλούν/.test(t))e.textContent='Όνομα και email ή κινητό. Σε αυτόν δίνεις την επιβεβαίωση της χορηγίας.';});}
+ const ci=at==='S'?-1:at-1;
+ const hh='<div class="ks-steps" role="list">'+K436N.map((nm,i)=>{const done=ed||i<ci,can=(ed||i<ci)&&i!==ci;return (can?'<button type="button" data-ks="go" data-at="'+(i+1)+'"':'<span')+' class="ks-s'+(i===ci?' on':done?' done':'')+'" role="listitem"><i>'+(done&&i!==ci?'✓':i+1)+'</i>'+E(nm)+(can?'</button>':'</span>')+(i<3?'<span class="ks-ln" aria-hidden="true"></span>':'');}).join('')+'</div>'
+  +(at!=='S'&&ci>0?'<div class="ks-sum"><span>Μέχρι τώρα:</span>'+[f.who,f.pos,ci>1?f.months:'',ci>1&&f.price?k431e(f.price)+' τον μήνα':'',ci>1&&f.shelves?f.shelves:''].filter(Boolean).map(x=>'<b>'+E(x)+'</b>').join('')+'</div>':'');
+ // Σε φαρδύ στήσιμο (πλέγμα) τα κομμάτια του οδηγού μπαίνουν στο τέλος και τοποθετούνται με CSS, για να μην αλλάξει η σειρά των ενοτήτων της φόρμας.
+ const grid=getComputedStyle(sc).display==='grid';if(m.classList.contains('ks-grid')!==grid)m.classList.toggle('ks-grid',grid);
+ let head=m.querySelector('#ksHead');if(!head){head=document.createElement('div');head.id='ksHead';}
+ let ask=m.querySelector('#ksAsk');if(!ask){ask=document.createElement('div');ask.id='ksAsk';}
+ if(grid){if(sc.lastElementChild!==ask||ask.previousElementSibling!==head){sc.append(head);sc.append(ask);}}else if(sc.firstElementChild!==head||head.nextElementSibling!==ask){sc.prepend(ask);sc.prepend(head);}
+ if(head.__h!==hh){head.innerHTML=hh;head.__h=hh;}
+ const say='<b>'+E(f.who||'—')+'</b> στη <b>'+E(f.pos)+'</b>'+(f.months?', '+(f.n>1?'':'τον ')+'<b>'+E(f.months)+'</b>':'')+(f.shelves?', <b>'+E(f.shelves.charAt(0).toLowerCase()+f.shelves.slice(1))+'</b>':'')+'. '+((f.np||f.ns)?'Προϊόντα: <b>'+[f.ns?k431pl(f.ns,'σειρά','σειρές'):'',f.np?k431pl(f.np,'προϊόν','προϊόντα'):''].filter(Boolean).join(' · ')+'</b>. ':'Τα προϊόντα θα οριστούν αργότερα. ')+'<b>'+E(k431e(f.price))+' τον μήνα</b>.';
+ const Q={1:['Ερώτηση 1 από 1','Με ποια εταιρία ή Brand;','Γράψε το Brand. Ο προμηθευτής συμπληρώνεται μόνος του.'],2:['Ερώτηση 1 από 1','Ποιους μήνες, πόσα ράφια και πόσο τον μήνα;','Διάλεξε μήνες και, δεξιά, ποια ράφια παίρνει η χορηγία. Η προτεινόμενη τιμή αλλάζει με τα ράφια.'],3:['Ερώτηση 1 από 1','Ξέρεις τι θα μπει στα ράφια;','Αν ναι, διάλεξε σειρές ή προϊόντα. Αν όχι, προχώρα· τα συμπληρώνεις όποτε τα μάθεις.'],4:[ed?'Υπεύθυνος':'Τελευταίο βήμα','Ο υπεύθυνος της εταιρίας','Σε αυτόν δίνεις την επιβεβαίωση της χορηγίας. Θέλει όνομα και email ή κινητό.']}[at];
+ const sr=(lab,b,sp,to)=>'<div class="ks-sc"><small>'+E(lab)+'</small><div><b>'+E(b)+'</b><span>'+E(sp)+'</span></div><button type="button" data-ks="go" data-at="'+to+'">Αλλαγή</button></div>';
+ const ah=at==='S'?'<div class="ks-q"><div class="ks-sub g">Χορηγία ραφιών</div><h2>'+E((f.who||'Χορηγία')+' · '+f.pos)+'</h2><p>Η χορηγία είναι αποθηκευμένη. Πάτα «Αλλαγή» σε ό,τι θες να διορθώσεις και μετά αποθήκευσε κάτω.</p></div><div class="ks-say">'+say+'</div><div class="ks-sr">'+sr('Εταιρία',f.who||'—',f.pos,1)+sr('Μήνες, ράφια και ποσό',f.months||'—',(f.shelves||'—')+' · '+k431e(f.price)+' τον μήνα'+(f.n>1?' · σύνολο '+k431e(Math.round(f.price*f.n*100)/100):''),2)+sr('Προϊόντα',(f.np||f.ns)?[f.ns?k431pl(f.ns,'σειρά','σειρές'):'',f.np?k431pl(f.np,'προϊόν','προϊόντα'):''].filter(Boolean).join(' · '):'Δεν έχουν μπει ακόμα',(f.np||f.ns)?'Όπως τα διάλεξες':'Συμπλήρωσέ τα μόλις μάθεις τι θα φέρει η εταιρία.',3)+sr('Υπεύθυνος εταιρίας',String(f.ct.name||'').trim()||'Δεν έχει μπει',[f.ct.email,f.ct.phone].filter(Boolean).join(' · ')||'Όνομα και email ή κινητό',4)+'</div>'
+  :'<div class="ks-q"><div class="ks-sub">'+E(Q[0])+'</div><h2>'+E(Q[1])+'</h2><p>'+E(Q[2])+'</p></div>'+(at===4?'<div class="ks-say">'+say+'</div>'+(ed?'':'<ul class="ks-leg"><li><b>Αποθήκευση χορηγίας</b> Η χορηγία μπαίνει στο πρόγραμμα. Η οθόνη δεν αλλάζει και δεν υπάρχει χρέωση.</li><li><b>Έγγραφο προς προμηθευτή</b> Για να του το δώσεις τυπωμένο ή με email.</li></ul>'):'');
+ if(ask.__h!==ah){ask.innerHTML=ah;ask.__h=ah;}
+ const ar=foot.querySelector('.actionRow');const last=at===4||at==='S';if(ar)ar.classList.toggle('ks-hide',!last||(ed&&at===4));
+ const nh=at==='S'?'':(s.msg?'<span class="ks-msg" role="alert">'+E(s.msg)+'</span>':'')+(ed?'<button type="button" class="ks-b" data-ks="go" data-at="S">‹ Σύνοψη</button>':at>1?'<button type="button" class="ks-b" data-ks="back">‹ Πίσω</button>':'')+(!ed&&at<4?'<button type="button" class="ks-b p" data-ks="next">Συνέχεια ›</button>':'');
+ let nav=foot.querySelector('#ksNav');if(!nav){nav=document.createElement('div');nav.id='ksNav';if(ar)ar.before(nav);else foot.append(nav);}
+ if(nav.__h!==nh){nav.innerHTML=nh;nav.__h=nh;}
+}
+{let q=false;const run=()=>{q=false;try{k436Draw();}catch(e){console.warn('k436',e);}};const arm=()=>{try{new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(run);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();}
+document.addEventListener('click',e=>{const b=e.target.closest?.('#sponsoredModal [data-ks]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const d=sdraft();if(!d)return;const s=k436St(d),a=b.dataset.ks;s.msg='';
+ if(a==='go'){s.at=b.dataset.at==='S'?'S':Number(b.dataset.at);}
+ else if(a==='back'){if(s.at>1)s.at--;}
+ else if(a==='next'){const w=k436Need(d,s.at);if(w)s.msg=w;else if(s.at<4)s.at++;}
+ k436Draw();const sc=document.querySelector('#sponsoredModal .scl317-scroll');if(sc)sc.scrollTop=0;
+},true);
 
 /* ---------- «Δέχομαι» Market: όνομα αρχείου από την ίδια αρίθμηση ---------- */
 K3.reserveMarket=async function(card,deal,year,request){if(!deal.market)return;deal.market.codes=deal.market.codes||request.codes||{};await K3.reserve(card,deal,year,'market',{request_id:request.id});};
